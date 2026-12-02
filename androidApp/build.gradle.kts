@@ -11,7 +11,7 @@ kotlin {
     }
 }
 dependencies {
-    implementation(project(":shared"))
+    implementation(projects.app)
 
     implementation(libs.androidx.activity.compose)
 

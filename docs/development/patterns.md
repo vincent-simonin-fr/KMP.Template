@@ -90,30 +90,75 @@ fun SearchScreen(viewModel: SearchViewModel, onOpenStation: (String) -> Unit) {
 - **État ou side effect ?** Si l'information doit encore être affichée après une rotation d'écran, elle va dans l'état. Si c'est un événement à ne traiter qu'une fois (navigation, toast), c'est un side effect.
 - `SearchContent` ne reçoit que l'état et des lambdas. On peut donc l'afficher en preview et le tester sans ViewModel.
 
+## 3b. Composants d'écran réutilisables
+
+**Rôle** : un composant a son propre état (`UiState`) et ses propres actions (`UiAction`). Il exprime une intention (« station cliquée ») sans décider de ce qui se passe ensuite. C'est l'**écran** qui traduit l'action selon le contexte. Le même composant sert ainsi dans plusieurs écrans ou mises en page.
+**Équivalent .NET** : un `UserControl` qui expose un événement, et c'est la page hôte qui décide quoi en faire.
+
+```kotlin
+// Composant : son état, ses actions, aucune connaissance de l'écran ni du ViewModel
+data class StationListUiState(val stations: List<Station>, val selectedId: String? = null)
+
+sealed interface StationListUiAction {
+    data class OnStationClicked(val id: String) : StationListUiAction
+}
+
+@Composable
+fun StationList(state: StationListUiState, onAction: (StationListUiAction) -> Unit) { /* ... */ }
+
+// Écran : traduit l'action du composant selon la mise en page
+@Composable
+fun SearchContent(
+    state: SearchState,
+    isWide: Boolean,
+    onSelectStation: (String) -> Unit,  // paysage : détail affiché à côté
+    onOpenStation: (String) -> Unit,    // portrait : navigation vers le détail
+) {
+    StationList(StationListUiState(state.results)) { action ->
+        when (action) {
+            is StationListUiAction.OnStationClicked ->
+                if (isWide) onSelectStation(action.id) else onOpenStation(action.id)
+        }
+    }
+}
+```
+
+**Règles** :
+- C'est une **convention, sans type de base** : un composant est une fonction `@Composable fun X(state: XUiState, onAction: (XUiAction) -> Unit)`. Orbit joue déjà le rôle de Store, donc pas d'interface `UiComponent` ni de `Store` maison.
+- Un composant ne navigue pas, ne connaît pas le ViewModel et n'appelle aucun repository.
+- `core/ui/designsystem` contient les briques visuelles **sans état métier** (boutons, cartes, thème). Les composants d'écran, qui ont un `UiState` et une `UiAction`, vivent dans la feature qui les utilise.
+- Inspiré de [rick-and-morty-api](https://github.com/MathieuPerroud/rick-and-morty-api) (« screen-orchestrated components »).
+
 ## 4. Navigation 3
 
 **Rôle** : la pile de navigation est une simple liste de clés détenue par l'app. Naviguer revient à ajouter ou retirer une clé de cette liste.
 **Équivalent .NET** : une `ObservableCollection` de pages qu'on manipule soi-même, au lieu d'un `Frame.Navigate` opaque.
 
 ```kotlin
-sealed interface Route {
-    data object Home : Route
-    data object Search : Route
-    data class Station(val id: String) : Route
-}
+// Chaque feature déclare sa route dans son module
+data object HomeRoute                       // features/home
+data object SearchRoute                     // features/search
+data class StationRoute(val id: String)     // features/station
 
-val backStack = remember { mutableStateListOf<Route>(Route.Home) }
+// app : la pile, et la correspondance route → écran
+val backStack = remember { mutableStateListOf<Any>(HomeRoute) }
 
 NavDisplay(
     backStack = backStack,
     onBack = { backStack.removeLastOrNull() },
     entryProvider = entryProvider {
-        entry<Route.Home> { HomeScreen() }
-        entry<Route.Search> { SearchScreen(onOpenStation = { backStack.add(Route.Station(it)) }) }
-        entry<Route.Station> { key -> StationScreen(key.id) }
+        entry<HomeRoute> { HomeScreen() }
+        entry<SearchRoute> { SearchScreen(onOpenStation = { backStack.add(StationRoute(it)) }) }
+        entry<StationRoute> { key -> StationScreen(key.id) }
     },
 )
 ```
+
+**Où vit chaque morceau** :
+- Chaque feature déclare sa route dans son propre module (`HomeRoute` dans `features/home`).
+- **Un écran ne navigue pas** : il expose des callbacks (`onOpenStation: (String) -> Unit`). Son ViewModel émet un side effect, l'écran appelle le callback.
+- `app` détient la pile et `NavDisplay`, associe chaque route à son écran et décide où mène chaque callback. C'est le seul module qui connaît toutes les features.
+- Une feature ne connaît donc jamais une autre feature. Ajouter une feature revient à ajouter un `entry<...>` dans `app`.
 
 **Barre du bas** : une pile par onglet. Changer d'onglet revient à changer de pile active, ce qui conserve l'historique de chaque onglet.
 
@@ -155,20 +200,61 @@ interface StationRepository {
 - `Flow` pour ce qui évolue dans le temps, `suspend` pour un appel ponctuel.
 - Préférences simples (thème, dernier onglet) : DataStore, pas Room.
 
-## 7. Modularisation (à partir de l'étape 9)
+## 7. Architecture modulaire : vertical par défaut, promotion vers `core`
+
+**Rôle** : chaque feature est une tranche verticale autonome (UI, domain, data). Ce qui sert à **au moins deux features** est promu dans `core`, pour qu'il n'en existe qu'une seule implémentation. `core` est organisé avec **les mêmes couches qu'une feature**.
+**Équivalent .NET** : une solution découpée en projets avec des références à sens unique (Vertical Slice Architecture + un « shared kernel » organisé selon la Clean Architecture).
 
 ```
-androidApp/          Point d'entrée Android
-iosApp/              Point d'entrée iOS (Xcode)
-shared/              Assemblage : navigation, configuration Koin, App()
-feature/<nom>/       Un écran ou un parcours : UI + ViewModel
-core/model/          Modèles métier, sans dépendance
-core/data/           Repositories, Ktor, Room, DataStore
-core/designsystem/   Thème, composants Compose réutilisables
+androidApp/               Lanceur Android (Activity, manifeste, icônes)
+iosApp/                   Lanceur iOS (projet Xcode)
+app/                      Assemblage (composition root) : App(), NavDisplay, startKoin ;
+                          exporté vers iOS sous forme du framework « ComposeApp »
+core/                     Ce qui est partagé par au moins 2 features
+  domain/                 Entités partagées, interfaces des repositories, use cases partagés
+  infrastructure/         Accès technique aux données :
+    network/              HttpClient Ktor configuré, sans endpoint métier
+    database/             RoomDatabase unique : toutes les entités et tous les DAO
+    datastore/            Instance DataStore (préférences)
+    repository/           Implémentations des repositories de core/domain
+  ui/
+    designsystem/         Thème, briques visuelles sans état métier (Atomic Design)
+  common/                 Transverse : Result<T> scellé, DispatcherProvider
+  testing/                Fakes des interfaces de core/domain, TestDispatcherProvider
+features/<nom>/           Un module par feature : sa route, et trois packages :
+  ui/                     Écrans, ViewModel (Orbit), état, side effects, composants d'écran
+  domain/                 Use cases, modèles et code propres à la feature
+  data/                   Repositories et sources propres à la feature
 ```
 
-**Règles de dépendance** : `feature` → `core`. Jamais `feature` → `feature`, ni `core` → `feature`.
-**Équivalent .NET** : une solution découpée en projets avec des références à sens unique.
+Exemple réel : `features/home` (`HomeRoute`, écran de démonstration `HomeScreen`, `Greeting`, `Platform` avec ses `actual`).
+
+`features/` est à la racine, à côté de `core/` et pas dedans : le dossier montre le sens des dépendances (`features` → `core`). Dans `core/`, `core` ne voudrait plus dire « ce qui est partagé ».
+
+**Règles de dépendance** :
+- `app` → `features/*`, `core/*`
+- `features/x` → `core/*`. **Jamais** une autre feature : la navigation passe par des callbacks câblés dans `app`.
+- `core/domain` → `common`
+- `core/infrastructure/network`, `core/infrastructure/datastore` → `common` ; `core/infrastructure/database` → `common`, `domain`
+- `core/infrastructure/repository` → `network`, `database`, `datastore`, `domain`, `common`
+- `core/testing` → `domain`, `common`
+- `core` ne dépend jamais de `features`.
+
+**Use cases (`features/x/domain`)** : seulement au besoin, quand il y a une vraie règle métier (filtrer, combiner plusieurs sources, valider). Sinon, le ViewModel appelle directement le repository.
+
+**Règle de promotion** : ce qui ne sert qu'à une feature reste dans la feature. Dès que deux features en ont besoin, le modèle et l'interface du repository passent dans `core/domain`, et l'implémentation dans `core/infrastructure/repository`.
+
+**Exceptions assumées** :
+- Room exige que la base connaisse toutes ses entités à la compilation : toutes les entités et tous les DAO vivent dans `core/infrastructure/database`, y compris ceux d'une seule feature. La couche `data` de la feature utilise le DAO.
+- Les couches `ui` / `domain` / `data` d'une feature sont des packages, pas des modules : rien n'empêche techniquement `ui` d'appeler `data`. La règle est tenue par la relecture de code.
+
+**Écartés (et pourquoi)** :
+- Séparer `core-base/` (code du template) et `core/` (code du projet), comme openMF : les projets sont tirés du template par **copie unique** (« Use this template »), sans récupérer ses mises à jour ensuite. La séparation doublerait les modules sans bénéfice.
+- Cinq modules par feature (`api` / `domain` / `data` / `navigation` / `presentation`), comme rick-and-morty-api : trop de modules pour un projet simple.
+- Sous-module `features/x/api` pour les routes et `Navigator` partagé dans `core/ui/navigation` : inutiles dès que les écrans naviguent par callbacks et que seul `app` connaît les routes. Un module rangé dans le dossier d'un autre était aussi déroutant.
+- Fusionner `network` / `database` / `datastore` en un seul module : écarté, on garde un module par source de données.
+- Nommer `core/` lui-même `infrastructure/` : il contient aussi du domaine et de l'UI. Seul l'accès technique aux données s'appelle `core/infrastructure`. Dans une feature, le package reste `data`.
+- Garder le nom `shared` pour le module d'assemblage : tous les modules sont partagés entre plateformes, le nom n'exprimait plus de responsabilité.
 
 ## 8. Tests avec des fakes
 

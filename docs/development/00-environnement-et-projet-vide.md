@@ -1,12 +1,12 @@
 # 00 — Environnement et projet vide
 
-> Statut : **en cours**. Projet généré et intégré au dépôt ; premier lancement Android + iOS à faire.
+> Statut : **terminé**. Projet généré, intégré au dépôt et lancé sur Android et iOS.
 
 ## Concept
 
 Un projet KMP est un build **Gradle** à plusieurs modules :
 
-- **`shared`** : une bibliothèque Kotlin Multiplatform. Le même code est compilé en bytecode JVM pour Android et en binaire natif (framework `Shared`) pour iOS.
+- **`shared`** (renommé `app` à l'étape 0b) : une bibliothèque Kotlin Multiplatform. Le même code est compilé en bytecode JVM pour Android et en binaire natif (framework `Shared`, devenu `ComposeApp`) pour iOS.
 - **`androidApp`** : l'application Android, qui dépend de `shared`.
 - **`iosApp`** : un projet Xcode classique, qui importe le framework `Shared`.
 
@@ -35,18 +35,64 @@ Les **source sets** (`commonMain`, `androidMain`, `iosMain`) sont des dossiers d
 | `gradle.properties` | Réglages Gradle (mémoire, cache, configuration cache) | — |
 | `gradlew`, `gradle/wrapper/` | Lance la bonne version de Gradle (9.5.1) | `global.json` |
 | `gradle/gradle-daemon-jvm.properties` | JDK du démon Gradle (21, téléchargé automatiquement) | — |
-| `shared/build.gradle.kts` | Cibles (`iosArm64`, `iosSimulatorArm64`, `android`), dépendances par source set | `.csproj` multi-cible |
+| `shared/build.gradle.kts` (aujourd'hui `app/`) | Dépendances par source set, framework iOS ; les cibles viennent de `build-logic` depuis l'étape 0b | `.csproj` multi-cible |
 | `androidApp/build.gradle.kts` | `applicationId`, versions SDK, signature, build types | `.csproj` de l'app |
 | `iosApp/Configuration/Config.xcconfig` | Nom, bundle id, équipe Apple, versions | — |
 
+## Architecture : du lancement à l'écran
+
+```
+Android                                   iOS
+-------                                   ---
+androidApp/MainActivity                   iosApp/iOSApp.swift (@main)
+  setContent { App() }                      ContentView
+        │                                     ComposeView (UIViewControllerRepresentable)
+        │                                       MainViewControllerKt.MainViewController()
+        │                                         │
+        │                                 app/iosMain/MainViewController.kt
+        │                                   ComposeUIViewController { App() }
+        └──────────────┬──────────────────────────┘
+                       ▼
+          app/commonMain/App.kt   ← thème + écran affiché
+                       │
+          features/home/.../ui/HomeScreen.kt   ← UI commune (Compose)
+                       │
+                Greeting().greet()   (features/home/.../domain)
+                       │
+          getPlatform()  ← expect (commonMain)
+             ├─ actual AndroidPlatform (androidMain)
+             └─ actual IOSPlatform    (iosMain)
+```
+
+**Compilation :**
+- **Android** : Gradle compile `app` (et les modules dont il dépend) en bibliothèques Android, puis `androidApp` l'intègre (`implementation(projects.app)`).
+- **iOS** : une étape de build Xcode lance `./gradlew :app:embedAndSignAppleFrameworkForXcode`. Elle compile `app` en binaire natif (framework statique `ComposeApp`), que Swift importe (`import ComposeApp`).
+- Côté Swift, une fonction Kotlin de premier niveau déclarée dans `MainViewController.kt` est rangée dans une classe `MainViewControllerKt`.
+
+## Tests
+
+| Source set | Où ça s'exécute | Commande | Usage |
+|---|---|---|---|
+| `commonTest` | Sur **chaque** cible : JVM et simulateur iOS | lancé par les deux commandes ci-dessous | Tester le code commun une fois pour toutes les plateformes |
+| `androidHostTest` | JVM de la machine, sans émulateur (rapide) | `./gradlew :features:home:testAndroidHostTest` | Code `androidMain` |
+| `iosTest` | Simulateur iOS (démarré par Gradle) | `./gradlew :features:home:iosSimulatorArm64Test` | Code `iosMain` |
+| `androidDeviceTest` | Émulateur ou appareil | configuré dans `app/build.gradle.kts`, pas de dossier pour l'instant | Tests instrumentés (rarement utiles en KMP) |
+
+- `kotlin.test` fournit les assertions multiplateformes (`assertEquals`, `assertTrue`, `@Test`). C'est l'équivalent de `Assert` dans xUnit. Sur la JVM, il s'appuie sur JUnit.
+- Équivalent .NET : un projet de tests xUnit exécuté pour chaque framework cible (`net8.0-android`, `net8.0-ios`).
+- Les tests générés (`assertEquals(3, 1 + 2)`) ne testent pas encore le code réel.
+
 ## À retenir
 
-- Avec Android Gradle Plugin 9, l'application Android **doit** être dans un module séparé du code multiplateforme : d'où `androidApp` + `shared`.
+- Avec Android Gradle Plugin 9, l'application Android **doit** être dans un module séparé du code multiplateforme : d'où `androidApp` + `shared` (aujourd'hui `app`).
 - `material3` est en version alpha (`1.12.0-alpha03`), choisie par l'assistant.
 - Une règle `.gitignore` contenant un `/` est relative au dossier du `.gitignore` : `!src/**/build/` (version de l'assistant) ne visait que `<racine>/src/`.
 
-## Reste à faire
+## Suivi
 
-- [ ] Premier lancement Android (émulateur)
-- [ ] Premier lancement iOS (simulateur)
-- [ ] Lancer les tests (`./gradlew :shared:testAndroidHostTest`, `./gradlew :shared:iosSimulatorArm64Test`)
+- [x] Dépôt git initialisé sur la branche `main`, premier commit
+- [x] Premier lancement Android (émulateur)
+- [x] Premier lancement iOS (simulateur)
+- [x] Lancer les tests (`./gradlew :features:home:testAndroidHostTest`, `./gradlew :features:home:iosSimulatorArm64Test`)
+
+L'exercice « écrire un vrai test de `sayHello` » est reporté à l'étape 10 (Tests).

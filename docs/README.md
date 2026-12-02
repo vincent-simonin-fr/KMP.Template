@@ -4,6 +4,7 @@
 
 - [Patterns](development/patterns.md) — les patterns d'architecture du projet, avec leur équivalent .NET.
 - [00 — Environnement et projet vide](development/00-environnement-et-projet-vide.md) — génération du projet KMP, rôle de chaque fichier.
+- [0b — Architecture modulaire et build-logic](development/00b-architecture-modulaire-et-build-logic.md) — sources étudiées, décisions d'architecture.
 
 ## Parcours
 
@@ -11,7 +12,8 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 
 | # | Étape | Statut |
 |---|---|---|
-| 0 | Environnement et projet vide | en cours |
+| 0 | Environnement et projet vide | terminé |
+| 0b | Architecture modulaire et build-logic | terminé |
 | 1 | expect / actual | à faire |
 | 2 | Compose Multiplatform : premier écran, état, recomposition | à faire |
 | 3 | UDF + ViewModel + Orbit | à faire |
@@ -20,8 +22,7 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 6 | Ktor + kotlinx.serialization | à faire |
 | 7 | Room | à faire |
 | 8 | DataStore | à faire |
-| 9 | Modularisation | à faire |
-| 10 | Tests | à faire |
+| 10 | Tests | à faire (premier exercice : un vrai test de `sayHello`, reporté de l'étape 0) |
 | 11 | Qualité (Detekt, ktlint) | à faire |
 | 12 | Sentry | à faire |
 | 13 | CI/CD et publication | à faire |

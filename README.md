@@ -4,7 +4,7 @@ Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **C
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étape en cours : **0 — Environnement et projet vide** (projet généré, premier lancement à faire).
+> Étapes terminées : **0 — Environnement et projet vide** et **0b — Architecture modulaire**. Prochaine étape : **1 — expect / actual**.
 
 ## Stack
 
@@ -52,39 +52,57 @@ Ouvrir le dossier racine dans Android Studio, puis utiliser les configurations d
 # iOS : ouvrir le projet Xcode puis lancer sur un simulateur
 open iosApp/iosApp.xcodeproj
 
-# Tests
-./gradlew :shared:testAndroidHostTest      # tests du code partagé, côté Android (JVM)
-./gradlew :shared:iosSimulatorArm64Test    # tests du code partagé, côté iOS
+# Tests (exemple : features/home, sur la JVM puis sur le simulateur iOS)
+./gradlew :features:home:testAndroidHostTest
+./gradlew :features:home:iosSimulatorArm64Test
 ```
 
 ## Structure
 
 ```
-shared/                Bibliothèque KMP : code et UI partagés
-  src/commonMain/      Commun à toutes les plateformes
-  src/androidMain/     Spécifique Android
-  src/iosMain/         Spécifique iOS (dont MainViewController, point d'entrée Compose pour iOS)
-  src/commonTest/      Tests communs
-  src/androidHostTest/ Tests côté Android, exécutés sur la JVM
-  src/iosTest/         Tests côté iOS
-androidApp/            Application Android : MainActivity, manifeste, icônes
-iosApp/                Projet Xcode qui embarque le framework Kotlin « Shared »
-gradle/                Version catalog, wrapper, JDK du démon Gradle
-docs/                  Une note par étape et les patterns du projet
+androidApp/              Lanceur Android : MainActivity, manifeste, icônes
+iosApp/                  Lanceur iOS : projet Xcode qui embarque le framework Kotlin « ComposeApp »
+app/                     Assemblage (composition root) : App(), navigation (pile, route → écran), Koin ; exporté vers iOS
+core/                    Ce qui est partagé par au moins 2 features, organisé par couches
+  domain/                Entités partagées, interfaces des repositories
+  infrastructure/        Accès technique aux données : network/ (Ktor), database/ (Room), datastore/, repository/
+  ui/                    designsystem/ (thème, briques visuelles)
+  common/                Transverse : Result, DispatcherProvider
+  testing/               Fakes et outils de test
+features/<nom>/          Un module par feature : sa route, packages ui/ domain/ data/
+build-logic/             Convention plugins : template.kmp.library, template.kmp.compose
+gradle/                  Version catalog, wrapper, JDK du démon Gradle
+docs/                    Une note par étape et les patterns du projet
 ```
 
-Le point d'entrée Android est séparé de `shared` car Android Gradle Plugin 9 n'accepte plus l'application Android dans un module multiplateforme.
-Les modules `feature/*` et `core/*` (data, designsystem, model) arrivent à l'étape de modularisation.
+Chaque module multiplateforme range son code par **source set** : `src/commonMain` (commun), `src/androidMain` et `src/iosMain` (spécifique à une plateforme), et les tests dans `src/commonTest`, `src/androidHostTest` (JVM) et `src/iosTest`.
+
+Le lanceur Android est séparé de `app` car Android Gradle Plugin 9 n'accepte plus l'application Android dans un module multiplateforme.
+Les modules `core/*` sont vides pour l'instant ; `features/home` contient l'écran de démonstration généré par l'assistant.
+
+Un module déclare seulement son convention plugin et ses dépendances, par exemple :
+
+```kotlin
+plugins { id("template.kmp.library") }
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies { implementation(projects.core.common) }
+    }
+}
+```
+
+Détail et règles de dépendance : [patterns.md](docs/development/patterns.md), section 7.
 
 ## Utiliser ce dépôt comme template
 
-1. Créer le nouveau dépôt avec **Use this template** sur GitHub (ou copier le dossier sans `.git`).
+1. Créer le nouveau dépôt avec **Use this template** sur GitHub (ou copier le dossier sans `.git`). C'est une copie unique : le nouveau projet ne récupère pas les évolutions ultérieures du template.
 2. Renommer l'application (identifiant actuel : `com.example.appmobiletemplate`, nom : `AppMobileTemplate`) :
    - `settings.gradle.kts` : `rootProject.name`
    - `androidApp/build.gradle.kts` : `namespace` et `applicationId`
-   - `shared/build.gradle.kts` : `namespace` (bloc `android`)
-   - les dossiers de package sous `shared/src/*/kotlin/` et `androidApp/src/main/kotlin/`, et les déclarations `package`
-   - les imports `appmobiletemplate.shared.generated.resources` (dérivés de `rootProject.name`)
+   - `build-logic/convention/src/main/kotlin/template.kmp.library.gradle.kts` : préfixe des `namespace` des modules (calculé à partir du chemin du module)
+   - les dossiers de package sous `*/src/*/kotlin/` (modules `app`, `core/*`, `features/*`) et `androidApp/src/main/kotlin/`, et les déclarations `package`
+   - les imports `appmobiletemplate.*.generated.resources` (dérivés de `rootProject.name`)
    - `androidApp/src/main/res/values/strings.xml` : `app_name`
    - `iosApp/Configuration/Config.xcconfig` : `PRODUCT_NAME`, `PRODUCT_BUNDLE_IDENTIFIER`, `TEAM_ID`
 3. Garder le même identifiant sur Android (`applicationId`) et iOS (`PRODUCT_BUNDLE_IDENTIFIER`). Le préfixe `com.example` est refusé par le Play Store : il doit être remplacé avant toute publication.
