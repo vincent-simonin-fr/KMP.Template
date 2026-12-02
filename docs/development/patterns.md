@@ -57,9 +57,10 @@ sealed interface SearchEffect {
 
 class SearchViewModel(
     private val repository: StationRepository,
-) : ViewModel(), ContainerHost<SearchState, SearchEffect> {
+) : ViewModel(), OrbitContainerHost<SearchState, SearchState, SearchEffect> {
 
-    override val container = container<SearchState, SearchEffect>(SearchState())
+    // Orbit 12 : état interne, état exposé (ici identiques), side effect
+    override val container = orbitContainer(SearchState())
 
     fun onQueryChange(query: String) = intent {
         reduce { state.copy(query = query, isLoading = true) }

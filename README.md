@@ -4,7 +4,7 @@ Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **C
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étapes terminées : **0 — Environnement et projet vide** et **0b — Architecture modulaire**. Prochaine étape : **1 — expect / actual**.
+> Étapes terminées : **0**, **0b**, **1 — expect / actual**, **2 — Compose Multiplatform** et **3 — UDF + ViewModel + Orbit**. Prochaine étape : **4 — Navigation 3**.
 
 ## Stack
 
@@ -25,7 +25,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Crashs | Sentry |
 | CI/CD | GitHub Actions ou Codemagic, Fastlane |
 
-Seuls Kotlin, Compose Multiplatform et AndroidX Lifecycle sont installés pour l'instant ; le reste arrive au fil des étapes.
+Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle et Orbit MVI (12.0.1) sont installés pour l'instant ; le reste arrive au fil des étapes.
 
 ## Plateformes
 

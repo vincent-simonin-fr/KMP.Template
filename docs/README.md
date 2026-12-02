@@ -5,6 +5,9 @@
 - [Patterns](development/patterns.md) — les patterns d'architecture du projet, avec leur équivalent .NET.
 - [00 — Environnement et projet vide](development/00-environnement-et-projet-vide.md) — génération du projet KMP, rôle de chaque fichier.
 - [0b — Architecture modulaire et build-logic](development/00b-architecture-modulaire-et-build-logic.md) — sources étudiées, décisions d'architecture.
+- [01 — expect / actual](development/01-expect-actual.md) — code propre à une plateforme appelé depuis le code commun.
+- [02 — Compose Multiplatform](development/02-compose-multiplatform.md) — écran, état, recomposition.
+- [03 — UDF + ViewModel + Orbit](development/03-udf-viewmodel-orbit.md) — état d'écran unique dans un ViewModel Orbit.
 
 ## Parcours
 
@@ -14,9 +17,9 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 |---|---|---|
 | 0 | Environnement et projet vide | terminé |
 | 0b | Architecture modulaire et build-logic | terminé |
-| 1 | expect / actual | à faire |
-| 2 | Compose Multiplatform : premier écran, état, recomposition | à faire |
-| 3 | UDF + ViewModel + Orbit | à faire |
+| 1 | expect / actual | terminé |
+| 2 | Compose Multiplatform : premier écran, état, recomposition | terminé |
+| 3 | UDF + ViewModel + Orbit | terminé |
 | 4 | Navigation 3 : barre du bas, recherche, pages vides | à faire |
 | 5 | Koin | à faire |
 | 6 | Ktor + kotlinx.serialization | à faire |
