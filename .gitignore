@@ -1,0 +1,72 @@
+# --- Notes personnelles (propres à ce dépôt, pas au template) ---
+CLAUDE.md
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- IDE (Android Studio / IntelliJ / Fleet / VS Code) ---
+.idea/
+*.iml
+.fleet/
+.vscode/
+
+# --- Gradle / Kotlin ---
+.gradle/
+build/
+# Exception : dossiers de code source nommés "build" (package Kotlin par exemple)
+!**/src/**/build/
+.kotlin/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# --- Android : artefacts et signature ---
+*.apk
+*.aab
+*.ap_
+*.jks
+*.keystore
+keystore.properties
+
+# --- iOS / Xcode ---
+# Dans un .xcodeproj, on ne versionne que le projet et les réglages partagés
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+**/xcshareddata/WorkspaceSettings.xcsettings
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.ipa
+*.dSYM.zip
+*.dSYM
+Pods/
+iosApp/build/
+
+# --- Secrets et configuration locale ---
+.env
+.env.*
+!.env.example
+sentry.properties
+google-services.json
+GoogleService-Info.plist
+*.p8
+*.p12
+*.mobileprovision
+
+# --- Fastlane ---
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+fastlane/README.md
+
+# --- Divers ---
+*.log
+*.hprof
