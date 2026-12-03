@@ -2,10 +2,10 @@ package com.example.appmobiletemplate.core.infrastructure.repository
 
 import com.example.appmobiletemplate.core.domain.FavoriteRepository
 import com.example.appmobiletemplate.core.domain.Station
-import com.example.appmobiletemplate.core.infrastructure.database.dao.FavoriteDao
-import com.example.appmobiletemplate.core.infrastructure.database.entity.FavoriteEntity
 import com.example.appmobiletemplate.core.infrastructure.database.converter.toTagList
 import com.example.appmobiletemplate.core.infrastructure.database.converter.toTagsColumn
+import com.example.appmobiletemplate.core.infrastructure.database.dao.FavoriteDao
+import com.example.appmobiletemplate.core.infrastructure.database.entity.FavoriteEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -23,12 +23,12 @@ private fun Station.toEntity() = FavoriteEntity(
     id = id,
     name = name,
     tags = tags.toTagsColumn(),
-    logoUrl = logoUrl,
+    logoUrl = logoUrl
 )
 
 private fun FavoriteEntity.toStation() = Station(
     id = id,
     name = name,
     tags = tags.toTagList(),
-    logoUrl = logoUrl,
+    logoUrl = logoUrl
 )

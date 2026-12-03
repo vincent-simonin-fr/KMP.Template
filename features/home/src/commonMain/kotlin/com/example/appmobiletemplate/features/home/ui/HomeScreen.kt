@@ -14,18 +14,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.orbitmvi.orbit.compose.collectAsState
-
+import appmobiletemplate.core.ui.generated.resources.Res as DesignRes
 import appmobiletemplate.core.ui.generated.resources.ic_settings
 import appmobiletemplate.features.home.generated.resources.Res
 import appmobiletemplate.features.home.generated.resources.compose_multiplatform
-import appmobiletemplate.core.ui.generated.resources.Res as DesignRes
+import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.orbitmvi.orbit.compose.collectAsState
 
 // Écran relié au ViewModel : lit l'état et transmet les actions.
 @Composable
@@ -36,17 +36,25 @@ fun HomeScreen(onOpenSettings: () -> Unit, viewModel: HomeViewModel = koinViewMo
 
 // Contenu sans ViewModel : n'affiche que l'état reçu et remonte les actions.
 @Composable
-fun HomeContent(state: HomeState, onToggle: () -> Unit, onOpenSettings: () -> Unit) {
+fun HomeContent(
+    state: HomeState,
+    onToggle: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .background(MaterialTheme.colorScheme.primaryContainer)
             .safeContentPadding()
             .fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             IconButton(onClick = onOpenSettings) {
-                Icon(painterResource(DesignRes.drawable.ic_settings), contentDescription = "Réglages")
+                Icon(
+                    painterResource(DesignRes.drawable.ic_settings),
+                    contentDescription = "Réglages"
+                )
             }
         }
         Button(onClick = { onToggle() }) {
@@ -55,7 +63,7 @@ fun HomeContent(state: HomeState, onToggle: () -> Unit, onOpenSettings: () -> Un
         AnimatedVisibility(state.showContent) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Image(painterResource(Res.drawable.compose_multiplatform), null)
                 Text("Compose: ${state.greeting}")
@@ -67,5 +75,9 @@ fun HomeContent(state: HomeState, onToggle: () -> Unit, onOpenSettings: () -> Un
 @Preview
 @Composable
 private fun HomeContentPreview() {
-    HomeContent(HomeState(showContent = true, greeting = "Hello, Preview"), onToggle = {}, onOpenSettings = {})
+    HomeContent(
+        HomeState(showContent = true, greeting = "Hello, Preview"),
+        onToggle = {},
+        onOpenSettings = {}
+    )
 }

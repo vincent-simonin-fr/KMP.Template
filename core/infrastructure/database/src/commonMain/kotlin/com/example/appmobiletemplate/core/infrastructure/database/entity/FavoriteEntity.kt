@@ -10,5 +10,5 @@ data class FavoriteEntity(
     @PrimaryKey val id: String,
     val name: String,
     val tags: String,
-    val logoUrl: String?,
+    val logoUrl: String?
 )

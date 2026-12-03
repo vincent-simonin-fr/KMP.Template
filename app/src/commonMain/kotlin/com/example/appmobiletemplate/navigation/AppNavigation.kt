@@ -23,12 +23,12 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.appmobiletemplate.features.home.HomeRoute
 import com.example.appmobiletemplate.features.home.ui.HomeScreen
+import com.example.appmobiletemplate.features.library.LibraryRoute
+import com.example.appmobiletemplate.features.library.ui.LibraryScreen
 import com.example.appmobiletemplate.features.live.LiveRoute
 import com.example.appmobiletemplate.features.live.ui.LiveScreen
 import com.example.appmobiletemplate.features.search.SearchRoute
 import com.example.appmobiletemplate.features.search.ui.SearchScreen
-import com.example.appmobiletemplate.features.library.LibraryRoute
-import com.example.appmobiletemplate.features.library.ui.LibraryScreen
 import com.example.appmobiletemplate.features.settings.SettingsRoute
 import com.example.appmobiletemplate.features.settings.ui.SettingsScreen
 import kotlinx.serialization.modules.SerializersModule
@@ -50,9 +50,9 @@ private val navConfig = SavedStateConfiguration {
 
 // Piles de navigation (une par onglet), barre du bas et correspondance route → écran. Seul app connaît toutes les features.
 @Composable
-fun AppNavigation() {
+fun AppNavigation(modifier: Modifier = Modifier) {
     var currentTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
-    val backStacks = AppTab.entries.associateWith { tab -> rememberNavBackStack(navConfig, tab.root) }
+    val backStacks = AppTab.entries.associateWith { rememberNavBackStack(navConfig, it.root) }
 
     val homeStack = backStacks.getValue(AppTab.HOME)
     val entryProvider = entryProvider<NavKey> {
@@ -70,29 +70,24 @@ fun AppNavigation() {
             backStack = backStack,
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(), // rememberSaveable par entrée
-                rememberViewModelStoreNavEntryDecorator(),      // un ViewModel par entrée, détruit quand elle quitte sa pile
+                // Un ViewModel par entrée, détruit quand elle quitte sa pile
+                rememberViewModelStoreNavEntryDecorator()
             ),
-            entryProvider = entryProvider,
+            entryProvider = entryProvider
         )
     }
 
     // « Sortie par l'accueil » : la pile Accueil reste sous l'onglet courant, le retour y ramène avant de quitter l'app.
     val homeEntries = entriesByTab.getValue(AppTab.HOME)
-    val entries = if (currentTab == AppTab.HOME) homeEntries else homeEntries + entriesByTab.getValue(currentTab)
+    val entries = if (currentTab == AppTab.HOME) {
+        homeEntries
+    } else {
+        homeEntries + entriesByTab.getValue(currentTab)
+    }
 
     Scaffold(
-        bottomBar = {
-            NavigationBar {
-                AppTab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = tab == currentTab,
-                        onClick = { currentTab = tab },
-                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                        label = { Text(tab.label) },
-                    )
-                }
-            }
-        },
+        modifier = modifier,
+        bottomBar = { AppBottomBar(currentTab, onTabSelect = { currentTab = it }) }
     ) { padding ->
         NavDisplay(
             entries = entries,
@@ -100,7 +95,22 @@ fun AppNavigation() {
             onBack = {
                 val backStack = backStacks.getValue(currentTab)
                 if (backStack.size > 1) backStack.removeLastOrNull() else currentTab = AppTab.HOME
-            },
+            }
         )
+    }
+}
+
+// Barre du bas : un bouton par onglet.
+@Composable
+private fun AppBottomBar(currentTab: AppTab, onTabSelect: (AppTab) -> Unit) {
+    NavigationBar {
+        AppTab.entries.forEach { tab ->
+            NavigationBarItem(
+                selected = tab == currentTab,
+                onClick = { onTabSelect(tab) },
+                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                label = { Text(tab.label) }
+            )
+        }
     }
 }

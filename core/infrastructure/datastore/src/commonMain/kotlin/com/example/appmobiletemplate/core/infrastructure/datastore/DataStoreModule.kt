@@ -23,6 +23,6 @@ internal fun createSettingsDataStore(path: String): DataStore<AppSettings> =
         storage = OkioStorage(
             fileSystem = FileSystem.SYSTEM,
             serializer = AppSettingsSerializer,
-            producePath = { path.toPath() },
-        ),
+            producePath = { path.toPath() }
+        )
     )

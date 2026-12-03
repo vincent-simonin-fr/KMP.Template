@@ -8,5 +8,5 @@ data class StationDto(
     val stationuuid: String,
     val name: String,
     val tags: String = "",
-    val favicon: String = "",
+    val favicon: String = ""
 )

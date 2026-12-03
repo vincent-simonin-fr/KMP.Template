@@ -17,5 +17,5 @@ enum class AppTab(val label: String, val icon: DrawableResource, val root: NavKe
     HOME("Accueil", Res.drawable.ic_home, HomeRoute),
     LIVE("Direct", Res.drawable.ic_live, LiveRoute),
     SEARCH("Recherche", Res.drawable.ic_search, SearchRoute),
-    LIBRARY("Bibliothèque", Res.drawable.ic_library, LibraryRoute),
+    LIBRARY("Bibliothèque", Res.drawable.ic_library, LibraryRoute)
 }

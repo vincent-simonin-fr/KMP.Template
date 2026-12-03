@@ -8,6 +8,4 @@ import kotlinx.serialization.Serializable
 // Les enums du domaine sont sérialisés par leur nom, sans annotation : renommer une valeur change le format stocké
 // (l'ancienne valeur retombe alors sur le défaut, voir coerceInputValues).
 @Serializable
-data class AppSettings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-)
+data class AppSettings(val themeMode: ThemeMode = ThemeMode.SYSTEM)

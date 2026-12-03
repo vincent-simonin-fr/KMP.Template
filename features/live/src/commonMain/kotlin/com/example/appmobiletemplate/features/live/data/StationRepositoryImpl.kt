@@ -1,17 +1,15 @@
 package com.example.appmobiletemplate.features.live.data
 
+import com.example.appmobiletemplate.core.domain.Station
+import com.example.appmobiletemplate.core.infrastructure.database.converter.toTagList
 import com.example.appmobiletemplate.core.infrastructure.database.dao.StationDao
 import com.example.appmobiletemplate.core.infrastructure.database.entity.StationEntity
-import com.example.appmobiletemplate.core.infrastructure.database.converter.toTagList
-import com.example.appmobiletemplate.core.domain.Station
 import com.example.appmobiletemplate.features.live.domain.StationRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class StationRepositoryImpl(
-    private val api: LiveApi,
-    private val dao: StationDao,
-) : StationRepository {
+class StationRepositoryImpl(private val api: LiveApi, private val dao: StationDao) :
+    StationRepository {
 
     // L'écran lit toujours la base : chaque écriture dans la table réémet la liste.
     override fun observeStations(): Flow<List<Station>> =
@@ -32,12 +30,12 @@ private fun StationDto.toEntity(position: Int) = StationEntity(
     name = name,
     tags = tags, // déjà "news,talk" : stocké tel quel
     logoUrl = favicon.ifBlank { null },
-    position = position,
+    position = position
 )
 
 private fun StationEntity.toStation() = Station(
     id = id,
     name = name,
     tags = tags.toTagList(),
-    logoUrl = logoUrl,
+    logoUrl = logoUrl
 )

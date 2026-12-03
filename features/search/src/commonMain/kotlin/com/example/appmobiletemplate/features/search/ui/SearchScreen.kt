@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 
 // Page vide pour l'instant : la recherche arrivera avec les données (étape 6).
 @Composable
-fun SearchScreen() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+fun SearchScreen(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text("Recherche")
     }
 }

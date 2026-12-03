@@ -17,15 +17,14 @@ internal val settingsJson = Json {
 // Comment AppSettings est écrit dans le fichier, et relu. Ici : du JSON via kotlinx.serialization.
 internal object AppSettingsSerializer : OkioSerializer<AppSettings> {
 
-
     override val defaultValue = AppSettings()
 
-    override suspend fun readFrom(source: BufferedSource): AppSettings =
-        try {
-            settingsJson.decodeFromString(source.readUtf8())
-        } catch (e: SerializationException) {
-            throw CorruptionException("Fichier de réglages illisible", e) // DataStore le signale au lieu de planter plus loin
-        }
+    override suspend fun readFrom(source: BufferedSource): AppSettings = try {
+        settingsJson.decodeFromString(source.readUtf8())
+    } catch (e: SerializationException) {
+        // DataStore le signale au lieu de planter plus loin
+        throw CorruptionException("Fichier de réglages illisible", e)
+    }
 
     override suspend fun writeTo(t: AppSettings, sink: BufferedSink) {
         sink.writeUtf8(settingsJson.encodeToString(t))

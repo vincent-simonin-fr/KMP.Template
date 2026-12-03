@@ -24,8 +24,10 @@ fun StationListItem(
     logoUrl: String?,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
+    val favoriteIcon = if (isFavorite) Res.drawable.ic_favorite_filled else Res.drawable.ic_favorite
+    val favoriteLabel = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris"
     ListItem(
         modifier = modifier,
         headlineContent = { Text(name) },
@@ -33,20 +35,27 @@ fun StationListItem(
         leadingContent = {
             AsyncImage(model = logoUrl, contentDescription = null, modifier = Modifier.size(40.dp))
         },
-        supportingContent = if (tags.isEmpty()) null else { { Text(tags.joinToString(", ")) } },
+        supportingContent = if (tags.isEmpty()) {
+            null
+        } else {
+            { Text(tags.joinToString(", ")) }
+        },
         trailingContent = {
             IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    painterResource(if (isFavorite) Res.drawable.ic_favorite_filled else Res.drawable.ic_favorite),
-                    contentDescription = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
-                )
+                Icon(painterResource(favoriteIcon), contentDescription = favoriteLabel)
             }
-        },
+        }
     )
 }
 
 @Preview
 @Composable
 private fun StationListItemPreview() {
-    StationListItem("France Inter", listOf("news", "talk"), logoUrl = null, isFavorite = true, onToggleFavorite = {})
+    StationListItem(
+        "France Inter",
+        listOf("news", "talk"),
+        logoUrl = null,
+        isFavorite = true,
+        onToggleFavorite = {}
+    )
 }

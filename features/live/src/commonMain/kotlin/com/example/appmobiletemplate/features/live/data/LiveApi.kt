@@ -9,17 +9,17 @@ import io.ktor.client.request.parameter
 class LiveApi(private val client: HttpClient) {
 
     // Stations françaises les plus votées, sans les flux signalés en panne.
-    suspend fun topStations(): List<StationDto> =
-        client.get("$BASE_URL/json/stations/search") {
-            parameter("countrycode", "FR")
-            parameter("order", "votes")
-            parameter("reverse", true)
-            parameter("hidebroken", true)
-            parameter("limit", 30)
-        }.body()
+    suspend fun topStations(): List<StationDto> = client.get("$BASE_URL/json/stations/search") {
+        parameter("countrycode", "FR")
+        parameter("order", "votes")
+        parameter("reverse", true)
+        parameter("hidebroken", true)
+        parameter("limit", STATION_LIMIT)
+    }.body()
 
     private companion object {
         // shortcut: serveur fixe ; Radio Browser recommande de choisir un serveur via all.api.radio-browser.info
         const val BASE_URL = "https://de1.api.radio-browser.info"
+        const val STATION_LIMIT = 30
     }
 }

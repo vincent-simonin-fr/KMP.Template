@@ -8,20 +8,24 @@ import com.example.appmobiletemplate.core.infrastructure.network.installDefaults
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.ResponseException
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import io.ktor.serialization.ContentConvertException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFails
 
 // API (faux serveur Ktor) → entités → modèle, sans réseau ni base réelle.
 class StationRepositoryImplTest {
 
-    private val cached = listOf(StationEntity("old", "Ancienne", tags = "", logoUrl = null, position = 0))
+    private val cached = listOf(
+        StationEntity("old", "Ancienne", tags = "", logoUrl = null, position = 0)
+    )
 
     @Test
     fun refreshStoresStationsInApiOrder() = runTest {
@@ -34,16 +38,16 @@ class StationRepositoryImplTest {
         assertEquals(
             listOf(
                 StationEntity("a", "FIP", tags = "jazz,music", logoUrl = null, position = 0),
-                StationEntity("b", "France Inter", tags = "", logoUrl = null, position = 1),
+                StationEntity("b", "France Inter", tags = "", logoUrl = null, position = 1)
             ),
-            dao.stations.value,
+            dao.stations.value
         )
     }
 
     @Test
     fun emptyResponseKeepsTheCache() = runTest {
         val dao = FakeStationDao(cached)
-        assertFails { repository("[]", dao = dao).refresh() }
+        assertFailsWith<IllegalStateException> { repository("[]", dao = dao).refresh() }
         assertEquals(cached, dao.stations.value)
     }
 
@@ -52,29 +56,62 @@ class StationRepositoryImplTest {
         val dao = FakeStationDao(cached)
         // Corps valide mais statut 500 : sans expectSuccess, il serait enregistré comme des données.
         val json = """[{"stationuuid":"x","name":"Erreur"}]"""
-        assertFails { repository(json, HttpStatusCode.InternalServerError, dao).refresh() }
+        assertFailsWith<ResponseException> {
+            repository(json, HttpStatusCode.InternalServerError, dao).refresh()
+        }
+        assertEquals(cached, dao.stations.value)
+    }
+
+    // LiveViewModel attrape ces types précis : ce test garantit qu'un JSON illisible arrive bien en ContentConvertException.
+    @Test
+    fun invalidJsonKeepsTheCache() = runTest {
+        val dao = FakeStationDao(cached)
+        val invalid = repository("<html>panne</html>", dao = dao)
+        assertFailsWith<ContentConvertException> { invalid.refresh() }
         assertEquals(cached, dao.stations.value)
     }
 
     @Test
     fun observeStationsConvertsEachEmission() = runTest {
         val dao = FakeStationDao()
-        repository("[]", dao = dao).observeStations().test { // Turbine : une émission à la fois
+        repository("[]", dao = dao).observeStations().test {
+            // Turbine : une émission à la fois
             assertEquals(emptyList(), awaitItem())
-            dao.stations.value = listOf(StationEntity("a", "FIP", tags = " jazz,,music ", logoUrl = "https://fip/logo.png", position = 0))
-            assertEquals(listOf(Station("a", "FIP", tags = listOf("jazz", "music"), logoUrl = "https://fip/logo.png")), awaitItem())
+            dao.stations.value = listOf(
+                StationEntity(
+                    "a",
+                    "FIP",
+                    tags = " jazz,,music ",
+                    logoUrl = "https://fip/logo.png",
+                    position = 0
+                )
+            )
+            assertEquals(
+                listOf(
+                    Station(
+                        "a",
+                        "FIP",
+                        tags = listOf("jazz", "music"),
+                        logoUrl = "https://fip/logo.png"
+                    )
+                ),
+                awaitItem()
+            )
         }
     }
 
-    private fun repository(json: String, status: HttpStatusCode = HttpStatusCode.OK, dao: FakeStationDao) =
-        StationRepositoryImpl(
-            LiveApi(
-                HttpClient(MockEngine { respond(json, status, headersOf(HttpHeaders.ContentType, "application/json")) }) {
-                    installDefaults()
-                },
-            ),
-            dao,
-        )
+    private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
+
+    private fun repository(
+        json: String,
+        status: HttpStatusCode = HttpStatusCode.OK,
+        dao: FakeStationDao
+    ) = StationRepositoryImpl(
+        LiveApi(
+            HttpClient(MockEngine { respond(json, status, jsonHeaders) }) { installDefaults() }
+        ),
+        dao
+    )
 
     // replaceAll (méthode par défaut de l'interface) appelle deleteAll puis insertAll.
     private class FakeStationDao(initial: List<StationEntity> = emptyList()) : StationDao {

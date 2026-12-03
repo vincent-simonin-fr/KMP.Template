@@ -4,5 +4,5 @@ package com.example.appmobiletemplate.features.home.ui
 data class HomeState(
     val showContent: Boolean = false,
     val greeting: String = "",
-    val count: Int = 0,
+    val count: Int = 0
 )

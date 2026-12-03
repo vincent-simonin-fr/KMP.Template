@@ -27,27 +27,34 @@ fun LiveScreen(viewModel: LiveViewModel = koinViewModel()) {
 }
 
 @Composable
-fun LiveContent(state: LiveState, onRetry: () -> Unit, onToggleFavorite: (Station) -> Unit) {
+fun LiveContent(
+    state: LiveState,
+    onRetry: () -> Unit,
+    onToggleFavorite: (Station) -> Unit,
+    modifier: Modifier = Modifier
+) {
     when (state) {
-        LiveState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        LiveState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
+
         is LiveState.Error -> Column(
-            Modifier.fillMaxSize(),
+            modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text("Impossible de charger les stations : ${state.message}")
             Button(onClick = onRetry) { Text("Réessayer") }
         }
-        is LiveState.Content -> LazyColumn(Modifier.fillMaxSize()) {
+
+        is LiveState.Content -> LazyColumn(modifier.fillMaxSize()) {
             items(state.stations, key = { it.id }) { station ->
                 StationListItem(
                     name = station.name,
                     tags = station.tags,
                     logoUrl = station.logoUrl,
                     isFavorite = station.id in state.favoriteIds,
-                    onToggleFavorite = { onToggleFavorite(station) },
+                    onToggleFavorite = { onToggleFavorite(station) }
                 )
                 HorizontalDivider()
             }
@@ -62,11 +69,11 @@ private fun LiveContentPreview() {
         LiveState.Content(
             listOf(
                 Station("1", "France Inter", tags = listOf("news", "talk"), logoUrl = null),
-                Station("2", "FIP", tags = emptyList(), logoUrl = null),
+                Station("2", "FIP", tags = emptyList(), logoUrl = null)
             ),
-            favoriteIds = setOf("1"),
+            favoriteIds = setOf("1")
         ),
         onRetry = {},
-        onToggleFavorite = {},
+        onToggleFavorite = {}
     )
 }

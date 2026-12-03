@@ -14,7 +14,9 @@ class AppSettingsJsonTest {
 
     @Test
     fun knownThemeModeIsRead() {
-        val settings = settingsJson.decodeFromString<AppSettings>("""{"themeMode":"DARK","futureField":1}""")
+        val settings = settingsJson.decodeFromString<AppSettings>(
+            """{"themeMode":"DARK","futureField":1}"""
+        )
         assertEquals(ThemeMode.DARK, settings.themeMode)
     }
 }

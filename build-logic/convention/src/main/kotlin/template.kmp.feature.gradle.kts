@@ -11,6 +11,7 @@ val libs = the<VersionCatalogsExtension>().named("libs")
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":core:common")) // uncaughtExceptionHandler des ViewModels
             implementation(libs.findLibrary("androidx-lifecycle-viewmodelCompose").get())
             implementation(libs.findLibrary("orbit-core").get())
             implementation(libs.findLibrary("orbit-viewmodel").get())

@@ -12,7 +12,7 @@ internal actual val databasePlatformModule: Module = module {
         val context = get<Context>().applicationContext
         Room.databaseBuilder<AppDatabase>(
             context = context,
-            name = context.getDatabasePath(DATABASE_NAME).absolutePath,
+            name = context.getDatabasePath(DATABASE_NAME).absolutePath
         )
     }
 }

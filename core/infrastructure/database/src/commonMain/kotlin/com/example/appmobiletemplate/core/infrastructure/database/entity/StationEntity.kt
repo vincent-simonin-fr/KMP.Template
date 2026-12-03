@@ -10,5 +10,6 @@ data class StationEntity(
     val name: String,
     val tags: String,
     val logoUrl: String?,
-    val position: Int, // ordre renvoyé par l'API (les plus votées d'abord)
+    // Ordre renvoyé par l'API (les plus votées d'abord)
+    val position: Int
 )

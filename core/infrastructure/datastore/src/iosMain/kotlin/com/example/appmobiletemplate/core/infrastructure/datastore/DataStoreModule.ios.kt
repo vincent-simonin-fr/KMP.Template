@@ -20,7 +20,7 @@ private fun appSupportDirectory(): String {
         inDomain = NSUserDomainMask,
         appropriateForURL = null,
         create = true, // n'existe pas au premier lancement
-        error = null,
+        error = null
     )
     return requireNotNull(url?.path)
 }

@@ -2,10 +2,10 @@ package com.example.appmobiletemplate.features.library.ui
 
 import com.example.appmobiletemplate.core.domain.Station
 import com.example.appmobiletemplate.core.testing.FakeFavoriteRepository
-import kotlinx.coroutines.test.runTest
-import org.orbitmvi.orbit.test.test
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+import org.orbitmvi.orbit.test.test
 
 class LibraryViewModelTest {
 

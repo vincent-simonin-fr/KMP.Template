@@ -31,31 +31,44 @@ import org.orbitmvi.orbit.compose.collectAsState
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
     val state by viewModel.collectAsState()
-    SettingsContent(state, onThemeSelected = viewModel::onThemeSelected, onBack = onBack)
+    SettingsContent(state, onThemeSelect = viewModel::onThemeSelected, onBack = onBack)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsContent(state: SettingsState, onThemeSelected: (ThemeMode) -> Unit, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
+fun SettingsContent(
+    state: SettingsState,
+    onThemeSelect: (ThemeMode) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text("Réglages") },
             navigationIcon = {
                 IconButton(onClick = onBack) {
                     Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = "Retour")
                 }
-            },
+            }
         )
-        Text("Thème", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
+        Text(
+            "Thème",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(16.dp)
+        )
         // selectableGroup + selectable(role = RadioButton) : toute la ligne est cliquable et annoncée comme un choix exclusif.
         Column(Modifier.selectableGroup()) {
             ThemeMode.entries.forEach { mode ->
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .selectable(selected = mode == state.themeMode, onClick = { onThemeSelected(mode) }, role = Role.RadioButton)
+                        .selectable(
+                            selected = mode == state.themeMode,
+                            onClick = { onThemeSelect(mode) },
+                            role = Role.RadioButton
+                        )
                         .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     RadioButton(selected = mode == state.themeMode, onClick = null)
                     Text(mode.label, modifier = Modifier.padding(start = 16.dp))
@@ -75,5 +88,5 @@ private val ThemeMode.label: String
 @Preview
 @Composable
 private fun SettingsContentPreview() {
-    SettingsContent(SettingsState(ThemeMode.DARK), onThemeSelected = {}, onBack = {})
+    SettingsContent(SettingsState(ThemeMode.DARK), onThemeSelect = {}, onBack = {})
 }

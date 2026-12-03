@@ -1,0 +1,33 @@
+# Écarts aux règles par défaut de Detekt (buildUponDefaultConfig = true) : chaque entrée dit pourquoi.
+
+naming:
+  FunctionNaming:
+    # Convention Compose : une fonction @Composable est nommée comme un type (HomeScreen).
+    ignoreAnnotated: ['Composable']
+
+style:
+  MaxLineLength:
+    # Doublon de ktlint > MaximumLineLength : une seule règle de longueur, celle de ktlint.
+    active: false
+
+ktlint:
+  # Style Kotlin officiel d'Android, proche du formateur d'Android Studio.
+  code_style: 'android_studio'
+  # Lignes de 100 caractères au plus. C'est la valeur par défaut d'android_studio, écrite ici pour être visible :
+  # chaque règle ktlint qui coupe les lignes a son propre réglage, à garder identique partout.
+  MaximumLineLength: { maxLineLength: 100 }
+  ArgumentListWrapping: { maxLineLength: 100 }
+  BinaryExpressionWrapping: { maxLineLength: 100 }
+  ChainMethodContinuation: { maxLineLength: 100 }
+  ClassSignature: { maxLineLength: 100 }
+  ContextParameterListWrapping: { maxLineLength: 100 }
+  ContextReceiverMapping: { maxLineLength: 100 }
+  FunctionExpressionBody: { maxLineLength: 100 }
+  FunctionLiteral: { maxLineLength: 100 }
+  FunctionReturnTypeSpacing: { maxLineLength: 100 }
+  FunctionSignature: { maxLineLength: 100 }
+  ParameterListSpacing: { maxLineLength: 100 }
+  ParameterListWrapping: { maxLineLength: 100 }
+  ParameterWrapping: { maxLineLength: 100 }
+  PropertyWrapping: { maxLineLength: 100 }
+  Wrapping: { maxLineLength: 100 }

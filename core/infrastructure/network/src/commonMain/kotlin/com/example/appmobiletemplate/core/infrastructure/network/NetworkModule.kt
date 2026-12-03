@@ -28,7 +28,7 @@ fun HttpClientConfig<*>.installDefaults() {
     }
     // Même délai sur les deux plateformes (sinon ~10 s sur Android, 60 s sur iOS).
     install(HttpTimeout) {
-        requestTimeoutMillis = 15_000
+        requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS
     }
     install(UserAgent) {
         agent = "AppMobileTemplate/1.0"
@@ -39,3 +39,5 @@ fun HttpClientConfig<*>.installDefaults() {
         level = LogLevel.INFO
     }
 }
+
+private const val REQUEST_TIMEOUT_MILLIS = 15_000L

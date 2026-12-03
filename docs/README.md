@@ -14,6 +14,7 @@
 - [07 — Room](development/07-room.md) — base locale, entité, DAO, `Flow`, source unique de vérité, favoris, AutoMigration.
 - [08 — DataStore](development/08-datastore.md) — réglages typés (JSON), thème clair / sombre, écran Réglages.
 - [09 — Tests](development/09-tests.md) — fakes, orbit-test, Turbine, MockEngine, vérification du graphe Koin.
+- [10 — Qualité](development/10-qualite.md) — Detekt, ktlint et règles Compose ; exceptions attendues et filet des ViewModels.
 
 ## Parcours
 
@@ -32,7 +33,7 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 7 | Room | terminé |
 | 8 | DataStore | terminé |
 | 9 | Tests | terminé |
-| 10 | Qualité (Detekt, ktlint) | à faire |
+| 10 | Qualité (Detekt, ktlint) | terminé |
 | 11 | Sentry | à faire |
 | 12 | CI/CD et publication | à faire |
 | 13 | Backend ASP.NET Core + Pulumi | à faire |

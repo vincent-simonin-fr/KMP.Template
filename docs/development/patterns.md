@@ -73,8 +73,12 @@ class SearchViewModel(
     private val repository: StationRepository,
 ) : ViewModel(), OrbitContainerHost<SearchState, SearchState, SearchEffect> {
 
-    // Orbit 12 : état interne, état exposé (ici identiques), side effect
-    override val container = orbitContainer(SearchState())
+    // Orbit 12 : état interne, état exposé (ici identiques), side effect.
+    // exceptionHandler : filet pour les exceptions imprévues ; le lambda final est le démarrage (onCreate).
+    override val container = orbitContainer<SearchState, SearchEffect>(
+        SearchState(),
+        buildSettings = { exceptionHandler = uncaughtExceptionHandler },
+    ) { /* démarrage : collecter un Flow, charger… */ }
 
     fun onQueryChange(query: String) = intent {
         reduce { state.copy(query = query, isLoading = true) }
@@ -104,6 +108,7 @@ fun SearchScreen(viewModel: SearchViewModel, onOpenStation: (String) -> Unit) {
 **Règles** :
 - **État ou side effect ?** Si l'information doit encore être affichée après une rotation d'écran, elle va dans l'état. Si c'est un événement à ne traiter qu'une fois (navigation, toast), c'est un side effect.
 - `SearchContent` ne reçoit que l'état et des lambdas. On peut donc l'afficher en preview et le tester sans ViewModel.
+- **Erreurs** : les erreurs attendues (réseau, HTTP, JSON) sont attrapées par type dans l'`intent` et deviennent un état d'erreur. Jamais `catch (e: Exception)`. `CancellationException` est relancée avant tout `catch (e: IllegalStateException)`, dont elle hérite. Le reste (les bugs) va à `uncaughtExceptionHandler` (`core/common`), branché dans chaque container : journalisé, sans planter l'app.
 
 ## 3b. Composants d'écran réutilisables
 
@@ -141,6 +146,7 @@ fun SearchContent(
 **Règles** :
 - C'est une **convention, sans type de base** : un composant est une fonction `@Composable fun X(state: XUiState, onAction: (XUiAction) -> Unit)`. Orbit joue déjà le rôle de Store, donc pas d'interface `UiComponent` ni de `Store` maison.
 - Un composant ne navigue pas, ne connaît pas le ViewModel et n'appelle aucun repository.
+- Tout composable public qui affiche quelque chose prend `modifier: Modifier = Modifier` (premier paramètre optionnel) et l'applique à son élément racine ; ses lambdas sont au présent (`onClick`, `onThemeSelect`). Vérifié par les règles Compose de Detekt.
 - `core/ui` contient les briques visuelles **sans état métier** (boutons, cartes, thème). Les composants d'écran, qui ont un `UiState` et une `UiAction`, vivent dans la feature qui les utilise.
 - Inspiré de [rick-and-morty-api](https://github.com/MathieuPerroud/rick-and-morty-api) (« screen-orchestrated components »).
 
@@ -263,7 +269,7 @@ core/                     Ce qui est partagé par au moins 2 features
     datastore/            Instance DataStore (préférences)
     repository/           Implémentations des repositories de core/domain
   ui/                     Un seul module : thème, icônes, briques visuelles sans état métier (Atomic Design)
-  common/                 Transverse : Result<T> scellé, DispatcherProvider
+  common/                 Transverse : uncaughtExceptionHandler (filet des ViewModels)
   testing/                Fakes des interfaces de core/domain
 features/<nom>/           Un module par feature : sa route, et trois packages :
   ui/                     Écrans, ViewModel (Orbit), état, side effects, composants d'écran

@@ -1,21 +1,29 @@
 package com.example.appmobiletemplate.features.live.ui
 
 import androidx.lifecycle.ViewModel
+import com.example.appmobiletemplate.core.common.uncaughtExceptionHandler
 import com.example.appmobiletemplate.core.domain.FavoriteRepository
 import com.example.appmobiletemplate.core.domain.Station
 import com.example.appmobiletemplate.features.live.domain.StationRepository
+import io.ktor.client.plugins.ResponseException
+import io.ktor.serialization.ContentConvertException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.combine
+import kotlinx.io.IOException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class LiveViewModel(
     private val repository: StationRepository,
-    private val favorites: FavoriteRepository,
-) : ViewModel(), OrbitContainerHost<LiveState, LiveState, Nothing> {
+    private val favorites: FavoriteRepository
+) : ViewModel(),
+    OrbitContainerHost<LiveState, LiveState, Nothing> {
 
     // onCreate plutôt que init : lancé au premier accès au container, et seulement à la demande en test (runOnCreate).
-    override val container = orbitContainer<LiveState, Nothing>(LiveState.Loading) {
+    override val container = orbitContainer<LiveState, Nothing>(
+        LiveState.Loading,
+        buildSettings = { exceptionHandler = uncaughtExceptionHandler }
+    ) {
         observe()
         load()
     }
@@ -39,13 +47,25 @@ class LiveViewModel(
     // Remplit la base depuis le réseau ; en cas de succès, observe() met l'écran à jour.
     fun load() = intent {
         if (state is LiveState.Error) reduce { LiveState.Loading } // « Réessayer »
-        try {
+        // Erreurs de chargement attendues → écran d'erreur ; toute autre exception va à uncaughtExceptionHandler.
+        val failure = try {
             repository.refresh()
+            null
         } catch (e: CancellationException) {
-            throw e // annulation normale (écran fermé) : à ne pas transformer en erreur
-        } catch (e: Exception) {
-            // Hors ligne avec un cache : on garde la dernière liste plutôt qu'un écran d'erreur.
-            if (state !is LiveState.Content) reduce { LiveState.Error(e.message ?: "Erreur réseau") }
+            // Hérite d'IllegalStateException : à relancer avant, sinon l'annulation passerait pour une erreur.
+            throw e
+        } catch (e: IOException) {
+            e // réseau absent, délai dépassé
+        } catch (e: ResponseException) {
+            e // HTTP 4xx / 5xx (expectSuccess)
+        } catch (e: ContentConvertException) {
+            e // JSON illisible
+        } catch (e: IllegalStateException) {
+            e // réponse vide (error() du repository)
+        }
+        // Hors ligne avec un cache : on garde la dernière liste plutôt qu'un écran d'erreur.
+        if (failure != null && state !is LiveState.Content) {
+            reduce { LiveState.Error(failure.message ?: "Erreur réseau") }
         }
     }
 }

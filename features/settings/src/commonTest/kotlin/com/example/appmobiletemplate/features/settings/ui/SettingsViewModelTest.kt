@@ -2,10 +2,10 @@ package com.example.appmobiletemplate.features.settings.ui
 
 import com.example.appmobiletemplate.core.domain.ThemeMode
 import com.example.appmobiletemplate.core.testing.FakeSettingsRepository
-import kotlinx.coroutines.test.runTest
-import org.orbitmvi.orbit.test.test
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+import org.orbitmvi.orbit.test.test
 
 class SettingsViewModelTest {
 

@@ -23,22 +23,22 @@ fun LibraryScreen(viewModel: LibraryViewModel = koinViewModel()) {
 }
 
 @Composable
-fun LibraryContent(state: LibraryState, onRemove: (String) -> Unit) {
+fun LibraryContent(state: LibraryState, onRemove: (String) -> Unit, modifier: Modifier = Modifier) {
     val favorites = state.favorites ?: return // pas encore lu : écran vide quelques millisecondes
     if (favorites.isEmpty()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Aucun favori : ajoutez-en depuis Direct")
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(modifier.fillMaxSize()) {
         items(favorites, key = { it.id }) { station ->
             StationListItem(
                 name = station.name,
                 tags = station.tags,
                 logoUrl = station.logoUrl,
                 isFavorite = true,
-                onToggleFavorite = { onRemove(station.id) },
+                onToggleFavorite = { onRemove(station.id) }
             )
             HorizontalDivider()
         }
@@ -50,6 +50,6 @@ fun LibraryContent(state: LibraryState, onRemove: (String) -> Unit) {
 private fun LibraryContentPreview() {
     LibraryContent(
         LibraryState(listOf(Station("1", "France Inter", tags = listOf("news"), logoUrl = null))),
-        onRemove = {},
+        onRemove = {}
     )
 }
