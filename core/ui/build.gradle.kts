@@ -8,6 +8,8 @@ kotlin {
             // Coil ici : la ligne station (avec logo) sert à Direct et à Bibliothèque.
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor3)
+            // Palette Material 3 claire et sombre générée depuis Brand.seedColor.
+            implementation(libs.materialKolor)
         }
     }
 }

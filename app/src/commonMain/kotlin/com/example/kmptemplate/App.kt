@@ -1,9 +1,6 @@
 package com.example.kmptemplate
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,6 +10,7 @@ import com.example.kmptemplate.core.infrastructure.database.di.databaseModule
 import com.example.kmptemplate.core.infrastructure.datastore.dataStoreModule
 import com.example.kmptemplate.core.infrastructure.network.networkModule
 import com.example.kmptemplate.core.infrastructure.repository.repositoryModule
+import com.example.kmptemplate.core.ui.theme.AppTheme
 import com.example.kmptemplate.features.home.di.homeModule
 import com.example.kmptemplate.features.library.di.libraryModule
 import com.example.kmptemplate.features.live.di.liveModule
@@ -49,7 +47,7 @@ fun App() {
             ThemeMode.LIGHT -> false
             ThemeMode.DARK -> true
         }
-        MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+        AppTheme(darkTheme = dark) {
             AppNavigation()
         }
     }
