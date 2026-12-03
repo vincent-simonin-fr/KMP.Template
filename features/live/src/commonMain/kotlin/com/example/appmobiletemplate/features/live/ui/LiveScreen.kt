@@ -1,16 +1,79 @@
 package com.example.appmobiletemplate.features.live.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import com.example.appmobiletemplate.features.live.domain.Station
+import org.koin.compose.viewmodel.koinViewModel
+import org.orbitmvi.orbit.compose.collectAsState
 
-// Page vide pour l'instant : le direct arrivera avec les données (étape 6).
 @Composable
-fun LiveScreen() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Direct")
+fun LiveScreen(viewModel: LiveViewModel = koinViewModel()) {
+    val state by viewModel.collectAsState()
+    LiveContent(state, onRetry = viewModel::load)
+}
+
+@Composable
+fun LiveContent(state: LiveState, onRetry: () -> Unit) {
+    when (state) {
+        LiveState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        is LiveState.Error -> Column(
+            Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("Impossible de charger les stations : ${state.message}")
+            Button(onClick = onRetry) { Text("Réessayer") }
+        }
+        is LiveState.Content -> LazyColumn(Modifier.fillMaxSize()) {
+            items(state.stations, key = { it.id }) { station ->
+                ListItem(
+                    headlineContent = { Text(station.name) },
+                    // Télécharge et met en cache le logo ; rien n'est affiché si l'URL est absente ou en erreur.
+                    leadingContent = {
+                        AsyncImage(
+                            model = station.logoUrl,
+                            contentDescription = null,
+                            modifier = Modifier.size(40.dp),
+                        )
+                    },
+                    supportingContent = if (station.tags.isEmpty()) null
+                        else { { Text(station.tags.joinToString(", ")) } },
+                )
+                HorizontalDivider()
+            }
+        }
     }
+}
+
+@Preview
+@Composable
+private fun LiveContentPreview() {
+    LiveContent(
+        LiveState.Content(
+            listOf(
+                Station("1", "France Inter", tags = listOf("news", "talk"), logoUrl = null),
+                Station("2", "FIP", tags = emptyList(), logoUrl = null),
+            ),
+        ),
+        onRetry = {},
+    )
 }

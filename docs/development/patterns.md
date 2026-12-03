@@ -238,6 +238,8 @@ interface StationRepository {
 ```
 
 **Règles** :
+- L'interface du repository est dans `domain`, son implémentation dans `data` ; Koin les relie (`factoryOf(::XRepositoryImpl) { bind<XRepository>() }`). Le ViewModel ne connaît que l'interface.
+- Le `HttpClient` est unique (`single` dans `core/infrastructure/network`) ; chaque feature a sa classe d'API (`XApi`) avec ses endpoints.
 - Les DTO réseau (`@Serializable`), les entités Room et les modèles métier sont des classes distinctes. Le repository fait la conversion de l'un à l'autre.
 - `Flow` pour ce qui évolue dans le temps, `suspend` pour un appel ponctuel.
 - Préférences simples (thème, dernier onglet) : DataStore, pas Room.
