@@ -25,6 +25,7 @@ Décisions : GitHub Actions ; un job Linux et un job macOS ; règle Renovate du 
 ## À retenir
 
 - Le JDK installé par la CI doit correspondre à `gradle/gradle-daemon-jvm.properties` (fournisseur **et** version), sinon Gradle télécharge un second JDK à chaque exécution.
+- Sur Linux, Kotlin désactive les cibles iOS (macOS requis) et l'annonce par un avertissement : `kotlin.native.ignoreDisabledTargets=true` (`gradle.properties`) le retire ; les tâches iOS tournent dans le job macOS.
 - `permissions: contents: read` : le jeton du workflow ne peut que lire le dépôt (principe du moindre privilège).
 - Renovate fusionne seul (automerge) seulement si les vérifications passent : il faut rendre les deux jobs **obligatoires** dans la protection de `main` (Settings → Branches), et activer **Allow auto-merge** (Settings → General).
 
