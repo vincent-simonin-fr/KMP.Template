@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
-// Module d'assemblage (composition root) : App(), navigation, Koin ; exporté vers iOS sous forme du framework "ComposeApp".
+// Module d'assemblage (composition root) : App(), navigation (pile, route → écran), Koin ; exporté vers iOS sous forme du framework "ComposeApp".
 // Cibles, SDK et dépendances Compose : voir build-logic (template.kmp.compose).
 plugins {
     id("template.kmp.compose")
@@ -30,8 +30,14 @@ kotlin {
             implementation(projects.core.infrastructure.repository)
             implementation(projects.core.ui.designsystem)
             implementation(projects.features.home)
+            implementation(projects.features.live)
+            implementation(projects.features.search)
+            implementation(projects.features.library)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.navigation3.ui)
+            implementation(libs.androidx.lifecycle.viewmodelNavigation3)
+            implementation(libs.kotlinx.serialization.core)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)

@@ -4,7 +4,7 @@ Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **C
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étapes terminées : **0**, **0b**, **1 — expect / actual**, **2 — Compose Multiplatform** et **3 — UDF + ViewModel + Orbit**. Prochaine étape : **4 — Navigation 3**.
+> Étapes terminées : **0** à **4** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3). Prochaine étape : **5 — Koin**.
 
 ## Stack
 
@@ -25,7 +25,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Crashs | Sentry |
 | CI/CD | GitHub Actions ou Codemagic, Fastlane |
 
-Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle et Orbit MVI (12.0.1) sont installés pour l'instant ; le reste arrive au fil des étapes.
+Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0) et kotlinx.serialization sont installés pour l'instant ; le reste arrive au fil des étapes.
 
 ## Plateformes
 
@@ -62,15 +62,15 @@ open iosApp/iosApp.xcodeproj
 ```
 androidApp/              Lanceur Android : MainActivity, manifeste, icônes
 iosApp/                  Lanceur iOS : projet Xcode qui embarque le framework Kotlin « ComposeApp »
-app/                     Assemblage (composition root) : App(), navigation (pile, route → écran), Koin ; exporté vers iOS
+app/                     Assemblage (composition root) : App(), navigation (onglets, piles, route → écran), Koin ; exporté vers iOS
 core/                    Ce qui est partagé par au moins 2 features, organisé par couches
   domain/                Entités partagées, interfaces des repositories
   infrastructure/        Accès technique aux données : network/ (Ktor), database/ (Room), datastore/, repository/
-  ui/                    designsystem/ (thème, briques visuelles)
+  ui/                    designsystem/ (thème, briques visuelles, icônes partagées)
   common/                Transverse : Result, DispatcherProvider
   testing/               Fakes et outils de test
 features/<nom>/          Un module par feature : sa route, packages ui/ domain/ data/
-build-logic/             Convention plugins : template.kmp.library, template.kmp.compose
+build-logic/             Convention plugins : template.kmp.library, template.kmp.compose, template.kmp.feature
 gradle/                  Version catalog, wrapper, JDK du démon Gradle
 docs/                    Une note par étape et les patterns du projet
 ```
@@ -78,7 +78,7 @@ docs/                    Une note par étape et les patterns du projet
 Chaque module multiplateforme range son code par **source set** : `src/commonMain` (commun), `src/androidMain` et `src/iosMain` (spécifique à une plateforme), et les tests dans `src/commonTest`, `src/androidHostTest` (JVM) et `src/iosTest`.
 
 Le lanceur Android est séparé de `app` car Android Gradle Plugin 9 n'accepte plus l'application Android dans un module multiplateforme.
-Les modules `core/*` sont vides pour l'instant ; `features/home` contient l'écran de démonstration généré par l'assistant.
+Les modules `core/*` sont vides pour l'instant, sauf `core/ui/designsystem` (icônes de la barre du bas). `features/home` contient l'écran de démonstration ; `features/live`, `features/search` et `features/library` sont des pages vides, une par onglet.
 
 Un module déclare seulement son convention plugin et ses dépendances, par exemple :
 

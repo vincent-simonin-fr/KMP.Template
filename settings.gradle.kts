@@ -45,3 +45,6 @@ include(":core:ui:designsystem")
 include(":core:testing")
 
 include(":features:home")
+include(":features:live")
+include(":features:search")
+include(":features:library")

@@ -8,6 +8,7 @@
 - [01 — expect / actual](development/01-expect-actual.md) — code propre à une plateforme appelé depuis le code commun.
 - [02 — Compose Multiplatform](development/02-compose-multiplatform.md) — écran, état, recomposition.
 - [03 — UDF + ViewModel + Orbit](development/03-udf-viewmodel-orbit.md) — état d'écran unique dans un ViewModel Orbit.
+- [04 — Navigation 3](development/04-navigation-3.md) — pile sauvegardée, barre du bas, features vides.
 
 ## Parcours
 
@@ -20,7 +21,7 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 1 | expect / actual | terminé |
 | 2 | Compose Multiplatform : premier écran, état, recomposition | terminé |
 | 3 | UDF + ViewModel + Orbit | terminé |
-| 4 | Navigation 3 : barre du bas, recherche, pages vides | à faire |
+| 4 | Navigation 3 : barre du bas, recherche, pages vides | terminé |
 | 5 | Koin | à faire |
 | 6 | Ktor + kotlinx.serialization | à faire |
 | 7 | Room | à faire |

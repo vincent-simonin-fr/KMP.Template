@@ -136,17 +136,32 @@ fun SearchContent(
 **Équivalent .NET** : une `ObservableCollection` de pages qu'on manipule soi-même, au lieu d'un `Frame.Navigate` opaque.
 
 ```kotlin
-// Chaque feature déclare sa route dans son module
-data object HomeRoute                       // features/home
-data object SearchRoute                     // features/search
-data class StationRoute(val id: String)     // features/station
+// Chaque feature déclare sa route dans son module (sérialisable pour sauvegarder la pile)
+@Serializable data object HomeRoute : NavKey                   // features/home
+@Serializable data object SearchRoute : NavKey                 // features/search
+@Serializable data class StationRoute(val id: String) : NavKey // features/station
+
+// app : toutes les routes déclarées une fois (pas de réflexion sur iOS)
+private val navConfig = SavedStateConfiguration {
+    serializersModule = SerializersModule {
+        polymorphic(NavKey::class) {
+            subclass(HomeRoute::class, HomeRoute.serializer())
+            subclass(SearchRoute::class, SearchRoute.serializer())
+            subclass(StationRoute::class, StationRoute.serializer())
+        }
+    }
+}
 
 // app : la pile, et la correspondance route → écran
-val backStack = remember { mutableStateListOf<Any>(HomeRoute) }
+val backStack = rememberNavBackStack(navConfig, HomeRoute)
 
 NavDisplay(
     backStack = backStack,
     onBack = { backStack.removeLastOrNull() },
+    entryDecorators = listOf(
+        rememberSaveableStateHolderNavEntryDecorator(),
+        rememberViewModelStoreNavEntryDecorator(),   // un ViewModel par entrée
+    ),
     entryProvider = entryProvider {
         entry<HomeRoute> { HomeScreen() }
         entry<SearchRoute> { SearchScreen(onOpenStation = { backStack.add(StationRoute(it)) }) }
@@ -156,12 +171,16 @@ NavDisplay(
 ```
 
 **Où vit chaque morceau** :
-- Chaque feature déclare sa route dans son propre module (`HomeRoute` dans `features/home`).
+- Chaque feature déclare sa route dans son propre module (`HomeRoute` dans `features/home`) : `@Serializable data object … : NavKey`. Le plugin `template.kmp.feature` fournit la sérialisation et `NavKey`.
+- La pile est sauvegardée (`rememberNavBackStack`) : elle survit à la rotation et à la mort du processus. Chaque nouvelle route doit être ajoutée au `SerializersModule` de `app`, sinon l'app plante sur iOS en sauvegardant la pile.
+- Chaque entrée de la pile a son propre ViewModel (`rememberViewModelStoreNavEntryDecorator`) : il est détruit quand l'entrée quitte la pile.
 - **Un écran ne navigue pas** : il expose des callbacks (`onOpenStation: (String) -> Unit`). Son ViewModel émet un side effect, l'écran appelle le callback.
 - `app` détient la pile et `NavDisplay`, associe chaque route à son écran et décide où mène chaque callback. C'est le seul module qui connaît toutes les features.
 - Une feature ne connaît donc jamais une autre feature. Ajouter une feature revient à ajouter un `entry<...>` dans `app`.
 
-**Barre du bas** : une pile par onglet. Changer d'onglet revient à changer de pile active, ce qui conserve l'historique de chaque onglet.
+**Barre du bas** : une pile par onglet (`enum class AppTab` dans `app`). Changer d'onglet revient à changer de pile active, ce qui conserve l'historique de chaque onglet. Chaque pile a ses propres décorateurs (`rememberDecoratedNavEntries`), pour que l'état et les ViewModels de l'onglet quitté survivent. La pile Accueil reste toujours sous l'onglet courant (« sortie par l'accueil »).
+
+**Ajouter une feature avec onglet** : module `features/x` (`template.kmp.feature`), `XRoute` + `XScreen`, `include` dans `settings.gradle.kts`, dépendance dans `app`, puis dans `app/navigation` : `subclass(XRoute…)` dans le `SerializersModule`, `entry<XRoute>` dans l'`entryProvider`, et une valeur dans `AppTab`.
 
 ## 5. Injection de dépendances (Koin)
 

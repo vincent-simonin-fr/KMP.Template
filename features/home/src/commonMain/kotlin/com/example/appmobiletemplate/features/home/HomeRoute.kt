@@ -1,4 +1,8 @@
 package com.example.appmobiletemplate.features.home
 
-// Destination de la feature Home. Deviendra une clé Navigation 3 (@Serializable, NavKey) à l'étape 4, utilisée par app.
-data object HomeRoute
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+// Destination de la feature Home. @Serializable : la pile de navigation est sauvegardée (rotation, mort du processus).
+@Serializable
+data object HomeRoute : NavKey
