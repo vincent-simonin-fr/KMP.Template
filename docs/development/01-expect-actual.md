@@ -26,6 +26,8 @@ class IOSPlatform : Platform {
 actual fun getPlatform(): Platform = IOSPlatform()
 ```
 
+> Depuis l'étape 5, `getPlatform()` est remplacé par un module Koin par plateforme (`homePlatformModule`) : voir [05 — Koin](05-koin.md). Le code ci-dessus reste l'illustration du mécanisme.
+
 ## Ce qu'on a fait
 
 | Fichier (`features/home/src/…/domain/`) | Rôle |

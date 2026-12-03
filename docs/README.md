@@ -9,6 +9,7 @@
 - [02 — Compose Multiplatform](development/02-compose-multiplatform.md) — écran, état, recomposition.
 - [03 — UDF + ViewModel + Orbit](development/03-udf-viewmodel-orbit.md) — état d'écran unique dans un ViewModel Orbit.
 - [04 — Navigation 3](development/04-navigation-3.md) — pile sauvegardée, barre du bas, features vides.
+- [05 — Koin](development/05-koin.md) — injection de dépendances, un module par feature.
 
 ## Parcours
 
@@ -22,7 +23,7 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 2 | Compose Multiplatform : premier écran, état, recomposition | terminé |
 | 3 | UDF + ViewModel + Orbit | terminé |
 | 4 | Navigation 3 : barre du bas, recherche, pages vides | terminé |
-| 5 | Koin | à faire |
+| 5 | Koin | terminé |
 | 6 | Ktor + kotlinx.serialization | à faire |
 | 7 | Room | à faire |
 | 8 | DataStore | à faire |

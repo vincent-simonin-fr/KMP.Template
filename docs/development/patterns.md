@@ -20,7 +20,21 @@ actual fun platformName(): String = UIDevice.currentDevice.systemName
 ```
 
 **Quand l'utiliser** : seulement pour un petit point d'accès à la plateforme (horloge, identifiant d'appareil, moteur HTTP).
-Pour un service complet, préférer une `interface` dans `commonMain` et une implémentation par plateforme injectée par Koin.
+Pour un service complet, préférer une `interface` dans `commonMain` et une implémentation par plateforme injectée par Koin : le seul `expect` / `actual` restant est alors le module Koin de la plateforme.
+
+```kotlin
+// commonMain
+expect val homePlatformModule: Module
+
+// androidMain
+actual val homePlatformModule = module { single<Platform> { AndroidPlatform() } }
+
+// iosMain
+actual val homePlatformModule = module { single<Platform> { IOSPlatform() } }
+
+// commonMain : le module de la feature l'inclut
+val homeModule = module { includes(homePlatformModule) /* ... */ }
+```
 
 ## 2. UDF et état d'écran unique
 
@@ -188,19 +202,27 @@ NavDisplay(
 **Équivalent .NET** : `IServiceCollection` (`single` ≈ `AddSingleton`, `factory` ≈ `AddTransient`).
 
 ```kotlin
-val appModule = module {
+// features/search/…/di/SearchModule.kt : un module par feature
+val searchModule = module {
     single<StationRepository> { StationRepositoryImpl(get(), get()) }
     viewModelOf(::SearchViewModel)
 }
 
-// Au démarrage
-startKoin { modules(appModule) }
+// app/App.kt : Koin démarré dans le composable racine, commun à Android et iOS
+KoinApplication(configuration = koinConfiguration { modules(homeModule, searchModule) }) {
+    MaterialTheme { AppNavigation() }
+}
 
 // Dans un écran
-val viewModel = koinViewModel<SearchViewModel>()
+@Composable
+fun SearchScreen(viewModel: SearchViewModel = koinViewModel()) { /* ... */ }
 ```
 
-**Règle** : les classes reçoivent leurs dépendances par le constructeur. On n'appelle jamais `get()` ou `inject()` en dehors des modules Koin et des points d'entrée de l'UI.
+**Règles** :
+- Chaque feature expose **son** module Koin (`features/x/…/di/XModule.kt`) ; `app` ne fait que lister les modules.
+- `viewModelOf` pour les ViewModels (scopés à l'entrée de navigation), `single` pour ce qui est partagé (repository, `HttpClient`, base Room), `factory` pour un objet neuf à chaque injection. Jamais un ViewModel en `single`.
+- Une dépendance oubliée compile, mais plante à l'exécution (`NoDefinitionFoundException`), comme un service non enregistré en .NET.
+- les classes reçoivent leurs dépendances par le constructeur. On n'appelle jamais `get()` ou `inject()` en dehors des modules Koin et des points d'entrée de l'UI.
 
 ## 6. Repository et source unique de vérité
 

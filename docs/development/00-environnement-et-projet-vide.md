@@ -53,15 +53,15 @@ androidApp/MainActivity                   iosApp/iOSApp.swift (@main)
         │                                   ComposeUIViewController { App() }
         └──────────────┬──────────────────────────┘
                        ▼
-          app/commonMain/App.kt   ← thème + écran affiché
+          app/commonMain/App.kt   ← Koin, thème, navigation (AppNavigation)
                        │
-          features/home/.../ui/HomeScreen.kt   ← UI commune (Compose)
+          features/home/.../ui/HomeScreen.kt   ← UI commune (Compose), HomeViewModel (Koin)
                        │
-                Greeting().greet()   (features/home/.../domain)
+                Greeting(platform).greet()   (features/home/.../domain)
                        │
-          getPlatform()  ← expect (commonMain)
-             ├─ actual AndroidPlatform (androidMain)
-             └─ actual IOSPlatform    (iosMain)
+          Platform  ← interface (commonMain), fournie par Koin (homePlatformModule)
+             ├─ AndroidPlatform (androidMain)
+             └─ IOSPlatform    (iosMain)
 ```
 
 **Compilation :**

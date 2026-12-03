@@ -11,12 +11,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
 import appmobiletemplate.features.home.generated.resources.Res
@@ -24,7 +23,7 @@ import appmobiletemplate.features.home.generated.resources.compose_multiplatform
 
 // Écran relié au ViewModel : lit l'état et transmet les actions.
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = viewModel { HomeViewModel() }) {
+fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
     val state by viewModel.collectAsState()
     HomeContent(state, onToggle = viewModel::onToggle)
 }

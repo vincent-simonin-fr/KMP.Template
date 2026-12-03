@@ -4,7 +4,7 @@ Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **C
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étapes terminées : **0** à **4** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3). Prochaine étape : **5 — Koin**.
+> Étapes terminées : **0** à **5** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin). Prochaine étape : **6 — Ktor + kotlinx.serialization**.
 
 ## Stack
 
@@ -25,7 +25,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Crashs | Sentry |
 | CI/CD | GitHub Actions ou Codemagic, Fastlane |
 
-Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0) et kotlinx.serialization sont installés pour l'instant ; le reste arrive au fil des étapes.
+Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization et Koin (4.2.2) sont installés pour l'instant ; le reste arrive au fil des étapes.
 
 ## Plateformes
 
@@ -69,7 +69,7 @@ core/                    Ce qui est partagé par au moins 2 features, organisé 
   ui/                    designsystem/ (thème, briques visuelles, icônes partagées)
   common/                Transverse : Result, DispatcherProvider
   testing/               Fakes et outils de test
-features/<nom>/          Un module par feature : sa route, packages ui/ domain/ data/
+features/<nom>/          Un module par feature : sa route, packages ui/ domain/ data/ di/ (module Koin)
 build-logic/             Convention plugins : template.kmp.library, template.kmp.compose, template.kmp.feature
 gradle/                  Version catalog, wrapper, JDK du démon Gradle
 docs/                    Une note par étape et les patterns du projet
