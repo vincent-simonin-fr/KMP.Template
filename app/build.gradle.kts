@@ -49,6 +49,10 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.core.testing)
         }
+        // Tests Compose UI : iOS seulement (commonTest tourne aussi en test local Android, non pris en charge)
+        iosTest.dependencies {
+            implementation(libs.compose.uiTest)
+        }
         getByName("androidHostTest").dependencies {
             implementation(libs.koin.test) // verify() utilise la réflexion : JVM seulement
         }
