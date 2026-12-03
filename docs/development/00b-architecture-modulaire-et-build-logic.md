@@ -19,7 +19,7 @@
 ## Décisions
 
 - Architecture verticale par défaut, avec **promotion vers `core`** dès que deux features partagent une donnée. Détail dans [patterns.md](patterns.md), section 7.
-- `core/` organisé **par couches, comme une feature** : `domain` (entités partagées, interfaces des repositories), `infrastructure/` (`network`, `database`, `datastore`, `repository`), `ui/designsystem`, `common`, `testing`.
+- `core/` organisé **par couches, comme une feature** : `domain` (entités partagées, interfaces des repositories), `infrastructure/` (`network`, `database`, `datastore`, `repository`), `ui` (un seul module depuis l'audit après l'étape 8 ; d'abord `ui/designsystem`), `common`, `testing`.
 - `features/<nom>/` : **un seul module** par feature, avec sa route et les packages `ui` / `domain` / `data`. `features/home` est créé dès maintenant avec l'écran de démonstration ; les autres features viendront à l'étape 4.
 - `features/` est à la racine, à côté de `core/` et pas dedans : `features` dépend de `core`, jamais l'inverse, et le dossier le montre.
 - **Navigation dans `app`** : les écrans exposent des callbacks, `app` tient la pile et associe chaque route à son écran. Une feature ne connaît jamais une autre feature, d'où l'absence de `core/ui/navigation` et de sous-modules `api`.
@@ -56,10 +56,10 @@ Graphe de dépendances :
 
 ```
 core:common                                              -> (rien)
-core:ui:designsystem                                     -> (Compose seulement)
+core:ui                                                  -> (Compose, Coil)
 core:domain                                              -> common
-core:infrastructure:network, core:infrastructure:datastore -> common
-core:infrastructure:database                             -> common, domain
+core:infrastructure:network                              -> common
+core:infrastructure:database, core:infrastructure:datastore -> common, domain
 core:infrastructure:repository                           -> network, database, datastore, domain, common
 core:testing                                             -> domain, common (+ kotlin-test exposé en api)
 features:home                                            -> (rien pour l'instant)

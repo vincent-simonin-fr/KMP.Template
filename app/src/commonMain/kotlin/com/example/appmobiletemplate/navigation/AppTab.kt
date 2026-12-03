@@ -1,11 +1,11 @@
 package com.example.appmobiletemplate.navigation
 
 import androidx.navigation3.runtime.NavKey
-import appmobiletemplate.core.ui.designsystem.generated.resources.Res
-import appmobiletemplate.core.ui.designsystem.generated.resources.ic_home
-import appmobiletemplate.core.ui.designsystem.generated.resources.ic_library
-import appmobiletemplate.core.ui.designsystem.generated.resources.ic_live
-import appmobiletemplate.core.ui.designsystem.generated.resources.ic_search
+import appmobiletemplate.core.ui.generated.resources.Res
+import appmobiletemplate.core.ui.generated.resources.ic_home
+import appmobiletemplate.core.ui.generated.resources.ic_library
+import appmobiletemplate.core.ui.generated.resources.ic_live
+import appmobiletemplate.core.ui.generated.resources.ic_search
 import com.example.appmobiletemplate.features.home.HomeRoute
 import com.example.appmobiletemplate.features.library.LibraryRoute
 import com.example.appmobiletemplate.features.live.LiveRoute

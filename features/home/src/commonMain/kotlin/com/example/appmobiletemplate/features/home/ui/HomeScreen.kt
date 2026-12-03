@@ -22,10 +22,10 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
-import appmobiletemplate.core.ui.designsystem.generated.resources.ic_settings
+import appmobiletemplate.core.ui.generated.resources.ic_settings
 import appmobiletemplate.features.home.generated.resources.Res
 import appmobiletemplate.features.home.generated.resources.compose_multiplatform
-import appmobiletemplate.core.ui.designsystem.generated.resources.Res as DesignRes
+import appmobiletemplate.core.ui.generated.resources.Res as DesignRes
 
 // Écran relié au ViewModel : lit l'état et transmet les actions.
 @Composable

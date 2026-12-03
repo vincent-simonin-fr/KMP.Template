@@ -5,7 +5,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.ui.designsystem)
+            implementation(projects.core.ui)
         }
     }
 }

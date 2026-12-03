@@ -32,10 +32,10 @@ LiveViewModel ─▶ StationRepository ─▶ observeStations() ◀── Statio
 | `gradle/libs.versions.toml` | `room3 = "3.0.3"`, `sqlite = "2.7.1"`, `ksp = "2.3.15"` ; plugins `ksp` et `androidxRoom3` |
 | `build.gradle.kts` (racine) | Plugins KSP et Room déclarés `apply false` |
 | `core/infrastructure/database/build.gradle.kts` | Plugins KSP + Room, `room3-runtime` (en `api`), `sqlite-bundled`, compilateur Room pour chaque cible (`kspAndroid`, `kspIosArm64`, `kspIosSimulatorArm64`), `schemaDirectory` |
-| `…/database/StationEntity.kt` | Table `stations` : `id`, `name`, `tags` (une chaîne), `logoUrl`, `position` (ordre de l'API) |
-| `…/database/StationDao.kt` | `observeAll(): Flow`, `deleteAll`, `insertAll`, `replaceAll` (`@Transaction`) |
+| `…/database/entity/StationEntity.kt` | Table `stations` : `id`, `name`, `tags` (une chaîne), `logoUrl`, `position` (ordre de l'API) |
+| `…/database/dao/StationDao.kt` | `observeAll(): Flow`, `deleteAll`, `insertAll`, `replaceAll` (`@Transaction`) |
 | `…/database/AppDatabase.kt` | `@Database(entities = [StationEntity::class], version = 1)` + `expect object AppDatabaseConstructor` (généré par Room) |
-| `…/database/DatabaseModule.kt` (+ `.android.kt`, `.ios.kt`) | Koin : `databasePlatformModule` fournit le `Builder` (fichier `app.db` dans le dossier de l'app), `databaseModule` construit la base et le DAO en `single` |
+| `…/database/di/DatabaseModule.kt` (+ `.android.kt`, `.ios.kt`) | Koin : `databasePlatformModule` fournit le `Builder` (fichier `app.db` dans le dossier de l'app), `databaseModule` construit la base et le DAO en `single` |
 | `features/live/build.gradle.kts` | Dépend de `core/infrastructure/database` |
 | `app/…/App.kt` | `modules(networkModule, databaseModule, homeModule, liveModule)` |
 
@@ -64,22 +64,36 @@ Deux features ont besoin de `Station` et des favoris : ils remontent dans `core`
 | `gradle/libs.versions.toml` | `kotlinx-coroutines-core` 1.11.0 (version déjà résolue via Compose) |
 | `core/domain/…/Station.kt` | Déplacé depuis `features/live/domain` |
 | `core/domain/…/FavoriteRepository.kt` | `observeFavorites(): Flow`, `add(station)`, `remove(id)` ; `core/domain` expose les coroutines en `api` |
-| `core/infrastructure/database/…/FavoriteEntity.kt`, `FavoriteDao.kt` | Table `favorites` (id, nom, tags, logo) ; `observeAll` trié par nom, `@Upsert`, `delete(id)` |
+| `core/infrastructure/database/…/entity/FavoriteEntity.kt`, `dao/FavoriteDao.kt` | Table `favorites` (id, nom, tags, logo) ; `observeAll` trié par nom, `@Upsert`, `delete(id)` |
 | `…/database/AppDatabase.kt` | `version = 2`, `autoMigrations = [AutoMigration(from = 1, to = 2)]` ; `schemas/…/2.json` généré |
 | `core/infrastructure/repository/…/FavoriteRepositoryImpl.kt`, `RepositoryModule.kt` | Implémentation + `repositoryModule` (`singleOf … bind<FavoriteRepository>()`) |
-| `core/ui/designsystem/…/ic_favorite.xml`, `ic_favorite_filled.xml` | Cœur vide / plein (Material Symbols) |
+| `core/ui/…/ic_favorite.xml`, `ic_favorite_filled.xml` | Cœur vide / plein (Material Symbols) |
 | `features/live` | `LiveState.Content(stations, favoriteIds)` ; `observe()` combine stations et favoris (`combine`) ; `toggleFavorite(station)` ; `IconButton` cœur en `trailingContent` |
 | `features/library` | `LibraryState`, `LibraryViewModel` (collecte `observeFavorites()`, `remove`), `LibraryScreen` / `LibraryContent` (liste ou « Aucun favori »), `libraryModule` |
 | `app/…/App.kt` | `modules(networkModule, databaseModule, repositoryModule, homeModule, liveModule, libraryModule)` |
 
 Vérifié sur Android : migration 1 → 2 sur une base existante sans perte ; ajout de deux favoris depuis Direct (cœurs pleins), affichés dans Bibliothèque ; suppression depuis Bibliothèque ; favoris conservés après redémarrage.
 
+### Corrections (audit après l'étape 8)
+
+| Fichier | Changement | Pourquoi |
+|---|---|---|
+| `StationRepositoryImpl.refresh()` | Réponse vide → `error(...)` au lieu de `replaceAll([])` | Une réponse vide vidait le cache, et `observe()` ignorant les listes vides, l'écran restait sur `Loading` pour toujours |
+| `core/infrastructure/database/…/converter/Tags.kt` | `toTagList()` / `toTagsColumn()` | Stations et favoris relisaient la colonne `tags` de deux façons (avec et sans `trim`) |
+| `DatabaseModule.ios.kt`, `DataStoreModule.ios.kt` | `NSApplicationSupportDirectory`, `create = true` | Règles de stockage d'Apple (voir « À retenir ») |
+| `features/live/src/commonTest/…/LiveViewModelTest.kt` | Hors ligne sans cache → `Error` ; avec cache → reste `Content` même après un nouvel échec | Protège la règle « erreur seulement sans cache » (vérifié : le test échoue si on la retire) ; `kotlinx-coroutines-test` et `Dispatchers.setMain` car `viewModelScope` a besoin d'un `Main` |
+| `LibraryState` | `favorites: List<Station>? = null` | « Aucun favori » clignotait avant la lecture de la base |
+| `core/infrastructure/repository/build.gradle.kts` | Dépendance `network` retirée | Inutilisée |
+| `core/infrastructure/database` | Packages par rôle : `entity/`, `dao/`, `converter/`, `di/` ; `AppDatabase` à la racine | Le package était à plat (8 fichiers mélangés) ; `AppDatabase` ne bouge pas, donc le dossier `schemas/` non plus |
+| `core/ui/designsystem` → `core/ui` | Un seul module d'UI partagé (package `core.ui`, ressources `appmobiletemplate.core.ui.generated.resources`) | Le niveau `designsystem` n'avait qu'un module : un dossier de plus sans rien à séparer |
+| `features/home/src/{commonTest,androidHostTest,iosTest}` | Tests factices `assertEquals(3, 1 + 2)` supprimés | Ne testaient rien ; le test de `sayHello` (étape 9) les remplacera |
+
 ## À retenir
 
 - Room 3 : imports `androidx.room3.*` (les tutos Room 2 utilisent `androidx.room.*`, le reste est très proche).
 - Le compilateur Room est ajouté **par cible** (`kspAndroid`, `kspIosArm64`, …) : chaque plateforme reçoit son code généré.
 - `expect object AppDatabaseConstructor` : on écrit l'`expect`, Room génère les `actual`.
-- Seul l'emplacement du fichier diffère entre plateformes (`Context.getDatabasePath` / `NSDocumentDirectory`) : c'est la seule partie dans `androidMain` / `iosMain`.
+- Seul l'emplacement du fichier diffère entre plateformes (`Context.getDatabasePath` / `NSApplicationSupportDirectory`) : c'est la seule partie dans `androidMain` / `iosMain`. Sur iOS, pas `NSDocumentDirectory` (exemple de la doc Room) : Documents est réservé aux fichiers de l'utilisateur et sauvegardé dans iCloud.
 - Deux `map` : celui du `Flow` transforme chaque émission, celui de la `List` chaque élément.
 - Dans Orbit, un `intent` peut `collect` un `Flow` sans fin : il est annulé avec le ViewModel.
 - `refresh()` n'a pas besoin de renvoyer la liste : écrire dans la table suffit, le `Flow` réémet.

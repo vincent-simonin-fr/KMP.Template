@@ -41,7 +41,7 @@ include(":core:infrastructure:network")
 include(":core:infrastructure:database")
 include(":core:infrastructure:datastore")
 include(":core:infrastructure:repository")
-include(":core:ui:designsystem")
+include(":core:ui")
 include(":core:testing")
 
 include(":features:home")

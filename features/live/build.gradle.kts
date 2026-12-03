@@ -8,9 +8,10 @@ kotlin {
             implementation(projects.core.infrastructure.network)
             implementation(projects.core.infrastructure.database)
             implementation(projects.core.domain)
-            implementation(projects.core.ui.designsystem)
-            implementation(libs.coil.compose)
-            implementation(libs.coil.network.ktor3)
+            implementation(projects.core.ui)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

@@ -9,7 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.example.appmobiletemplate.core.domain.SettingsRepository
 import com.example.appmobiletemplate.core.domain.ThemeMode
-import com.example.appmobiletemplate.core.infrastructure.database.databaseModule
+import com.example.appmobiletemplate.core.infrastructure.database.di.databaseModule
 import com.example.appmobiletemplate.core.infrastructure.datastore.dataStoreModule
 import com.example.appmobiletemplate.core.infrastructure.network.networkModule
 import com.example.appmobiletemplate.core.infrastructure.repository.repositoryModule

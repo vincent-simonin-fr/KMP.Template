@@ -141,7 +141,7 @@ fun SearchContent(
 **Règles** :
 - C'est une **convention, sans type de base** : un composant est une fonction `@Composable fun X(state: XUiState, onAction: (XUiAction) -> Unit)`. Orbit joue déjà le rôle de Store, donc pas d'interface `UiComponent` ni de `Store` maison.
 - Un composant ne navigue pas, ne connaît pas le ViewModel et n'appelle aucun repository.
-- `core/ui/designsystem` contient les briques visuelles **sans état métier** (boutons, cartes, thème). Les composants d'écran, qui ont un `UiState` et une `UiAction`, vivent dans la feature qui les utilise.
+- `core/ui` contient les briques visuelles **sans état métier** (boutons, cartes, thème). Les composants d'écran, qui ont un `UiState` et une `UiAction`, vivent dans la feature qui les utilise.
 - Inspiré de [rick-and-morty-api](https://github.com/MathieuPerroud/rick-and-morty-api) (« screen-orchestrated components »).
 
 ## 4. Navigation 3
@@ -259,11 +259,10 @@ core/                     Ce qui est partagé par au moins 2 features
   domain/                 Entités partagées, interfaces des repositories, use cases partagés
   infrastructure/         Accès technique aux données :
     network/              HttpClient Ktor configuré, sans endpoint métier
-    database/             RoomDatabase unique : toutes les entités et tous les DAO
+    database/             RoomDatabase unique : toutes les entités et tous les DAO (packages entity/, dao/, converter/, di/)
     datastore/            Instance DataStore (préférences)
     repository/           Implémentations des repositories de core/domain
-  ui/
-    designsystem/         Thème, briques visuelles sans état métier (Atomic Design)
+  ui/                     Un seul module : thème, icônes, briques visuelles sans état métier (Atomic Design)
   common/                 Transverse : Result<T> scellé, DispatcherProvider
   testing/                Fakes des interfaces de core/domain, TestDispatcherProvider
 features/<nom>/           Un module par feature : sa route, et trois packages :
@@ -290,6 +289,7 @@ Exemple réel : `features/home` (`HomeRoute`, écran de démonstration `HomeScre
 **Règle de promotion** : ce qui ne sert qu'à une feature reste dans la feature. Dès que deux features en ont besoin, le modèle et l'interface du repository passent dans `core/domain`, et l'implémentation dans `core/infrastructure/repository`.
 
 **Exceptions assumées** :
+- Composant d'UI partagé : `StationListItem` (`core/ui`) reçoit des valeurs simples (nom, tags, logo, `isFavorite`, callback), pas `Station` : `core/ui` ne dépend pas du domaine.
 - Exemple de promotion (étape 7b) : `Station` et `FavoriteRepository` sont passés de `features/live` à `core/domain` quand Bibliothèque en a eu besoin ; l'implémentation va dans `core/infrastructure/repository`, enregistrée en `single` dans `repositoryModule`.
 - Room exige que la base connaisse toutes ses entités à la compilation : toutes les entités et tous les DAO vivent dans `core/infrastructure/database`, y compris ceux d'une seule feature. La couche `data` de la feature utilise le DAO.
 - Les couches `ui` / `domain` / `data` d'une feature sont des packages, pas des modules : rien n'empêche techniquement `ui` d'appeler `data`. La règle est tenue par la relecture de code.

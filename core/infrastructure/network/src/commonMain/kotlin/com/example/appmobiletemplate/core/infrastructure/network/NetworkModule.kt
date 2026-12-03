@@ -1,6 +1,7 @@
 package com.example.appmobiletemplate.core.infrastructure.network
 
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
@@ -18,6 +19,10 @@ val networkModule = module {
             install(ContentNegotiation) {
                 // ignoreUnknownKeys : les DTO ne déclarent que les champs utilisés
                 json(Json { ignoreUnknownKeys = true })
+            }
+            // Même délai sur les deux plateformes (sinon ~10 s sur Android, 60 s sur iOS).
+            install(HttpTimeout) {
+                requestTimeoutMillis = 15_000
             }
             install(UserAgent) {
                 agent = "AppMobileTemplate/1.0"

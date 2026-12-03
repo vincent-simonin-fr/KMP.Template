@@ -69,6 +69,8 @@ Coil télécharge, décode et met en cache les images ; `AsyncImage` est le comp
 
 Décisions : Coil 3.6.3 ; dépendance dans `features/live` seulement (à remonter quand une deuxième feature affichera des images) ; `logoUrl` côté modèle, `favicon` côté DTO.
 
+Correction (audit après l'étape 8) : Bibliothèque affiche aussi des stations ; la ligne (logo, nom, tags, cœur) est devenue `StationListItem` dans `core/ui`, qui porte désormais les deux dépendances Coil (retirées de `features/live`). Le `HttpClient` a un délai maximum de 15 s (`HttpTimeout`), identique sur Android et iOS.
+
 Vérifié sur Android : logos affichés. Certains restent vides : pas de logo dans l'API, URL en `http://` (le trafic en clair est bloqué par défaut sur Android) ou format non lu.
 
 ## À retenir

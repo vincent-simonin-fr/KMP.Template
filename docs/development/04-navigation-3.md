@@ -32,8 +32,8 @@ Vérifié : build Android et iOS, lancement sur le simulateur iOS.
 
 | Fichier | Rôle |
 |---|---|
-| `core/ui/designsystem/composeResources/drawable/ic_*.xml` | Icônes Material Symbols Outlined (Apache 2.0) : `ic_home` (home), `ic_live` (radio), `ic_search` (search), `ic_library` (library_music) |
-| `core/ui/designsystem/build.gradle.kts` | `publicResClass = true` : `app` et les features utilisent `Res.drawable.ic_*` |
+| `core/ui/composeResources/drawable/ic_*.xml` | Icônes Material Symbols Outlined (Apache 2.0) : `ic_home` (home), `ic_live` (radio), `ic_search` (search), `ic_library` (library_music) |
+| `core/ui/build.gradle.kts` | `publicResClass = true` : `app` et les features utilisent `Res.drawable.ic_*` |
 | `features/search/` | `SearchRoute` et `SearchScreen` (page vide) ; `build.gradle.kts` = `template.kmp.feature` |
 | `settings.gradle.kts`, `app/build.gradle.kts` | Inclusion de `:features:search` |
 | `app/…/navigation/AppTab.kt` | `enum class AppTab(label, icon, root)` : les onglets dans l'ordre d'affichage |
@@ -69,7 +69,7 @@ Vérifié sur l'émulateur Android : le compteur de l'Accueil est conservé apr�
 - `rememberViewModelStoreNavEntryDecorator` : un ViewModel par entrée de la pile, détruit quand l'entrée est retirée.
 - Avec une pile par onglet, les décorateurs doivent être **propres à chaque pile** (`rememberDecoratedNavEntries`). Avec des décorateurs partagés, quitter un onglet retirerait ses entrées de l'affichage et détruirait leurs ViewModels.
 - « Sortie par l'accueil » : au retour depuis la racine d'un autre onglet, on revient à l'Accueil ; depuis la racine de l'Accueil, on quitte l'app.
-- Ressources Compose : la classe `Res` est `internal` par défaut. Pour partager des ressources entre modules (designsystem), `compose.resources { publicResClass = true }`.
+- Ressources Compose : la classe `Res` est `internal` par défaut. Pour partager des ressources entre modules (`core/ui`), `compose.resources { publicResClass = true }`.
 - `Modifier.padding(padding).consumeWindowInsets(padding)` sur le contenu du `Scaffold` : évite que les écrans ajoutent une seconde fois la marge des barres système.
 - Un module créé sur le disque n'existe pas pour Gradle tant qu'il n'est pas dans `settings.gradle.kts` (`include`), et `app` ne voit ses classes qu'avec la dépendance (`implementation(projects.features.x)`) puis un Gradle sync. Sinon : « Unresolved reference ». Équivalent .NET : projet absent de la `.sln` et non référencé.
 - L'ordre des valeurs de l'`enum AppTab` est l'ordre d'affichage des onglets.

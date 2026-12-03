@@ -4,7 +4,7 @@ Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **C
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étapes terminées : **0** à **8** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore). Prochaine étape : **10 — Tests**.
+> Étapes terminées : **0** à **8** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore). Prochaine étape : **9 — Tests**.
 
 ## Stack
 
@@ -52,9 +52,9 @@ Ouvrir le dossier racine dans Android Studio, puis utiliser les configurations d
 # iOS : ouvrir le projet Xcode puis lancer sur un simulateur
 open iosApp/iosApp.xcodeproj
 
-# Tests (exemple : features/home, sur la JVM puis sur le simulateur iOS)
-./gradlew :features:home:testAndroidHostTest
-./gradlew :features:home:iosSimulatorArm64Test
+# Tests (exemple : features/live, sur la JVM puis sur le simulateur iOS ; tous les modules : ./gradlew allTests)
+./gradlew :features:live:testAndroidHostTest
+./gradlew :features:live:iosSimulatorArm64Test
 ```
 
 ## Structure
@@ -66,7 +66,7 @@ app/                     Assemblage (composition root) : App(), navigation (ongl
 core/                    Ce qui est partagé par au moins 2 features, organisé par couches
   domain/                Entités partagées, interfaces des repositories
   infrastructure/        Accès technique aux données : network/ (Ktor), database/ (Room), datastore/, repository/
-  ui/                    designsystem/ (thème, briques visuelles, icônes partagées)
+  ui/                    Module d'UI partagé : thème, briques visuelles, icônes
   common/                Transverse : Result, DispatcherProvider
   testing/               Fakes et outils de test
 features/<nom>/          Un module par feature : sa route, packages ui/ domain/ data/ di/ (module Koin)
@@ -78,7 +78,7 @@ docs/                    Une note par étape et les patterns du projet
 Chaque module multiplateforme range son code par **source set** : `src/commonMain` (commun), `src/androidMain` et `src/iosMain` (spécifique à une plateforme), et les tests dans `src/commonTest`, `src/androidHostTest` (JVM) et `src/iosTest`.
 
 Le lanceur Android est séparé de `app` car Android Gradle Plugin 9 n'accepte plus l'application Android dans un module multiplateforme.
-Les modules `core/*` sont vides pour l'instant, sauf `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui/designsystem` (icônes), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris) `core/infrastructure/datastore` (réglages, `settings.json`) et `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.
+Les modules `core/*` sont vides pour l'instant, sauf `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui` (icônes, ligne `StationListItem` avec Coil), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris), `core/infrastructure/datastore` (réglages, `settings.json`) et `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.
 
 Un module déclare seulement son convention plugin et ses dépendances, par exemple :
 

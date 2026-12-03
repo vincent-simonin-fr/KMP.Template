@@ -32,10 +32,10 @@ App (thème)    ─────────────────────�
 | `…/datastore/AppSettings.kt` | `@Serializable data class AppSettings(themeMode: ThemeMode = SYSTEM)` : l'enum du domaine, sérialisé par son nom |
 | `…/datastore/AppSettingsSerializer.kt` | `settingsJson` (`ignoreUnknownKeys`, `coerceInputValues`) + `OkioSerializer` : JSON ↔ fichier ; JSON illisible → `CorruptionException` |
 | `core/infrastructure/datastore/src/commonTest/…/AppSettingsJsonTest.kt` | Valeur d'enum inconnue → `SYSTEM` ; champ inconnu ignoré (Android et iOS) |
-| `…/datastore/DataStoreModule.kt` (+ `.android.kt`, `.ios.kt`) | `DataStoreFactory.create(OkioStorage(…))` en `single` ; fichier `settings.json` dans `filesDir` (Android) ou `NSDocumentDirectory` (iOS) |
+| `…/datastore/DataStoreModule.kt` (+ `.android.kt`, `.ios.kt`) | `DataStoreFactory.create(OkioStorage(…))` en `single` ; fichier `settings.json` dans `filesDir` (Android) ou `NSApplicationSupportDirectory` (iOS) |
 | `core/domain/…/ThemeMode.kt`, `SettingsRepository.kt` | `enum ThemeMode { SYSTEM, LIGHT, DARK }` ; `val themeMode: Flow<ThemeMode>`, `setThemeMode(mode)` |
 | `core/infrastructure/repository/…/SettingsRepositoryImpl.kt` | Expose `dataStore.data.map { it.themeMode }` ; `updateData { it.copy(themeMode = mode) }` ; `single` dans `repositoryModule` |
-| `core/ui/designsystem/…/ic_settings.xml`, `ic_arrow_back.xml` | Icônes Réglages et Retour |
+| `core/ui/…/ic_settings.xml`, `ic_arrow_back.xml` | Icônes Réglages et Retour |
 | `features/settings` (nouveau module) | `SettingsRoute`, `SettingsState`, `SettingsViewModel`, `SettingsScreen(onBack)` / `SettingsContent` (`TopAppBar`, boutons radio), `settingsModule` |
 | `features/home/…/HomeScreen.kt` | `HomeScreen(onOpenSettings)` : icône Réglages en haut à droite |
 | `app/…/App.kt` | `dataStoreModule`, `settingsModule` ; lit `themeMode` et choisit `darkColorScheme()` / `lightColorScheme()` |

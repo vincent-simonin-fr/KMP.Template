@@ -28,7 +28,7 @@ kotlin {
             implementation(projects.core.infrastructure.database)
             implementation(projects.core.infrastructure.datastore)
             implementation(projects.core.infrastructure.repository)
-            implementation(projects.core.ui.designsystem)
+            implementation(projects.core.ui)
             implementation(projects.features.home)
             implementation(projects.features.live)
             implementation(projects.features.search)

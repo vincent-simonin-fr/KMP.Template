@@ -30,11 +30,11 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 6 | Ktor + kotlinx.serialization | terminé |
 | 7 | Room | terminé |
 | 8 | DataStore | terminé |
-| 10 | Tests | à faire (premier exercice : un vrai test de `sayHello`, reporté de l'étape 0) |
-| 11 | Qualité (Detekt, ktlint) | à faire |
-| 12 | Sentry | à faire |
-| 13 | CI/CD et publication | à faire |
-| 14 | Backend ASP.NET Core + Pulumi | à faire |
+| 9 | Tests | à faire (premier exercice : un vrai test de `sayHello`, reporté de l'étape 0) |
+| 10 | Qualité (Detekt, ktlint) | à faire |
+| 11 | Sentry | à faire |
+| 12 | CI/CD et publication | à faire |
+| 13 | Backend ASP.NET Core + Pulumi | à faire |
 
 ## Format d'une note d'étape
 

@@ -21,8 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import appmobiletemplate.core.ui.designsystem.generated.resources.Res
-import appmobiletemplate.core.ui.designsystem.generated.resources.ic_arrow_back
+import appmobiletemplate.core.ui.generated.resources.Res
+import appmobiletemplate.core.ui.generated.resources.ic_arrow_back
 import com.example.appmobiletemplate.core.domain.ThemeMode
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel

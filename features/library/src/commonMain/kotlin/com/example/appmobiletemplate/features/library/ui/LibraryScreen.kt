@@ -5,19 +5,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import appmobiletemplate.core.ui.designsystem.generated.resources.Res
-import appmobiletemplate.core.ui.designsystem.generated.resources.ic_favorite_filled
 import com.example.appmobiletemplate.core.domain.Station
-import org.jetbrains.compose.resources.painterResource
+import com.example.appmobiletemplate.core.ui.StationListItem
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
@@ -29,23 +24,21 @@ fun LibraryScreen(viewModel: LibraryViewModel = koinViewModel()) {
 
 @Composable
 fun LibraryContent(state: LibraryState, onRemove: (String) -> Unit) {
-    if (state.favorites.isEmpty()) {
+    val favorites = state.favorites ?: return // pas encore lu : écran vide quelques millisecondes
+    if (favorites.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Aucun favori : ajoutez-en depuis Direct")
         }
         return
     }
     LazyColumn(Modifier.fillMaxSize()) {
-        items(state.favorites, key = { it.id }) { station ->
-            ListItem(
-                headlineContent = { Text(station.name) },
-                supportingContent = if (station.tags.isEmpty()) null
-                    else { { Text(station.tags.joinToString(", ")) } },
-                trailingContent = {
-                    IconButton(onClick = { onRemove(station.id) }) {
-                        Icon(painterResource(Res.drawable.ic_favorite_filled), contentDescription = "Retirer des favoris")
-                    }
-                },
+        items(favorites, key = { it.id }) { station ->
+            StationListItem(
+                name = station.name,
+                tags = station.tags,
+                logoUrl = station.logoUrl,
+                isFavorite = true,
+                onToggleFavorite = { onRemove(station.id) },
             )
             HorizontalDivider()
         }

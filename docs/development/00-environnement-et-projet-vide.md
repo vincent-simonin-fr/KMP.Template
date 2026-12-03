@@ -20,7 +20,7 @@ Les **source sets** (`commonMain`, `androidMain`, `iosMain`) sont des dossiers d
 2. Généré le projet avec l'assistant Kotlin Multiplatform d'Android Studio :
    - nom `AppMobileTemplate`, package `com.example.appmobiletemplate` ;
    - cibles Android + iOS, UI partagée (Compose Multiplatform), tests inclus ;
-   - pas de Desktop, Web ni Server (le backend sera en ASP.NET Core, étape 14).
+   - pas de Desktop, Web ni Server (le backend sera en ASP.NET Core, étape 13).
 3. Copié le projet à la racine du dépôt (sauf son README, son `.gitignore`, `.idea/` et les caches).
 4. Aligné le bundle id iOS sur l'`applicationId` Android : `com.example.appmobiletemplate` (`iosApp/Configuration/Config.xcconfig`). L'assistant proposait `com.example.appmobiletemplate.AppMobileTemplate$(TEAM_ID)`.
 5. Fusionné le `.gitignore` généré dans le nôtre (règles Xcode, exception `!**/src/**/build/`).
@@ -74,8 +74,8 @@ androidApp/MainActivity                   iosApp/iOSApp.swift (@main)
 | Source set | Où ça s'exécute | Commande | Usage |
 |---|---|---|---|
 | `commonTest` | Sur **chaque** cible : JVM et simulateur iOS | lancé par les deux commandes ci-dessous | Tester le code commun une fois pour toutes les plateformes |
-| `androidHostTest` | JVM de la machine, sans émulateur (rapide) | `./gradlew :features:home:testAndroidHostTest` | Code `androidMain` |
-| `iosTest` | Simulateur iOS (démarré par Gradle) | `./gradlew :features:home:iosSimulatorArm64Test` | Code `iosMain` |
+| `androidHostTest` | JVM de la machine, sans émulateur (rapide) | `./gradlew :features:live:testAndroidHostTest` | Code `androidMain` |
+| `iosTest` | Simulateur iOS (démarré par Gradle) | `./gradlew :features:live:iosSimulatorArm64Test` | Code `iosMain` |
 | `androidDeviceTest` | Émulateur ou appareil | configuré dans `app/build.gradle.kts`, pas de dossier pour l'instant | Tests instrumentés (rarement utiles en KMP) |
 
 - `kotlin.test` fournit les assertions multiplateformes (`assertEquals`, `assertTrue`, `@Test`). C'est l'équivalent de `Assert` dans xUnit. Sur la JVM, il s'appuie sur JUnit.
@@ -95,4 +95,4 @@ androidApp/MainActivity                   iosApp/iOSApp.swift (@main)
 - [x] Premier lancement iOS (simulateur)
 - [x] Lancer les tests (`./gradlew :features:home:testAndroidHostTest`, `./gradlew :features:home:iosSimulatorArm64Test`)
 
-L'exercice « écrire un vrai test de `sayHello` » est reporté à l'étape 10 (Tests).
+L'exercice « écrire un vrai test de `sayHello` » est reporté à l'étape 9 (Tests).
