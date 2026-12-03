@@ -105,10 +105,16 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 private fun AppBottomBar(currentTab: AppTab, onTabSelect: (AppTab) -> Unit) {
     NavigationBar {
         AppTab.entries.forEach { tab ->
+            val selected = tab == currentTab
             NavigationBarItem(
-                selected = tab == currentTab,
+                selected = selected,
                 onClick = { onTabSelect(tab) },
-                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                icon = {
+                    Icon(
+                        painterResource(if (selected) tab.selectedIcon else tab.icon),
+                        contentDescription = null
+                    )
+                },
                 label = { Text(tab.label) }
             )
         }

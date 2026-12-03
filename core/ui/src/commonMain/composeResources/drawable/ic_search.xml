@@ -1,12 +1,10 @@
-<!-- Material Symbols Outlined « search » (Apache 2.0, google/material-design-icons) -->
+<!-- Material Symbols Rounded « search », graisse 300 (Apache 2.0) : google/material-design-icons, symbols/android/search/materialsymbolsrounded/search_wght300_24px.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="960"
     android:viewportHeight="960">
-    <group android:translateY="960">
-        <path
-            android:fillColor="#FF000000"
-            android:pathData="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z" />
-    </group>
+  <path
+      android:fillColor="#000000"
+      android:pathData="M380.77,624.61Q278.31,624.61 207.23,553.54Q136.16,482.46 136.16,380Q136.16,277.54 207.23,206.46Q278.31,135.39 380.77,135.39Q483.23,135.39 554.31,206.46Q625.38,277.54 625.38,380Q625.38,422.85 611,461.85Q596.61,500.85 572.61,529.69L802.77,759.85Q811.08,768.15 811.27,780.73Q811.46,793.31 802.77,802Q794.08,810.69 781.69,810.69Q769.31,810.69 760.62,802L530.46,571.84Q500.46,596.61 461.46,610.61Q422.46,624.61 380.77,624.61ZM380.77,564.62Q458.08,564.62 511.73,510.96Q565.39,457.31 565.39,380Q565.39,302.69 511.73,249.04Q458.08,195.38 380.77,195.38Q303.46,195.38 249.81,249.04Q196.15,302.69 196.15,380Q196.15,457.31 249.81,510.96Q303.46,564.62 380.77,564.62Z"/>
 </vector>
