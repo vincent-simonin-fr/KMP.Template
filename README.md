@@ -134,7 +134,7 @@ Ces fichiers sont ignorés par Git et doivent être créés sur chaque poste ou 
 | Fichier | Rôle |
 |---|---|
 | `local.properties` | Chemin du SDK Android (créé automatiquement par Android Studio) ; DSN Sentry (`sentry.dsn=…`, facultatif : sans lui Sentry est désactivé) |
-| `keystore.properties`, `*.jks` | Signature des builds Android de release |
+| `keystore.properties`, `*.jks` | Signature des builds Android de release (clé dans `~/.android/keystores/`, voir [12 — CI/CD](docs/development/12-ci-cd.md)) |
 | `sentry.properties` | Jeton d'authentification Sentry (upload des symboles) |
 | `.env` | Variables locales (clés d'API, URL de backend) ; versionner un `.env.example` sans secret |
 | `google-services.json`, `GoogleService-Info.plist` | Configuration Firebase, si utilisé |
