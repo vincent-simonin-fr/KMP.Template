@@ -5,15 +5,15 @@ import com.example.kmptemplate.core.testing.FakeSettingsRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
-import org.orbitmvi.orbit.test.test
+import org.orbitmvi.orbit.test.testWithInternalState
 
 class SettingsViewModelTest {
 
     @Test
     fun showsStoredTheme() = runTest {
-        SettingsViewModel(FakeSettingsRepository(ThemeMode.DARK)).test(this) {
+        SettingsViewModel(FakeSettingsRepository(ThemeMode.DARK)).testWithInternalState(this) {
             runOnCreate()
-            expectState(SettingsState(ThemeMode.DARK))
+            expectInternalState(SettingsState(ThemeMode.DARK))
             cancelAndIgnoreRemainingItems()
         }
     }
@@ -21,7 +21,7 @@ class SettingsViewModelTest {
     @Test
     fun selectingAThemeSavesIt() = runTest {
         val settings = FakeSettingsRepository()
-        SettingsViewModel(settings).test(this) {
+        SettingsViewModel(settings).testWithInternalState(this) {
             containerHost.onThemeSelected(ThemeMode.LIGHT).join()
             assertEquals(ThemeMode.LIGHT, settings.current.value)
         }

@@ -5,7 +5,7 @@ import com.example.kmptemplate.core.testing.FakeFavoriteRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
-import org.orbitmvi.orbit.test.test
+import org.orbitmvi.orbit.test.testWithInternalState
 
 class LibraryViewModelTest {
 
@@ -13,9 +13,9 @@ class LibraryViewModelTest {
 
     @Test
     fun showsStoredFavorites() = runTest {
-        LibraryViewModel(FakeFavoriteRepository(listOf(station))).test(this) {
+        LibraryViewModel(FakeFavoriteRepository(listOf(station))).testWithInternalState(this) {
             runOnCreate()
-            expectState(LibraryState(favorites = listOf(station)))
+            expectInternalState(LibraryState(favorites = listOf(station)))
             cancelAndIgnoreRemainingItems() // la collecte des favoris ne s'arrête jamais
         }
     }
@@ -23,7 +23,7 @@ class LibraryViewModelTest {
     @Test
     fun removeDeletesTheFavorite() = runTest {
         val favorites = FakeFavoriteRepository(listOf(station))
-        LibraryViewModel(favorites).test(this) {
+        LibraryViewModel(favorites).testWithInternalState(this) {
             containerHost.remove("1").join()
             assertEquals(emptyList(), favorites.favorites.value)
         }

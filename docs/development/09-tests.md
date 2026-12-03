@@ -52,9 +52,10 @@ Vérifié par mutation : sans `expectSuccess`, `serverErrorKeepsTheCache` échou
 
 ## À retenir
 
-- orbit-test échoue s'il reste un état non vérifié ou une intention non terminée à la fin du bloc `test { }` : ne rien attendre revient à affirmer « aucun nouvel état ».
+- Point d'entrée d'orbit-test 12 : `testWithInternalState(this) { … }` avec `expectInternalState(…)` (l'ancien `test` / `expectState` est déprécié). « Internal » : l'état tenu par le container ; Orbit 12 permet d'exposer à l'écran un état externe différent, que nos ViewModels n'utilisent pas.
+- orbit-test échoue s'il reste un état non vérifié ou une intention non terminée à la fin du bloc `testWithInternalState { }` : ne rien attendre revient à affirmer « aucun nouvel état ».
 - `cancelAndIgnoreRemainingItems()` termine un test dont une intention ne s'arrête jamais (collecte d'un `Flow` de base de données).
-- `test(this, initialState = …)` démarre le ViewModel dans un état précis, sans passer par le réseau ni la base.
+- `testWithInternalState(this, initialState = …)` démarre le ViewModel dans un état précis, sans passer par le réseau ni la base.
 - `containerHost.load().join()` attend la fin de l'intention avant de vérifier.
 - Un fake se contrôle par son `MutableStateFlow` : le test prépare les données et vérifie ce qui a été écrit, sans configurer d'appels attendus comme avec Moq.
 - `verify()` lit les constructeurs, pas les lambdas : pour `single { HttpClient { … } }`, il faut déclarer dans `extraTypes` ce que Ktor crée lui-même (`HttpClientEngine`, `HttpClientConfig`), comme `Context` qu'apporte Koin Android.

@@ -322,9 +322,9 @@ class FakeSettingsRepository(initial: ThemeMode = ThemeMode.SYSTEM) : SettingsRe
 
 @Test
 fun showsStoredTheme() = runTest {
-    SettingsViewModel(FakeSettingsRepository(ThemeMode.DARK)).test(this) {
+    SettingsViewModel(FakeSettingsRepository(ThemeMode.DARK)).testWithInternalState(this) {
         runOnCreate()                                // lance le lambda onCreate du container
-        expectState(SettingsState(ThemeMode.DARK))
+        expectInternalState(SettingsState(ThemeMode.DARK))
         cancelAndIgnoreRemainingItems()              // la collecte du Flow ne s'arrête jamais
     }
 }

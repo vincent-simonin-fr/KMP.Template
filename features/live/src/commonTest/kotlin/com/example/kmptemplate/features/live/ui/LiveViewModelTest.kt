@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
-import org.orbitmvi.orbit.test.test
+import org.orbitmvi.orbit.test.testWithInternalState
 
 // Règles d'affichage de Direct. orbit-test échoue s'il reste un état non vérifié à la fin d'un test :
-// « aucun expectState » veut donc dire « aucun nouvel état ».
+// « aucun expectInternalState » veut donc dire « aucun nouvel état ».
 class LiveViewModelTest {
 
     private val offline = IOException("hors ligne")
@@ -25,19 +25,20 @@ class LiveViewModelTest {
             FakeStations(cache = listOf(station)),
             FakeFavoriteRepository(listOf(station))
         )
-        viewModel.test(this) {
+        viewModel.testWithInternalState(this) {
             runOnCreate()
-            expectState(LiveState.Content(listOf(station), favoriteIds = setOf("1")))
+            expectInternalState(LiveState.Content(listOf(station), favoriteIds = setOf("1")))
             cancelAndIgnoreRemainingItems() // observe() suit la base sans fin
         }
     }
 
     @Test
     fun offlineWithoutCacheShowsError() = runTest {
-        LiveViewModel(FakeStations(failure = offline), FakeFavoriteRepository()).test(this) {
-            containerHost.load().join()
-            expectState(LiveState.Error("hors ligne"))
-        }
+        LiveViewModel(FakeStations(failure = offline), FakeFavoriteRepository())
+            .testWithInternalState(this) {
+                containerHost.load().join()
+                expectInternalState(LiveState.Error("hors ligne"))
+            }
     }
 
     @Test
@@ -47,7 +48,7 @@ class LiveViewModelTest {
             FakeStations(cache = listOf(station), failure = offline),
             FakeFavoriteRepository()
         )
-            .test(this, initialState = content) {
+            .testWithInternalState(this, initialState = content) {
                 containerHost.load().join()
             }
     }
@@ -55,10 +56,10 @@ class LiveViewModelTest {
     @Test
     fun retryGoesThroughLoading() = runTest {
         LiveViewModel(FakeStations(failure = offline), FakeFavoriteRepository())
-            .test(this, initialState = LiveState.Error("ancienne erreur")) {
+            .testWithInternalState(this, initialState = LiveState.Error("ancienne erreur")) {
                 containerHost.load().join()
-                expectState(LiveState.Loading)
-                expectState(LiveState.Error("hors ligne"))
+                expectInternalState(LiveState.Loading)
+                expectInternalState(LiveState.Error("hors ligne"))
             }
     }
 
@@ -68,12 +69,12 @@ class LiveViewModelTest {
         LiveViewModel(
             FakeStations(),
             favorites
-        ).test(this, initialState = LiveState.Content(listOf(station))) {
+        ).testWithInternalState(this, initialState = LiveState.Content(listOf(station))) {
             containerHost.toggleFavorite(station).join()
             assertEquals(listOf(station), favorites.favorites.value)
         }
         LiveViewModel(FakeStations(), favorites)
-            .test(
+            .testWithInternalState(
                 this,
                 initialState = LiveState.Content(listOf(station), favoriteIds = setOf("1"))
             ) {
@@ -89,7 +90,7 @@ class LiveViewModelTest {
             FakeStations(failure = IllegalArgumentException("bug")),
             FakeFavoriteRepository()
         )
-            .test(this) {
+            .testWithInternalState(this) {
                 containerHost.load().join()
             }
     }
