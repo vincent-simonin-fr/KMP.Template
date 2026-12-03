@@ -33,7 +33,7 @@ Les **source sets** (`commonMain`, `androidMain`, `iosMain`) sont des dossiers d
 | `build.gradle.kts` (racine) | Déclare les plugins une fois (`apply false`) | `Directory.Build.props` |
 | `gradle/libs.versions.toml` | Version catalog : versions et dépendances centralisées | `Directory.Packages.props` |
 | `gradle.properties` | Réglages Gradle (mémoire, cache, configuration cache) | — |
-| `gradlew`, `gradle/wrapper/` | Lance la bonne version de Gradle (9.5.1) | `global.json` |
+| `gradlew`, `gradle/wrapper/` | Lance la bonne version de Gradle (9.6.0) | `global.json` |
 | `gradle/gradle-daemon-jvm.properties` | JDK du démon Gradle (21, téléchargé automatiquement) | — |
 | `shared/build.gradle.kts` (aujourd'hui `app/`) | Dépendances par source set, framework iOS ; les cibles viennent de `build-logic` depuis l'étape 0b | `.csproj` multi-cible |
 | `androidApp/build.gradle.kts` | `applicationId`, versions SDK, signature, build types | `.csproj` de l'app |
