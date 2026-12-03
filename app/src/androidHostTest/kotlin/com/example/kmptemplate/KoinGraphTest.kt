@@ -1,6 +1,7 @@
 package com.example.kmptemplate
 
 import android.content.Context
+import com.example.kmptemplate.di.appModules
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import kotlin.test.Test

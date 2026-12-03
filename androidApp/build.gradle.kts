@@ -46,9 +46,18 @@ dependencies {
     implementation(projects.app)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.koin.android)
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
+
+    // Tests instrumentés (émulateur) : démarrage réel de l'app
+    androidTestImplementation(projects.core.domain)
+    androidTestImplementation(libs.androidx.compose.uiTestJunit4)
+    // Espresso 3.5.0 (tiré par ui-test-junit4) appelle InputManager.getInstance, absent des API Android récentes
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.testExt.junit)
+    androidTestImplementation(libs.androidx.testRunner)
 }
 
 android {
@@ -61,6 +70,7 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
         if (releaseStoreFile != null) {

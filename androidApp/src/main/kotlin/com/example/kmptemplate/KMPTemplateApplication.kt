@@ -4,8 +4,11 @@ import android.app.Application
 import android.content.pm.ApplicationInfo
 import androidx.core.content.pm.PackageInfoCompat
 import com.example.kmptemplate.core.infrastructure.monitoring.initializeSentry
+import com.example.kmptemplate.di.initKoin
+import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidLogger
 
-// Point d'entrée du processus Android, avant toute Activity : Sentry capte aussi les crashs du démarrage.
+// Point d'entrée du processus Android, avant toute Activity : Sentry d'abord, pour capter aussi un crash de Koin.
 class KMPTemplateApplication : Application() {
     override fun onCreate() {
         super.onCreate()
@@ -14,5 +17,9 @@ class KMPTemplateApplication : Application() {
             isDebug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
             release = "$packageName@${info.versionName}+${PackageInfoCompat.getLongVersionCode(info)}"
         )
+        initKoin {
+            androidContext(this@KMPTemplateApplication)
+            androidLogger()
+        }
     }
 }
