@@ -199,7 +199,11 @@ NavDisplay(
 - `app` détient la pile et `NavDisplay`, associe chaque route à son écran et décide où mène chaque callback. C'est le seul module qui connaît toutes les features.
 - Une feature ne connaît donc jamais une autre feature. Ajouter une feature revient à ajouter un `entry<...>` dans `app`.
 
-**Barre du bas** : une pile par onglet (`enum class AppTab` dans `app`). Changer d'onglet revient à changer de pile active, ce qui conserve l'historique de chaque onglet. Chaque pile a ses propres décorateurs (`rememberDecoratedNavEntries`), pour que l'état et les ViewModels de l'onglet quitté survivent. La pile Accueil reste toujours sous l'onglet courant (« sortie par l'accueil »).
+**Barre du bas** (recette officielle « multiple back stacks », étape 13b) : une pile par onglet (`enum class AppTab` dans `app`).
+- `NavigationState` tient l'onglet courant et les piles ; `rememberNavigationState(startTab, tabs)` les sauvegarde.
+- `Navigator` reçoit les événements : `selectTab`, `navigate(route)` (empile sur l'onglet courant), `goBack()` (dépile, ou revient à l'onglet de départ depuis la racine d'un autre onglet).
+- `state.toEntries(entryProvider)` donne les entrées à afficher : chaque pile a ses propres décorateurs, pour que l'état et les ViewModels de l'onglet quitté survivent, et la pile Accueil reste sous l'onglet courant (« sortie par l'accueil »).
+- Les règles se testent sans Compose (`NavigatorTest`) ; la conservation de l'état, avec un test Compose UI (`NavigationStateUiTest`).
 
 **Ajouter une feature avec onglet** : module `features/x` (`template.kmp.feature`), `XRoute` + `XScreen`, `include` dans `settings.gradle.kts`, dépendance dans `app`, puis dans `app/navigation` : `subclass(XRoute…)` dans le `SerializersModule`, `entry<XRoute>` dans l'`entryProvider`, et une valeur dans `AppTab`.
 
@@ -215,10 +219,12 @@ val searchModule = module {
     viewModelOf(::SearchViewModel)
 }
 
-// app/App.kt : Koin démarré dans le composable racine, commun à Android et iOS
-KoinApplication(configuration = koinConfiguration { modules(homeModule, searchModule) }) {
-    MaterialTheme { AppNavigation() }
+// app/…/di/KoinInit.kt : démarré une fois au lancement par chaque plateforme (étape 13b)
+fun initKoin(config: KoinAppDeclaration? = null) {
+    startKoin { config?.invoke(this); modules(appModules) }
 }
+// Android (Application.onCreate) : initKoin { androidContext(this@App); androidLogger() }
+// iOS (iOSApp.init, Swift)      : KoinInit_iosKt.doInitKoinIos()
 
 // Dans un écran
 @Composable
@@ -226,7 +232,8 @@ fun SearchScreen(viewModel: SearchViewModel = koinViewModel()) { /* ... */ }
 ```
 
 **Règles** :
-- Chaque feature expose **son** module Koin (`features/x/…/di/XModule.kt`) ; `app` ne fait que lister les modules.
+- Chaque feature expose **son** module Koin (`features/x/…/di/XModule.kt`) ; `app` ne fait que lister les modules (`appModules`).
+- Koin est démarré par la plateforme, avant tout écran, jamais par un composable : plusieurs racines Compose (iOS, 13c) partagent ainsi le même conteneur.
 - `viewModelOf` pour les ViewModels (scopés à l'entrée de navigation), `single` pour ce qui est partagé (repository, `HttpClient`, base Room), `factory` pour un objet neuf à chaque injection. Jamais un ViewModel en `single`.
 - Une dépendance oubliée compile, mais plante à l'exécution (`NoDefinitionFoundException`), comme un service non enregistré en .NET.
 - les classes reçoivent leurs dépendances par le constructeur. On n'appelle jamais `get()` ou `inject()` en dehors des modules Koin et des points d'entrée de l'UI.

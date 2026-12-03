@@ -50,6 +50,8 @@ Vérifié : build Android et iOS ; sur l'émulateur Android, Koin démarre (« S
 
 Vérifié : Android (« Started 5 definitions », message affiché) et lancement sur le simulateur iOS.
 
+Suivi : en 13b, `KoinApplication` dans `App()` est remplacé par `initKoin`, appelé au lancement par chaque plateforme, voir [13 — Base UI](13-base-ui.md#13b--koin-au-lancement-navigation-par-piles-barre-détat).
+
 ## À retenir
 
 - `KoinMultiplatformApplication` est déprécié depuis Koin 4.2 : on utilise `KoinApplication(configuration = koinConfiguration { … })`.

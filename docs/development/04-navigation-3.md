@@ -62,6 +62,8 @@ Vérifié : build Android et iOS, barre du bas affichée sur le simulateur iOS.
 
 Vérifié sur l'émulateur Android : le compteur de l'Accueil est conservé après un passage sur Direct ; Retour depuis la racine de Direct ramène à l'Accueil ; une rotation sur Recherche reste sur Recherche.
 
+Suivi : en 13b, ce code est remplacé par la recette officielle « multiple back stacks » (`NavigationState`, `Navigator`, `toEntries`), voir [13 — Base UI](13-base-ui.md#13b--koin-au-lancement-navigation-par-piles-barre-détat).
+
 ## À retenir
 
 - `NavKey` vient de `androidx.navigation3:navigation3-runtime` (Google, multiplateforme) ; l'UI (`NavDisplay`) de `org.jetbrains.androidx.navigation3:navigation3-ui`. Les features n'ont besoin que du runtime.

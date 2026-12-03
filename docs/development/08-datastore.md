@@ -58,7 +58,7 @@ Vérifié sur Android : choix « Sombre » appliqué immédiatement à toute l'a
 ## Limites connues
 
 - Au lancement, le thème vaut `SYSTEM` le temps de lire le fichier : possible flash clair → sombre (commentaire `shortcut:` dans `App.kt`).
-- En thème sombre forcé alors que le téléphone est en clair, les icônes de la barre d'état Android restent sombres (elles suivent le thème du système, pas celui de l'app).
+- ~~En thème sombre forcé alors que le téléphone est en clair, les icônes de la barre d'état Android restent sombres.~~ Corrigé en 13b (`SystemBarsStyle`).
 
 ## Suivi
 

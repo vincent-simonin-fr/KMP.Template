@@ -1,6 +1,6 @@
 # 13 — Base UI
 
-Conception : [docs/specs/2026-12-03-base-ui-design.md](../specs/2026-12-03-base-ui-design.md). Étape découpée en 13a (thème), 13b (Koin au lancement, pile d'onglet), 13c (barre native iOS), 13d (capsule Android, marges, recherche).
+Conception : [docs/specs/2026-12-03-base-ui-design.md](../specs/2026-12-03-base-ui-design.md). Étape découpée en 13a (thème), 13b (Koin au lancement, navigation par piles, barre d'état), 13c (barre native iOS), 13d (capsule Android, marges, recherche).
 
 ## 13a — Thème centralisé
 
@@ -45,4 +45,53 @@ Les composants ne connaissent pas la couleur de la marque. Ils lisent les rôles
 - Un composant ne contient **jamais de couleur ni de police en dur**. Il lit `MaterialTheme.colorScheme` et `MaterialTheme.typography` (voir [patterns.md](patterns.md), section 3b).
 - Avec `Vibrant` 2025, `primaryContainer` est un rose vif (`#FF6DAF`). Il faut le réserver aux petites surfaces mises en avant, pas aux fonds d'écran : le fuchsia est une couleur d'accent.
 - MaterialKolor a deux surcharges de `dynamicColorScheme`. L'une prend `seedColor` en premier paramètre, l'autre `primary`. Il faut **nommer** `seedColor = …`, sinon on appelle l'autre sans s'en rendre compte, et la couleur devient la couleur principale imposée au lieu de la couleur de départ.
-- Le réglage Sombre de l'app ne change pas la couleur des icônes de la barre d'état Android : `enableEdgeToEdge` suit le mode du système. Ce problème existait déjà avant 13a et reste à traiter.
+- Le réglage Sombre de l'app ne changeait pas la couleur des icônes de la barre d'état Android : `enableEdgeToEdge` suit le mode du système. Corrigé en 13b.
+
+## 13b — Koin au lancement, navigation par piles, barre d'état
+
+Plan : [docs/plans/2026-12-03-13b-koin-navigation.md](../plans/2026-12-03-13b-koin-navigation.md).
+
+### Concept
+
+- **Koin démarré au lancement** : le conteneur est construit une fois par la plateforme, avant le premier écran, et non plus par un composable. Équivalent .NET : le `ServiceCollection` construit dans `Program.cs`, et non dans une vue. C'est nécessaire pour 13c, où iOS aura plusieurs racines Compose (une par onglet) qui partagent le même conteneur.
+- **Navigation en état + événements** : `NavigationState` tient l'onglet courant et une pile par onglet ; `Navigator` reçoit les événements (`selectTab`, `navigate`, `goBack`) et modifie cet état ; `NavDisplay` affiche. Équivalent .NET : un service de navigation qui manipule des `ObservableCollection`, sans référence aux vues.
+- **Barre d'état** : ses icônes (heure, batterie) suivent le thème de l'app, et non celui du téléphone.
+
+### Ce qu'on a fait
+
+| Fichier | Rôle |
+|---|---|
+| `app/…/di/KoinInit.kt` | `appModules` (déplacé depuis `App.kt`) et `initKoin(config)`, modèle KMP de la doc Koin |
+| `app/…/di/KoinInit.ios.kt` | `initKoinIos()`, appelé depuis Swift sous le nom `KoinInit_iosKt.doInitKoinIos()` |
+| `KMPTemplateApplication.kt` | `initKoin { androidContext(…); androidLogger() }` après Sentry (`koin-android` 4.2.2) |
+| `iOSApp.swift` | `doInitKoinIos()` après Sentry |
+| `App.kt` | Plus de `KoinApplication` ; appelle `SystemBarsStyle(dark)` avant `AppTheme` |
+| `MainActivity.kt` | `AppAndroidPreview` supprimé : un aperçu ne démarre pas l'`Application`, donc pas Koin |
+| `app/…/navigation/NavigationState.kt` | `rememberNavigationState`, `NavigationState` (`currentTab`, `backStacks`, `tabsInUse`), `toEntries` (décorateurs d'état et de ViewModel par pile) |
+| `app/…/navigation/Navigator.kt` | `selectTab`, `navigate` (empile sur l'onglet courant), `goBack` (dépile, ou revient à l'Accueil depuis la racine d'un autre onglet) |
+| `app/…/navigation/AppNavigation.kt` | Branche l'`entryProvider`, la barre et `NavDisplay` sur `Navigator` ; `navConfig` passe en `internal` |
+| `app/…/SystemBarsStyle.kt` (+ `.android.kt`, `.ios.kt`) | `expect`/`actual` : sur Android, `WindowCompat.getInsetsController(…).isAppearanceLight*Bars = !darkTheme` dans un `SideEffect` ; vide sur iOS (13c) |
+
+Références suivies : doc Koin « Starting Koin » (KMP), recette [nav3-recipes › multiplestacks](https://github.com/android/nav3-recipes/tree/main/app/src/main/java/com/example/nav3recipes/multiplestacks), doc Android « Edge-to-edge › System bar icons ». Écarts avec les recettes (onglets repérés par `AppTab`, `navConfig` pour iOS, décorateur de ViewModel ajouté, barre d'état réglée depuis Compose) : justifiés dans le plan, section « Adaptations ».
+
+### Tests ajoutés
+
+| Risque | Test | Où il tourne |
+|---|---|---|
+| Koin non démarré, ou démarré deux fois | `KoinStartupTest` (sans Activity), `AppStartupTest` (app réelle, onglet Accueil affiché) | émulateur Android |
+| Un module iOS (`actual`) ne se résout pas | `KoinInitTest` | simulateur iOS |
+| Règles de retour et de changement d'onglet | `NavigatorTest` (8 cas) | JVM, simulateur iOS, émulateur |
+| État ou ViewModel d'un onglet perdu au changement d'onglet | `NavigationStateUiTest` (Compose UI test) | simulateur iOS |
+| Icônes de la barre d'état qui ne suivent pas le thème | `SystemBarsStyleTest` (clair → sombre → clair, barre d'état et de navigation) | émulateur Android |
+
+Vérifié par mutation : sans le décorateur d'état, ou sans celui de ViewModel, `NavigationStateUiTest` échoue ; avec l'indicateur de la barre de navigation inversé, `SystemBarsStyleTest` échoue.
+Vérifié à l'écran sur Android : Réglages ↔ Accueil, position de Direct conservée après un passage par Bibliothèque, retour Direct → Accueil puis sortie ; barre d'état correcte pour téléphone clair / app sombre, téléphone sombre / app clair, et app sur Système. Sur iOS : lancement et lecture du réglage de thème.
+
+### À retenir
+
+- Avec Koin démarré par `startKoin`, `koinInject` et `koinViewModel` le trouvent sans composable `KoinApplication`.
+- Kotlin/Native renomme en `doInit…` les fonctions exportées qui commencent par `init` (préfixe réservé en Objective-C) : le nom exact se lit dans `ComposeApp.framework/Headers/ComposeApp.h`.
+- Les tests Compose UI communs ne tournent pas en test local Android (`androidHostTest`), seulement sur appareil : dans `app`, dont `commonTest` tourne aussi en local, le test de navigation est donc dans `iosTest`.
+- `ui-test-junit4` 1.12.1 tire Espresso 3.5.0, qui appelle `InputManager.getInstance`, absent des API Android récentes : Espresso 3.7.0 est déclaré dans les tests appareil.
+- Avec le plugin Android KMP bibliothèque, `connectedCheck` ne lance pas `connectedAndroidDeviceTest` : la CI nomme les deux tâches.
+

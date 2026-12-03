@@ -22,12 +22,12 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Stockage | Room KMP, DataStore |
 | Injection de dépendances | Koin |
 | Images | Coil 3 |
-| Tests | kotlin.test, fakes, orbit-test, Turbine, Ktor MockEngine, koin-test |
+| Tests | kotlin.test, fakes, orbit-test, Turbine, Ktor MockEngine, koin-test, Compose UI test (simulateur iOS et émulateur Android) |
 | Qualité | Detekt 2 (avec ktlint et les règles Compose) |
 | Crashs | Sentry |
 | CI/CD | GitHub Actions ou Codemagic, Fastlane |
 
-Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), MaterialKolor (5.0.1), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé) , les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test) et Detekt (2.0.0-alpha.7, avec ktlint et compose-rules 0.6.10) sont installés pour l'instant ; le reste arrive au fil des étapes.
+Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), MaterialKolor (5.0.1), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé) , les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test, Compose UI test) et Detekt (2.0.0-alpha.7, avec ktlint et compose-rules 0.6.10) sont installés pour l'instant ; le reste arrive au fil des étapes.
 
 ## Plateformes
 
@@ -59,6 +59,8 @@ open iosApp/iosApp.xcodeproj
 # Un module, sur la JVM ou le simulateur iOS ; graphe Koin : :app:testAndroidHostTest
 ./gradlew :features:live:testAndroidHostTest
 ./gradlew :features:live:iosSimulatorArm64Test
+# Tests sur émulateur Android (lancé) : démarrage, navigation, barre d'état
+./gradlew :androidApp:connectedDebugAndroidTest :app:connectedAndroidDeviceTest
 
 # Qualité : analyse de tous les modules, puis correction automatique du style
 ./gradlew detekt
@@ -67,7 +69,7 @@ open iosApp/iosApp.xcodeproj
 
 Le hook `.githooks/pre-commit` refuse un commit si Detekt trouve un écart. Il est activé par le premier build Android ; à la main : `git config core.hooksPath .githooks`.
 Pour formater à l'enregistrement dans Android Studio : Settings → Tools → Actions on Save → **Reformat code** et **Optimize imports** (règles lues dans `.editorconfig`).
-Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur simulateur iOS et framework iOS sur macOS.
+Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur émulateur Android (Linux), tests sur simulateur iOS et framework iOS sur macOS.
 
 ## Structure
 
@@ -92,7 +94,7 @@ renovate.json5           Mises à jour automatiques des dépendances (Renovate)
 docs/                    Une note par étape et les patterns du projet
 ```
 
-Chaque module multiplateforme range son code par **source set** : `src/commonMain` (commun), `src/androidMain` et `src/iosMain` (spécifique à une plateforme), et les tests dans `src/commonTest`, `src/androidHostTest` (JVM) et `src/iosTest`.
+Chaque module multiplateforme range son code par **source set** : `src/commonMain` (commun), `src/androidMain` et `src/iosMain` (spécifique à une plateforme), et les tests dans `src/commonTest`, `src/androidHostTest` (JVM), `src/androidDeviceTest` (appareil) et `src/iosTest`.
 
 Le lanceur Android est séparé de `app` car Android Gradle Plugin 9 n'accepte plus l'application Android dans un module multiplateforme.
 Les modules `core/*` sont vides pour l'instant, sauf `core/common` (`uncaughtExceptionHandler`), `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui` (thème `AppTheme` dérivé de `Brand.seedColor`, police Plus Jakarta Sans, icônes, ligne `StationListItem` avec Coil), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris), `core/infrastructure/datastore` (réglages, `settings.json`) , `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`), `core/infrastructure/monitoring` (initialisation de Sentry, `captureError`) et `core/testing` (fakes). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.

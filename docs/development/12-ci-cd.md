@@ -16,8 +16,9 @@
 |---|---|
 | `.github/workflows/ci.yml` | Déclenché par chaque PR, chaque push sur `main` et à la main (`workflow_dispatch`) ; un nouveau push sur une PR annule la vérification en cours |
 | Job `android` (Ubuntu) | `detekt`, `testAndroidHostTest` (tous les modules, dont `KoinGraphTest`), `:androidApp:assembleDebug` |
+| Job `android-device` (Ubuntu, ajouté en 13b) | Émulateur API 35 (`reactivecircus/android-emulator-runner@v2`, étape KVM du README) : `:androidApp:connectedDebugAndroidTest :app:connectedAndroidDeviceTest` (`connectedCheck` ne lance pas les tests appareil d'un module KMP bibliothèque) |
 | Job `ios` (macOS) | `iosSimulatorArm64Test`, `:app:linkDebugFrameworkIosSimulatorArm64` ; cache `~/.konan` (compilateur Kotlin/Native) |
-| Les deux jobs | JDK Azul 21 (`zulu`, comme le démon Gradle), `gradle/actions/setup-gradle` (cache Gradle, vérification du wrapper) ; rapports de test envoyés en artefact en cas d'échec |
+| Tous les jobs | JDK Azul 21 (`zulu`, comme le démon Gradle), `gradle/actions/setup-gradle` (cache Gradle, vérification du wrapper) ; rapports de test envoyés en artefact en cas d'échec |
 | `renovate.json5` | Groupe « GitHub Actions » (label `ci`) pour mettre à jour les actions ; AndroidX et AGP cherchés seulement sur le dépôt Maven de Google (moins d'appels à Maven Central, limité) |
 
 Décisions : GitHub Actions ; un job Linux et un job macOS ; règle Renovate du dépôt Google.

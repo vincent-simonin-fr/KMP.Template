@@ -67,7 +67,11 @@ Vérifié par mutation : sans `expectSuccess`, `serverErrorKeepsTheCache` échou
 ./gradlew allTests                    # tous les modules, JVM et simulateur iOS
 ./gradlew :app:testAndroidHostTest    # vérification du graphe Koin
 ./gradlew :features:live:testAndroidHostTest
+# Tests appareil (émulateur lancé) : démarrage de l'app, navigation, barre d'état (étape 13b)
+./gradlew :androidApp:connectedDebugAndroidTest :app:connectedAndroidDeviceTest
 ```
+
+Suivi : l'étape 13b ajoute les tests Compose UI (`runComposeUiTest`, simulateur iOS) et les tests instrumentés Android (émulateur, aussi en CI), voir [13 — Base UI](13-base-ui.md#tests-ajoutés).
 
 ## Suivi
 
