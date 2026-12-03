@@ -32,13 +32,19 @@ class StationRepositoryImplTest {
         val dao = FakeStationDao()
         val json = """[
             {"stationuuid":"a","name":"FIP","tags":"jazz,music","favicon":"","votes":12},
-            {"stationuuid":"b","name":"France Inter"}
+            {"stationuuid":"b","name":"RFI","favicon":"http://www.rfi.fr/apple-touch-icon.png"}
         ]"""
         repository(json, dao = dao).refresh()
         assertEquals(
             listOf(
                 StationEntity("a", "FIP", tags = "jazz,music", logoUrl = null, position = 0),
-                StationEntity("b", "France Inter", tags = "", logoUrl = null, position = 1)
+                StationEntity(
+                    "b",
+                    "RFI",
+                    tags = "",
+                    logoUrl = "https://www.rfi.fr/apple-touch-icon.png",
+                    position = 1
+                )
             ),
             dao.stations.value
         )

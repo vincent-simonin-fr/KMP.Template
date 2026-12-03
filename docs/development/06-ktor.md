@@ -64,14 +64,16 @@ Coil télécharge, décode et met en cache les images ; `AsyncImage` est le comp
 | `features/live/build.gradle.kts` | Les deux dépendances Coil (seule feature qui affiche des images) |
 | `StationDto` | `val favicon: String = ""` (nom du champ JSON) |
 | `Station` | `val logoUrl: String?` : `null` si l'API n'en fournit pas |
-| `toStation()` | `logoUrl = favicon.ifBlank { null }` |
+| `toEntity()` | `logoUrl = favicon.ifBlank { null }`, `http://` remplacé par `https://` |
 | `LiveScreen` | `leadingContent` de `ListItem` : `AsyncImage(model = station.logoUrl, …, Modifier.size(40.dp))` |
 
 Décisions : Coil 3.6.3 ; dépendance dans `features/live` seulement (à remonter quand une deuxième feature affichera des images) ; `logoUrl` côté modèle, `favicon` côté DTO.
 
 Correction (audit après l'étape 8) : Bibliothèque affiche aussi des stations ; la ligne (logo, nom, tags, cœur) est devenue `StationListItem` dans `core/ui`, qui porte désormais les deux dépendances Coil (retirées de `features/live`). Le `HttpClient` a un délai maximum de 15 s (`HttpTimeout`), identique sur Android et iOS.
 
-Vérifié sur Android : logos affichés. Certains restent vides : pas de logo dans l'API, URL en `http://` (le trafic en clair est bloqué par défaut sur Android) ou format non lu.
+Vérifié sur Android : logos affichés. Certains restent vides : pas de logo dans l'API, site qui ne sert pas le logo en HTTPS, ou format non lu.
+
+Correction (après l'étape 11) : iOS (App Transport Security) et Android (trafic en clair bloqué depuis Android 9) refusent les URL en `http://` ; le mapper demande le même logo en `https://` plutôt que d'autoriser le HTTP dans toute l'app.
 
 ## À retenir
 

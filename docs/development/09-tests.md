@@ -41,7 +41,7 @@ On teste les règles, pas le framework : ce que l'écran affiche selon les donn�
 | Test | Ce qu'il protège |
 |---|---|
 | `LiveViewModelTest` (5, réécrit avec orbit-test) | Démarrage : cache + favoris → `Content` ; hors ligne sans cache → `Error` ; hors ligne avec cache → aucun nouvel état ; « Réessayer » passe par `Loading` ; le cœur ajoute puis retire le favori |
-| `StationRepositoryImplTest` (4, `MockEngine` + Turbine) | JSON → entités dans l'ordre de l'API (`position`, logo vide → `null`) ; réponse vide ou erreur 500 → exception et cache conservé ; chaque émission de la base est convertie (tags nettoyés) |
+| `StationRepositoryImplTest` (4, `MockEngine` + Turbine) | JSON → entités dans l'ordre de l'API (`position`, logo vide → `null`, logo `http://` → `https://`) ; réponse vide ou erreur 500 → exception et cache conservé ; chaque émission de la base est convertie (tags nettoyés) |
 | `LibraryViewModelTest` (2) | Les favoris stockés s'affichent ; `remove` supprime |
 | `SettingsViewModelTest` (2) | Le thème stocké s'affiche ; choisir un thème l'enregistre |
 | `app/src/androidHostTest/…/KoinGraphTest.kt` | Le graphe Koin complet est résolvable : un oubli de déclaration casse le test au lieu de planter l'app au lancement |

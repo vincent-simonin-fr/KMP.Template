@@ -29,7 +29,8 @@ private fun StationDto.toEntity(position: Int) = StationEntity(
     id = stationuuid,
     name = name,
     tags = tags, // déjà "news,talk" : stocké tel quel
-    logoUrl = favicon.ifBlank { null },
+    // iOS (ATS) et Android refusent le HTTP non chiffré : on demande le même logo en HTTPS.
+    logoUrl = favicon.ifBlank { null }?.replaceFirst(Regex("^http://"), "https://"),
     position = position
 )
 
