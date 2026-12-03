@@ -20,5 +20,12 @@ kotlin {
             implementation(libs.findLibrary("koin-core").get())
             implementation(libs.findLibrary("koin-compose-viewmodel").get())
         }
+        // Tests de ViewModel (orbit-test) et de Flow (Turbine), avec les fakes partagés de core/testing.
+        commonTest.dependencies {
+            implementation(project(":core:testing"))
+            implementation(libs.findLibrary("kotlinx-coroutines-test").get())
+            implementation(libs.findLibrary("orbit-test").get())
+            implementation(libs.findLibrary("turbine").get())
+        }
     }
 }

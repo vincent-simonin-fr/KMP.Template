@@ -10,12 +10,8 @@ class SettingsViewModel(
     private val settings: SettingsRepository,
 ) : ViewModel(), OrbitContainerHost<SettingsState, SettingsState, Nothing> {
 
-    override val container = orbitContainer<SettingsState, Nothing>(SettingsState())
-
-    init {
-        intent {
-            settings.themeMode.collect { reduce { state.copy(themeMode = it) } }
-        }
+    override val container = orbitContainer<SettingsState, Nothing>(SettingsState()) {
+        settings.themeMode.collect { reduce { state.copy(themeMode = it) } }
     }
 
     // Pas de reduce : DataStore réémet la nouvelle valeur, l'écran (et le thème de l'app) suivent.

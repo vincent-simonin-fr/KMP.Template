@@ -5,7 +5,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.domain)
+            api(projects.core.domain)
             implementation(projects.core.common)
             // Exposé aux modules qui utilisent core:testing dans leurs tests
             api(libs.kotlin.test)

@@ -11,7 +11,7 @@ kotlin {
             implementation(projects.core.ui)
         }
         commonTest.dependencies {
-            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock) // faux serveur HTTP
         }
     }
 }

@@ -264,7 +264,7 @@ core/                     Ce qui est partagé par au moins 2 features
     repository/           Implémentations des repositories de core/domain
   ui/                     Un seul module : thème, icônes, briques visuelles sans état métier (Atomic Design)
   common/                 Transverse : Result<T> scellé, DispatcherProvider
-  testing/                Fakes des interfaces de core/domain, TestDispatcherProvider
+  testing/                Fakes des interfaces de core/domain
 features/<nom>/           Un module par feature : sa route, et trois packages :
   ui/                     Écrans, ViewModel (Orbit), état, side effects, composants d'écran
   domain/                 Use cases, modèles et code propres à la feature
@@ -304,26 +304,31 @@ Exemple réel : `features/home` (`HomeRoute`, écran de démonstration `HomeScre
 
 ## 8. Tests avec des fakes
 
-**Rôle** : tester le ViewModel et le repository dans `commonTest`, sans framework de mock (MockK ne fonctionne pas sur iOS).
+**Rôle** : tester les ViewModels et les repositories dans `commonTest`, sans framework de mock (MockK ne fonctionne pas sur iOS). Détail : [09 — Tests](09-tests.md).
 **Équivalent .NET** : un fake écrit à la main au lieu de Moq.
 
 ```kotlin
-class FakeStationRepository : StationRepository {
-    val stations = MutableStateFlow<List<Station>>(emptyList())
-    override fun observeStations() = stations
-    override suspend fun refresh() {}
-    override suspend fun search(query: String) = stations.value.filter { query in it.name }
+// core/testing : fake d'une interface de core/domain, contrôlé par son MutableStateFlow
+class FakeSettingsRepository(initial: ThemeMode = ThemeMode.SYSTEM) : SettingsRepository {
+    val current = MutableStateFlow(initial)
+    override val themeMode: Flow<ThemeMode> = current
+    override suspend fun setThemeMode(mode: ThemeMode) { current.value = mode }
 }
 
 @Test
-fun `la recherche met à jour les résultats`() = runTest {
-    val viewModel = SearchViewModel(FakeStationRepository())
-    viewModel.test(this) {
-        viewModel.onQueryChange("inter")
-        expectState { copy(query = "inter", isLoading = true) }
-        expectState { copy(isLoading = false) }
+fun showsStoredTheme() = runTest {
+    SettingsViewModel(FakeSettingsRepository(ThemeMode.DARK)).test(this) {
+        runOnCreate()                                // lance le lambda onCreate du container
+        expectState(SettingsState(ThemeMode.DARK))
+        cancelAndIgnoreRemainingItems()              // la collecte du Flow ne s'arrête jamais
     }
 }
 ```
 
-**Outils** : `kotlin.test` pour les assertions, Turbine pour les `Flow`, `orbit-test` pour les ViewModels Orbit.
+**Règles** :
+- Le démarrage d'un ViewModel Orbit va dans le lambda `onCreate` de `orbitContainer(initialState) { … }`, jamais dans `init { }` : un test peut partir de `initialState` choisi et déclenche le démarrage avec `runOnCreate()`.
+- Fakes des interfaces de `core/domain` dans `core/testing` (fourni à toutes les features par `template.kmp.feature`) ; fake d'une interface propre à une feature dans son fichier de test.
+- Repository avec API : `HttpClient(MockEngine { respond(…) }) { installDefaults() }`, la configuration réelle de `core/infrastructure/network`.
+- Graphe Koin : `KoinGraphTest` (`verify()`) dans `app/src/androidHostTest`.
+
+**Outils** : `kotlin.test`, `kotlinx-coroutines-test` (`runTest`), `orbit-test` pour les ViewModels, Turbine pour les `Flow`, `ktor-client-mock`, `koin-test`.

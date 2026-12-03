@@ -45,6 +45,9 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.core.testing)
         }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.koin.test) // verify() utilise la réflexion : JVM seulement
+        }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
         }

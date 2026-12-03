@@ -4,7 +4,7 @@ Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **C
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étapes terminées : **0** à **8** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore). Prochaine étape : **9 — Tests**.
+> Étapes terminées : **0** à **9** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore, tests). Prochaine étape : **10 — Qualité (Detekt, ktlint)**.
 
 ## Stack
 
@@ -12,7 +12,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 |---|---|
 | Langage / partage | Kotlin 2.4, Kotlin Multiplatform |
 | UI | Compose Multiplatform 1.12 |
-| Build | Gradle 9.5 (wrapper), Android Gradle Plugin 9.1, version catalog (`gradle/libs.versions.toml`) |
+| Build | Gradle 9.6 (wrapper), Android Gradle Plugin 9.1, version catalog (`gradle/libs.versions.toml`) |
 | Architecture UI | UDF, état d'écran unique, AndroidX ViewModel, Orbit MVI |
 | Navigation | Navigation 3 |
 | Asynchrone | Coroutines, Flow |
@@ -20,12 +20,12 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Stockage | Room KMP, DataStore |
 | Injection de dépendances | Koin |
 | Images | Coil 3 |
-| Tests | kotlin.test, Turbine |
+| Tests | kotlin.test, fakes, orbit-test, Turbine, Ktor MockEngine, koin-test |
 | Qualité | Detekt, ktlint |
 | Crashs | Sentry |
 | CI/CD | GitHub Actions ou Codemagic, Fastlane |
 
-Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), Room (3.0.3, SQLite embarqué) et DataStore (1.3.0, typé) sont installés pour l'instant ; le reste arrive au fil des étapes.
+Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé) et les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test) sont installés pour l'instant ; le reste arrive au fil des étapes.
 
 ## Plateformes
 
@@ -52,7 +52,9 @@ Ouvrir le dossier racine dans Android Studio, puis utiliser les configurations d
 # iOS : ouvrir le projet Xcode puis lancer sur un simulateur
 open iosApp/iosApp.xcodeproj
 
-# Tests (exemple : features/live, sur la JVM puis sur le simulateur iOS ; tous les modules : ./gradlew allTests)
+# Tests : tous les modules, sur la JVM et sur le simulateur iOS
+./gradlew allTests
+# Un module, sur la JVM ou le simulateur iOS ; graphe Koin : :app:testAndroidHostTest
 ./gradlew :features:live:testAndroidHostTest
 ./gradlew :features:live:iosSimulatorArm64Test
 ```
@@ -68,7 +70,7 @@ core/                    Ce qui est partagé par au moins 2 features, organisé 
   infrastructure/        Accès technique aux données : network/ (Ktor), database/ (Room), datastore/, repository/
   ui/                    Module d'UI partagé : thème, briques visuelles, icônes
   common/                Transverse : Result, DispatcherProvider
-  testing/               Fakes et outils de test
+  testing/               Fakes partagés par les tests (FakeFavoriteRepository, FakeSettingsRepository)
 features/<nom>/          Un module par feature : sa route, packages ui/ domain/ data/ di/ (module Koin)
 build-logic/             Convention plugins : template.kmp.library, template.kmp.compose, template.kmp.feature
 gradle/                  Version catalog, wrapper, JDK du démon Gradle
@@ -78,7 +80,7 @@ docs/                    Une note par étape et les patterns du projet
 Chaque module multiplateforme range son code par **source set** : `src/commonMain` (commun), `src/androidMain` et `src/iosMain` (spécifique à une plateforme), et les tests dans `src/commonTest`, `src/androidHostTest` (JVM) et `src/iosTest`.
 
 Le lanceur Android est séparé de `app` car Android Gradle Plugin 9 n'accepte plus l'application Android dans un module multiplateforme.
-Les modules `core/*` sont vides pour l'instant, sauf `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui` (icônes, ligne `StationListItem` avec Coil), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris), `core/infrastructure/datastore` (réglages, `settings.json`) et `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.
+Les modules `core/*` sont vides pour l'instant, sauf `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui` (icônes, ligne `StationListItem` avec Coil), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris), `core/infrastructure/datastore` (réglages, `settings.json`) , `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`) et `core/testing` (fakes). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.
 
 Un module déclare seulement son convention plugin et ses dépendances, par exemple :
 

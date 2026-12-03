@@ -14,9 +14,8 @@ class LiveViewModel(
     private val favorites: FavoriteRepository,
 ) : ViewModel(), OrbitContainerHost<LiveState, LiveState, Nothing> {
 
-    override val container = orbitContainer<LiveState, Nothing>(LiveState.Loading)
-
-    init {
+    // onCreate plutôt que init : lancé au premier accès au container, et seulement à la demande en test (runOnCreate).
+    override val container = orbitContainer<LiveState, Nothing>(LiveState.Loading) {
         observe()
         load()
     }

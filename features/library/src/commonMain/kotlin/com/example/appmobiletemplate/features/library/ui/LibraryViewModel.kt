@@ -9,12 +9,8 @@ class LibraryViewModel(
     private val favorites: FavoriteRepository,
 ) : ViewModel(), OrbitContainerHost<LibraryState, LibraryState, Nothing> {
 
-    override val container = orbitContainer<LibraryState, Nothing>(LibraryState())
-
-    init {
-        intent {
-            favorites.observeFavorites().collect { reduce { state.copy(favorites = it) } }
-        }
+    override val container = orbitContainer<LibraryState, Nothing>(LibraryState()) {
+        favorites.observeFavorites().collect { reduce { state.copy(favorites = it) } }
     }
 
     fun remove(stationId: String) = intent { favorites.remove(stationId) }

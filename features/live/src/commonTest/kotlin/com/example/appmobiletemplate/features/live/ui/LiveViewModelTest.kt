@@ -1,60 +1,78 @@
 package com.example.appmobiletemplate.features.live.ui
 
-import com.example.appmobiletemplate.core.domain.FavoriteRepository
 import com.example.appmobiletemplate.core.domain.Station
+import com.example.appmobiletemplate.core.testing.FakeFavoriteRepository
 import com.example.appmobiletemplate.features.live.domain.StationRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
+import org.orbitmvi.orbit.test.test
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Règles d'affichage de Direct : erreur seulement sans cache, cache affiché même hors ligne.
-@OptIn(ExperimentalCoroutinesApi::class)
+// Règles d'affichage de Direct. orbit-test échoue s'il reste un état non vérifié à la fin d'un test :
+// « aucun expectState » veut donc dire « aucun nouvel état ».
 class LiveViewModelTest {
 
     private val station = Station("1", "FIP", tags = emptyList(), logoUrl = null)
 
-    @BeforeTest
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher()) // viewModelScope a besoin d'un Main
-
-    @AfterTest
-    fun tearDown() = Dispatchers.resetMain()
+    @Test
+    fun startupShowsCachedStationsWithTheirFavoriteState() = runTest {
+        val viewModel = LiveViewModel(FakeStations(cache = listOf(station)), FakeFavoriteRepository(listOf(station)))
+        viewModel.test(this) {
+            runOnCreate()
+            expectState(LiveState.Content(listOf(station), favoriteIds = setOf("1")))
+            cancelAndIgnoreRemainingItems() // observe() suit la base sans fin
+        }
+    }
 
     @Test
     fun offlineWithoutCacheShowsError() = runTest {
-        val viewModel = LiveViewModel(FakeStations(cache = emptyList(), online = false), FakeFavorites())
-        val state = viewModel.container.stateFlow.first { it !is LiveState.Loading }
-        assertEquals(LiveState.Error("hors ligne"), state)
+        LiveViewModel(FakeStations(online = false), FakeFavoriteRepository()).test(this) {
+            containerHost.load().join()
+            expectState(LiveState.Error("hors ligne"))
+        }
     }
 
     @Test
-    fun offlineWithCacheShowsCache() = runTest {
-        val viewModel = LiveViewModel(FakeStations(cache = listOf(station), online = false), FakeFavorites())
-        viewModel.container.stateFlow.first { it is LiveState.Content }
-        viewModel.load().join() // un nouvel échec réseau ne doit pas remplacer le cache par une erreur
-        assertEquals(LiveState.Content(listOf(station)), viewModel.container.stateFlow.value)
+    fun offlineWithCacheKeepsTheList() = runTest {
+        val content = LiveState.Content(listOf(station))
+        LiveViewModel(FakeStations(cache = listOf(station), online = false), FakeFavoriteRepository())
+            .test(this, initialState = content) {
+                containerHost.load().join()
+            }
     }
 
-    private class FakeStations(cache: List<Station>, private val online: Boolean) : StationRepository {
+    @Test
+    fun retryGoesThroughLoading() = runTest {
+        LiveViewModel(FakeStations(online = false), FakeFavoriteRepository())
+            .test(this, initialState = LiveState.Error("ancienne erreur")) {
+                containerHost.load().join()
+                expectState(LiveState.Loading)
+                expectState(LiveState.Error("hors ligne"))
+            }
+    }
+
+    @Test
+    fun toggleFavoriteAddsThenRemoves() = runTest {
+        val favorites = FakeFavoriteRepository()
+        LiveViewModel(FakeStations(), favorites).test(this, initialState = LiveState.Content(listOf(station))) {
+            containerHost.toggleFavorite(station).join()
+            assertEquals(listOf(station), favorites.favorites.value)
+        }
+        LiveViewModel(FakeStations(), favorites)
+            .test(this, initialState = LiveState.Content(listOf(station), favoriteIds = setOf("1"))) {
+                containerHost.toggleFavorite(station).join()
+                assertEquals(emptyList(), favorites.favorites.value)
+            }
+    }
+
+    // StationRepository appartient à la feature : son fake reste ici, pas dans core/testing.
+    private class FakeStations(cache: List<Station> = emptyList(), private val online: Boolean = true) : StationRepository {
         private val stations = MutableStateFlow(cache)
         override fun observeStations(): Flow<List<Station>> = stations
         override suspend fun refresh() {
             if (!online) error("hors ligne")
         }
-    }
-
-    private class FakeFavorites : FavoriteRepository {
-        override fun observeFavorites(): Flow<List<Station>> = MutableStateFlow(emptyList())
-        override suspend fun add(station: Station) = Unit
-        override suspend fun remove(stationId: String) = Unit
     }
 }

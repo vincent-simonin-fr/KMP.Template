@@ -95,4 +95,4 @@ androidApp/MainActivity                   iosApp/iOSApp.swift (@main)
 - [x] Premier lancement iOS (simulateur)
 - [x] Lancer les tests (`./gradlew :features:home:testAndroidHostTest`, `./gradlew :features:home:iosSimulatorArm64Test`)
 
-L'exercice « écrire un vrai test de `sayHello` » est reporté à l'étape 9 (Tests).
+L'exercice « écrire un vrai test de `sayHello` », reporté à l'étape 9, a finalement été abandonné : l'étape 9 teste les ViewModels, le repository et l'API.
