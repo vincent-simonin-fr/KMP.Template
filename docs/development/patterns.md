@@ -243,7 +243,7 @@ interface StationRepository {
 - Les DTO réseau (`@Serializable`), les entités Room et les modèles métier sont des classes distinctes. Le repository fait la conversion de l'un à l'autre.
 - `Flow` pour ce qui évolue dans le temps, `suspend` pour un appel ponctuel.
 - Le ViewModel collecte `observeX()` et appelle `refresh()` à part ; un échec réseau n'affiche une erreur que si la base est vide (sinon on garde le cache).
-- Préférences simples (thème, dernier onglet) : DataStore, pas Room.
+- Préférences simples (thème, dernier onglet) : DataStore, pas Room. Un seul `DataStore<AppSettings>` typé (`core/infrastructure/datastore`), exposé par `SettingsRepository`.
 
 ## 7. Architecture modulaire : vertical par défaut, promotion vers `core`
 
@@ -280,7 +280,7 @@ Exemple réel : `features/home` (`HomeRoute`, écran de démonstration `HomeScre
 - `app` → `features/*`, `core/*`
 - `features/x` → `core/*`. **Jamais** une autre feature : la navigation passe par des callbacks câblés dans `app`.
 - `core/domain` → `common`
-- `core/infrastructure/network`, `core/infrastructure/datastore` → `common` ; `core/infrastructure/database` → `common`, `domain`
+- `core/infrastructure/network` → `common` ; `core/infrastructure/database`, `core/infrastructure/datastore` → `common`, `domain`
 - `core/infrastructure/repository` → `network`, `database`, `datastore`, `domain`, `common`
 - `core/testing` → `domain`, `common`
 - `core` ne dépend jamais de `features`.

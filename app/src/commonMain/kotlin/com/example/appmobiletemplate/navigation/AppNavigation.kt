@@ -29,6 +29,8 @@ import com.example.appmobiletemplate.features.search.SearchRoute
 import com.example.appmobiletemplate.features.search.ui.SearchScreen
 import com.example.appmobiletemplate.features.library.LibraryRoute
 import com.example.appmobiletemplate.features.library.ui.LibraryScreen
+import com.example.appmobiletemplate.features.settings.SettingsRoute
+import com.example.appmobiletemplate.features.settings.ui.SettingsScreen
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.compose.resources.painterResource
@@ -41,6 +43,7 @@ private val navConfig = SavedStateConfiguration {
             subclass(LiveRoute::class, LiveRoute.serializer())
             subclass(SearchRoute::class, SearchRoute.serializer())
             subclass(LibraryRoute::class, LibraryRoute.serializer())
+            subclass(SettingsRoute::class, SettingsRoute.serializer())
         }
     }
 }
@@ -51,8 +54,11 @@ fun AppNavigation() {
     var currentTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
     val backStacks = AppTab.entries.associateWith { tab -> rememberNavBackStack(navConfig, tab.root) }
 
+    val homeStack = backStacks.getValue(AppTab.HOME)
     val entryProvider = entryProvider<NavKey> {
-        entry<HomeRoute> { HomeScreen() }
+        // Les écrans exposent des callbacks ; app décide où va la navigation (ici : Réglages empilé sur Accueil).
+        entry<HomeRoute> { HomeScreen(onOpenSettings = { homeStack.add(SettingsRoute) }) }
+        entry<SettingsRoute> { SettingsScreen(onBack = { homeStack.removeLastOrNull() }) }
         entry<LiveRoute> { LiveScreen() }
         entry<SearchRoute> { SearchScreen() }
         entry<LibraryRoute> { LibraryScreen() }

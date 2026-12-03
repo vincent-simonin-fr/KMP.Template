@@ -12,6 +12,7 @@
 - [05 — Koin](development/05-koin.md) — injection de dépendances, un module par feature.
 - [06 — Ktor + kotlinx.serialization](development/06-ktor.md) — premier appel réseau, DTO, repository, état Loading / Content / Error, logos avec Coil 3.
 - [07 — Room](development/07-room.md) — base locale, entité, DAO, `Flow`, source unique de vérité, favoris, AutoMigration.
+- [08 — DataStore](development/08-datastore.md) — réglages typés (JSON), thème clair / sombre, écran Réglages.
 
 ## Parcours
 
@@ -28,7 +29,7 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 5 | Koin | terminé |
 | 6 | Ktor + kotlinx.serialization | terminé |
 | 7 | Room | terminé |
-| 8 | DataStore | à faire |
+| 8 | DataStore | terminé |
 | 10 | Tests | à faire (premier exercice : un vrai test de `sayHello`, reporté de l'étape 0) |
 | 11 | Qualité (Detekt, ktlint) | à faire |
 | 12 | Sentry | à faire |

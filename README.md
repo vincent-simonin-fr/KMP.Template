@@ -4,7 +4,7 @@ Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **C
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étapes terminées : **0** à **7** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room). Prochaine étape : **8 — DataStore**.
+> Étapes terminées : **0** à **8** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore). Prochaine étape : **10 — Tests**.
 
 ## Stack
 
@@ -25,7 +25,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Crashs | Sentry |
 | CI/CD | GitHub Actions ou Codemagic, Fastlane |
 
-Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3) et Room (3.0.3, SQLite embarqué) sont installés pour l'instant ; le reste arrive au fil des étapes.
+Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), Room (3.0.3, SQLite embarqué) et DataStore (1.3.0, typé) sont installés pour l'instant ; le reste arrive au fil des étapes.
 
 ## Plateformes
 
@@ -78,7 +78,7 @@ docs/                    Une note par étape et les patterns du projet
 Chaque module multiplateforme range son code par **source set** : `src/commonMain` (commun), `src/androidMain` et `src/iosMain` (spécifique à une plateforme), et les tests dans `src/commonTest`, `src/androidHostTest` (JVM) et `src/iosTest`.
 
 Le lanceur Android est séparé de `app` car Android Gradle Plugin 9 n'accepte plus l'application Android dans un module multiplateforme.
-Les modules `core/*` sont vides pour l'instant, sauf `core/domain` (`Station`, `FavoriteRepository`), `core/ui/designsystem` (icônes), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris) et `core/infrastructure/repository` (`FavoriteRepositoryImpl`). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/search` est une page vide.
+Les modules `core/*` sont vides pour l'instant, sauf `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui/designsystem` (icônes), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris) `core/infrastructure/datastore` (réglages, `settings.json`) et `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.
 
 Un module déclare seulement son convention plugin et ses dépendances, par exemple :
 

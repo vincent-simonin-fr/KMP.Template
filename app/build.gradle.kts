@@ -33,6 +33,7 @@ kotlin {
             implementation(projects.features.live)
             implementation(projects.features.search)
             implementation(projects.features.library)
+            implementation(projects.features.settings)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.navigation3.ui)
