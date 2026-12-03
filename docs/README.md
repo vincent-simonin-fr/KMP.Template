@@ -11,6 +11,7 @@
 - [04 — Navigation 3](development/04-navigation-3.md) — pile sauvegardée, barre du bas, features vides.
 - [05 — Koin](development/05-koin.md) — injection de dépendances, un module par feature.
 - [06 — Ktor + kotlinx.serialization](development/06-ktor.md) — premier appel réseau, DTO, repository, état Loading / Content / Error, logos avec Coil 3.
+- [07 — Room](development/07-room.md) — base locale, entité, DAO, `Flow`, source unique de vérité.
 
 ## Parcours
 
@@ -26,7 +27,7 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 4 | Navigation 3 : barre du bas, recherche, pages vides | terminé |
 | 5 | Koin | terminé |
 | 6 | Ktor + kotlinx.serialization | terminé |
-| 7 | Room | à faire |
+| 7 | Room | en cours (Direct lit la base, hors ligne OK ; favoris à faire) |
 | 8 | DataStore | à faire |
 | 10 | Tests | à faire (premier exercice : un vrai test de `sayHello`, reporté de l'étape 0) |
 | 11 | Qualité (Detekt, ktlint) | à faire |

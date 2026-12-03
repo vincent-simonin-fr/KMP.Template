@@ -13,18 +13,28 @@ class LiveViewModel(
     override val container = orbitContainer<LiveState, Nothing>(LiveState.Loading)
 
     init {
+        observe()
         load()
     }
 
+    // L'écran suit la base : chaque écriture dans la table réémet la liste.
+    private fun observe() = intent {
+        repository.observeStations().collect { stations ->
+            // Base vide au premier lancement : on reste sur Loading en attendant le réseau.
+            if (stations.isNotEmpty()) reduce { LiveState.Content(stations) }
+        }
+    }
+
+    // Remplit la base depuis le réseau ; en cas de succès, observe() met l'écran à jour.
     fun load() = intent {
-        reduce { LiveState.Loading }
-        val result = try {
-            LiveState.Content(repository.topStations())
+        if (state is LiveState.Error) reduce { LiveState.Loading } // « Réessayer »
+        try {
+            repository.refresh()
         } catch (e: CancellationException) {
             throw e // annulation normale (écran fermé) : à ne pas transformer en erreur
         } catch (e: Exception) {
-            LiveState.Error(e.message ?: "Erreur réseau")
+            // Hors ligne avec un cache : on garde la dernière liste plutôt qu'un écran d'erreur.
+            if (state !is LiveState.Content) reduce { LiveState.Error(e.message ?: "Erreur réseau") }
         }
-        reduce { result }
     }
 }

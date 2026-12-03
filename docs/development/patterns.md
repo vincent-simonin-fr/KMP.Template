@@ -242,6 +242,7 @@ interface StationRepository {
 - Le `HttpClient` est unique (`single` dans `core/infrastructure/network`) ; chaque feature a sa classe d'API (`XApi`) avec ses endpoints.
 - Les DTO réseau (`@Serializable`), les entités Room et les modèles métier sont des classes distinctes. Le repository fait la conversion de l'un à l'autre.
 - `Flow` pour ce qui évolue dans le temps, `suspend` pour un appel ponctuel.
+- Le ViewModel collecte `observeX()` et appelle `refresh()` à part ; un échec réseau n'affiche une erreur que si la base est vide (sinon on garde le cache).
 - Préférences simples (thème, dernier onglet) : DataStore, pas Room.
 
 ## 7. Architecture modulaire : vertical par défaut, promotion vers `core`
