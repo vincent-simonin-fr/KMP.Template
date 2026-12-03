@@ -41,6 +41,7 @@ include(":core:infrastructure:network")
 include(":core:infrastructure:database")
 include(":core:infrastructure:datastore")
 include(":core:infrastructure:repository")
+include(":core:infrastructure:monitoring")
 include(":core:ui")
 include(":core:testing")
 

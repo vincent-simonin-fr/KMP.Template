@@ -10,6 +10,16 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.androidxRoom3) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.sentryKmp) apply false
+    alias(libs.plugins.buildkonfig) apply false
+    idea
+}
+
+// Android Studio n'indexe pas le cache SwiftPM de Sentry Cocoa (3,5 Go, déjà ignoré par Git).
+idea {
+    module {
+        excludeDirs.add(file(".swiftpm-locks/default/swiftPMCheckout"))
+    }
 }
 
 // Active le hook versionné .githooks/pre-commit (Detekt avant chaque commit) en pointant git vers .githooks.

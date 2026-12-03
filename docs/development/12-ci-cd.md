@@ -32,5 +32,7 @@ Décisions : GitHub Actions ; un job Linux et un job macOS ; règle Renovate du 
 ## Suivi
 
 - [x] 12a : CI GitHub Actions (Linux + macOS)
-- [ ] Premier passage de la CI sur GitHub, jobs rendus obligatoires sur `main`
+- [x] Premier passage de la CI sur GitHub
+- [ ] Jobs rendus obligatoires sur `main`, Allow auto-merge activé
 - [ ] Publication : signature Android et iOS, Fastlane, stores
+- [ ] Sentry en release : envoi des dSYM (iOS) et du mapping R8 (Android), options `release` et `environment`, secret `SENTRY_DSN` dans GitHub Actions

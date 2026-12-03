@@ -6,7 +6,7 @@ Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **C
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étapes terminées : **0** à **10** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore, tests, qualité). Prochaine étape : **11 — Sentry**. La CI (début de l'étape 12) est déjà en place.
+> Étapes terminées : **0** à **11** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore, tests, qualité, Sentry). Prochaine étape : **12 — publication** ; la CI (début de l'étape 12) est déjà en place.
 
 ## Stack
 
@@ -77,7 +77,7 @@ iosApp/                  Lanceur iOS : projet Xcode qui embarque le framework Ko
 app/                     Assemblage (composition root) : App(), navigation (onglets, piles, route → écran), Koin ; exporté vers iOS
 core/                    Ce qui est partagé par au moins 2 features, organisé par couches
   domain/                Entités partagées, interfaces des repositories
-  infrastructure/        Accès technique aux données : network/ (Ktor), database/ (Room), datastore/, repository/
+  infrastructure/        Accès technique aux données : network/ (Ktor), database/ (Room), datastore/, repository/, monitoring/ (Sentry)
   ui/                    Module d'UI partagé : thème, briques visuelles, icônes
   common/                Transverse : uncaughtExceptionHandler (filet des ViewModels)
   testing/               Fakes partagés par les tests (FakeFavoriteRepository, FakeSettingsRepository)
@@ -95,7 +95,7 @@ docs/                    Une note par étape et les patterns du projet
 Chaque module multiplateforme range son code par **source set** : `src/commonMain` (commun), `src/androidMain` et `src/iosMain` (spécifique à une plateforme), et les tests dans `src/commonTest`, `src/androidHostTest` (JVM) et `src/iosTest`.
 
 Le lanceur Android est séparé de `app` car Android Gradle Plugin 9 n'accepte plus l'application Android dans un module multiplateforme.
-Les modules `core/*` sont vides pour l'instant, sauf `core/common` (`uncaughtExceptionHandler`), `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui` (icônes, ligne `StationListItem` avec Coil), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris), `core/infrastructure/datastore` (réglages, `settings.json`) , `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`) et `core/testing` (fakes). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.
+Les modules `core/*` sont vides pour l'instant, sauf `core/common` (`uncaughtExceptionHandler`), `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui` (icônes, ligne `StationListItem` avec Coil), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris), `core/infrastructure/datastore` (réglages, `settings.json`) , `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`), `core/infrastructure/monitoring` (initialisation de Sentry, `captureError`) et `core/testing` (fakes). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.
 
 Un module déclare seulement son convention plugin et ses dépendances, par exemple :
 
@@ -133,7 +133,7 @@ Ces fichiers sont ignorés par Git et doivent être créés sur chaque poste ou 
 
 | Fichier | Rôle |
 |---|---|
-| `local.properties` | Chemin du SDK Android (créé automatiquement par Android Studio) |
+| `local.properties` | Chemin du SDK Android (créé automatiquement par Android Studio) ; DSN Sentry (`sentry.dsn=…`, facultatif : sans lui Sentry est désactivé) |
 | `keystore.properties`, `*.jks` | Signature des builds Android de release |
 | `sentry.properties` | Jeton d'authentification Sentry (upload des symboles) |
 | `.env` | Variables locales (clés d'API, URL de backend) ; versionner un `.env.example` sans secret |

@@ -11,6 +11,8 @@ kotlin {
         binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
+            // initializeSentry() appelé depuis Swift (iOSApp.swift)
+            export(projects.core.infrastructure.monitoring)
         }
     }
     android {
@@ -23,6 +25,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.common)
+            // api : visible depuis androidApp (Application) et exporté dans le framework iOS
+            api(projects.core.infrastructure.monitoring)
             implementation(projects.core.domain)
             implementation(projects.core.infrastructure.network)
             implementation(projects.core.infrastructure.database)

@@ -1,10 +1,10 @@
 package com.example.kmptemplate.core.common
 
+import com.example.kmptemplate.core.infrastructure.monitoring.captureError
 import kotlinx.coroutines.CoroutineExceptionHandler
 
-// Filet des ViewModels Orbit (exceptionHandler) : une exception non prévue dans un intent est journalisée
+// Filet des ViewModels Orbit (exceptionHandler) : une exception non prévue dans un intent est envoyée à Sentry
 // au lieu de faire planter l'app ; l'écran garde son état. Équivalent d'AppDomain.UnhandledException, par container.
-// shortcut: println seulement, à envoyer à Sentry à l'étape 11
 val uncaughtExceptionHandler = CoroutineExceptionHandler { _, e ->
-    println("Exception non gérée : ${e.stackTraceToString()}")
+    captureError(e)
 }

@@ -28,6 +28,8 @@ orbit = "12.0.1"
 turbine = "1.2.1"
 detekt = "2.0.0-alpha.7"
 composeRules = "0.6.10"
+sentry = "0.30.0"
+buildkonfig = "0.24.1"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -100,3 +102,5 @@ kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", versio
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 androidxRoom3 = { id = "androidx.room3", version.ref = "room3" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+sentryKmp = { id = "io.sentry.kotlin.multiplatform.gradle", version.ref = "sentry" }
+buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }

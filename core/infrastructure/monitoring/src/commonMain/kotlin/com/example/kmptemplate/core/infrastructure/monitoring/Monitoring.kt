@@ -1,0 +1,27 @@
+package com.example.kmptemplate.core.infrastructure.monitoring
+
+import io.sentry.kotlin.multiplatform.Sentry
+
+// À appeler le plus tôt possible : Application.onCreate (Android), init de l'App SwiftUI (iOS).
+// Sans DSN, Sentry n'est pas démarré et captureError ne fait rien.
+// isDebug : build debug (Android : application débogable ; iOS : configuration Debug de Xcode).
+fun initializeSentry(isDebug: Boolean) {
+    if (BuildKonfig.SENTRY_DSN.isEmpty()) return
+    Sentry.init { options ->
+        options.dsn = BuildKonfig.SENTRY_DSN
+        options.sendDefaultPii = false // ni adresse IP ni identifiant utilisateur (RGPD)
+        // Tracing : chaque trace en debug pour la voir tout de suite, 10 % en release pour limiter le quota.
+        options.tracesSampleRate =
+            if (isDebug) DEBUG_TRACES_SAMPLE_RATE else RELEASE_TRACES_SAMPLE_RATE
+        options.logs.enabled = true // Sentry.logger envoie des logs structurés
+        // Pas de Session Replay : non pris en charge pour une UI Compose Multiplatform.
+    }
+}
+
+// Envoie à Sentry une erreur attrapée par l'app.
+fun captureError(error: Throwable) {
+    Sentry.captureException(error)
+}
+
+private const val DEBUG_TRACES_SAMPLE_RATE = 1.0
+private const val RELEASE_TRACES_SAMPLE_RATE = 0.1
