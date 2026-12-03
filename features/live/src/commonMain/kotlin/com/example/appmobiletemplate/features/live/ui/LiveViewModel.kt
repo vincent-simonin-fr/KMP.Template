@@ -1,13 +1,17 @@
 package com.example.appmobiletemplate.features.live.ui
 
 import androidx.lifecycle.ViewModel
+import com.example.appmobiletemplate.core.domain.FavoriteRepository
+import com.example.appmobiletemplate.core.domain.Station
 import com.example.appmobiletemplate.features.live.domain.StationRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.combine
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class LiveViewModel(
     private val repository: StationRepository,
+    private val favorites: FavoriteRepository,
 ) : ViewModel(), OrbitContainerHost<LiveState, LiveState, Nothing> {
 
     override val container = orbitContainer<LiveState, Nothing>(LiveState.Loading)
@@ -17,12 +21,20 @@ class LiveViewModel(
         load()
     }
 
-    // L'écran suit la base : chaque écriture dans la table réémet la liste.
+    // L'écran suit les deux tables : combine réémet dès que l'une change (cache ou favoris).
     private fun observe() = intent {
-        repository.observeStations().collect { stations ->
+        combine(repository.observeStations(), favorites.observeFavorites()) { stations, favs ->
+            stations to favs.map { it.id }.toSet()
+        }.collect { (stations, favoriteIds) ->
             // Base vide au premier lancement : on reste sur Loading en attendant le réseau.
-            if (stations.isNotEmpty()) reduce { LiveState.Content(stations) }
+            if (stations.isNotEmpty()) reduce { LiveState.Content(stations, favoriteIds) }
         }
+    }
+
+    fun toggleFavorite(station: Station) = intent {
+        val isFavorite = (state as? LiveState.Content)?.favoriteIds?.contains(station.id) == true
+        if (isFavorite) favorites.remove(station.id) else favorites.add(station)
+        // Pas de reduce : l'écriture dans favorites fait réémettre observe().
     }
 
     // Remplit la base depuis le réseau ; en cas de succès, observe() met l'écran à jour.

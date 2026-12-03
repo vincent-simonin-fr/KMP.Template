@@ -290,6 +290,7 @@ Exemple réel : `features/home` (`HomeRoute`, écran de démonstration `HomeScre
 **Règle de promotion** : ce qui ne sert qu'à une feature reste dans la feature. Dès que deux features en ont besoin, le modèle et l'interface du repository passent dans `core/domain`, et l'implémentation dans `core/infrastructure/repository`.
 
 **Exceptions assumées** :
+- Exemple de promotion (étape 7b) : `Station` et `FavoriteRepository` sont passés de `features/live` à `core/domain` quand Bibliothèque en a eu besoin ; l'implémentation va dans `core/infrastructure/repository`, enregistrée en `single` dans `repositoryModule`.
 - Room exige que la base connaisse toutes ses entités à la compilation : toutes les entités et tous les DAO vivent dans `core/infrastructure/database`, y compris ceux d'une seule feature. La couche `data` de la feature utilise le DAO.
 - Les couches `ui` / `domain` / `data` d'une feature sont des packages, pas des modules : rien n'empêche techniquement `ui` d'appeler `data`. La règle est tenue par la relecture de code.
 

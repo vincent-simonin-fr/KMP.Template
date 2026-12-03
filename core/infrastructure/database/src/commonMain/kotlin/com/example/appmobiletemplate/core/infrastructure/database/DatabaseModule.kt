@@ -18,4 +18,5 @@ val databaseModule = module {
             .build()
     }
     single { get<AppDatabase>().stationDao() }
+    single { get<AppDatabase>().favoriteDao() }
 }

@@ -2,7 +2,7 @@ package com.example.appmobiletemplate.features.live.data
 
 import com.example.appmobiletemplate.core.infrastructure.database.StationDao
 import com.example.appmobiletemplate.core.infrastructure.database.StationEntity
-import com.example.appmobiletemplate.features.live.domain.Station
+import com.example.appmobiletemplate.core.domain.Station
 import com.example.appmobiletemplate.features.live.domain.StationRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
