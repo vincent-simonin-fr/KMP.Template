@@ -22,6 +22,7 @@ fun App() {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
+    SystemBarsStyle(darkTheme = dark)
     AppTheme(darkTheme = dark) {
         AppNavigation()
     }

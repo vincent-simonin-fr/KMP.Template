@@ -46,6 +46,9 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose) // LocalActivity (SystemBarsStyle)
+        }
         commonTest.dependencies {
             implementation(projects.core.testing)
         }
@@ -58,6 +61,10 @@ kotlin {
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
+            implementation(libs.androidx.testExt.junit)
+            implementation(libs.androidx.compose.uiTestJunit4)
+            // Espresso 3.5.0 (tiré par ui-test-junit4) appelle InputManager.getInstance, absent des API Android récentes
+            implementation(libs.androidx.espresso.core)
         }
     }
 }
