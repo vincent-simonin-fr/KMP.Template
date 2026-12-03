@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuse le commit si Detekt trouve un écart (style ktlint, règles Compose, analyse statique).
+# Corriger : ./gradlew detekt --auto-correct, relire, git add. Passer outre exceptionnellement : git commit --no-verify.
+# shortcut: analyse l'arbre de travail, pas seulement les fichiers indexés ; suffisant tant qu'on commite tout ce qu'on modifie.
+echo "pre-commit : ./gradlew detekt"
+if ! ./gradlew detekt --quiet; then
+    echo "Commit refusé : écarts Detekt ci-dessus. Corriger avec ./gradlew detekt --auto-correct, relire, puis git add."
+    exit 1
+fi

@@ -63,6 +63,10 @@ open iosApp/iosApp.xcodeproj
 ./gradlew detekt --auto-correct
 ```
 
+Le hook `.githooks/pre-commit` refuse un commit si Detekt trouve un écart. Il est activé par le premier build Android ; à la main : `git config core.hooksPath .githooks`.
+Pour formater à l'enregistrement dans Android Studio : Settings → Tools → Actions on Save → **Reformat code** et **Optimize imports** (règles lues dans `.editorconfig`).
+Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`), une fois le dépôt sur GitHub.
+
 ## Structure
 
 ```
@@ -79,6 +83,9 @@ features/<nom>/          Un module par feature : sa route, packages ui/ domain/ 
 build-logic/             Convention plugins : template.kmp.library, template.kmp.compose, template.kmp.feature
 gradle/                  Version catalog, wrapper, JDK du démon Gradle
 config/detekt/           Règles Detekt (écarts aux règles par défaut)
+.githooks/               Hooks git versionnés (pre-commit : Detekt)
+.editorconfig            Style commun à tous les éditeurs
+renovate.json5           Mises à jour automatiques des dépendances (Renovate)
 docs/                    Une note par étape et les patterns du projet
 ```
 

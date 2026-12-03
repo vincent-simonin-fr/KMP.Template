@@ -55,6 +55,19 @@ Décisions : Detekt 2.0.0-alpha.7 (seule version compatible Kotlin 2.4 / AGP 9 ;
 | `LiveViewModelTest.unexpectedErrorDoesNotCrash` | Une exception imprévue est absorbée par `uncaughtExceptionHandler` (vérifié : le test échoue sans le handler) |
 | `StationRepositoryImplTest` | Types exacts attendus par `LiveViewModel` : réponse vide → `IllegalStateException`, 500 → `ResponseException`, JSON illisible → `ContentConvertException` (nouveau test) |
 
+### Formatage dans l'IDE, hook git et Renovate (ajoutés après le premier commit de l'étape)
+
+| Fichier | Rôle |
+|---|---|
+| `.editorconfig` | Règles communes à tous les éditeurs : UTF-8, LF, ligne vide finale, 4 espaces (2 pour YAML/JSON) ; Kotlin aligné sur `detekt.yml` (100 colonnes, `android_studio`, pas de virgule finale, jamais d'import `*`) ; Markdown garde ses espaces finaux ; `.bat` en CRLF ; `.pbxproj` en tabulations |
+| `.githooks/pre-commit` | Lance `./gradlew detekt` : commit refusé au moindre écart (le hook ne modifie rien) ; `git commit --no-verify` pour passer outre |
+| `build.gradle.kts` (racine), `androidApp/build.gradle.kts` | Tâche `installGitHooks` (`git config core.hooksPath .githooks`), lancée par chaque build Android (`preBuild`) ; sans dépôt git, elle n'échoue pas |
+| `renovate.json5` | PR de mise à jour des dépendances (catalogue, plugins, wrapper Gradle), repris de SAAS.Template : lundi avant 7 h, versions publiées depuis 3 jours, majeures approuvées dans le tableau de bord, alertes de vulnérabilité ; commits `chore(deps): …` en anglais ; groupes par famille (Kotlin + KSP, Compose Multiplatform, AndroidX, Ktor, Koin, Coil, Orbit, Detekt) ; automerge des mineures et patchs des outils de test |
+
+Formater à l'enregistrement dans Android Studio : Settings → Tools → Actions on Save → cocher **Reformat code** et **Optimize imports** (réglage du poste : `.idea/` n'est pas versionné). Le formateur lit `.editorconfig` ; Detekt reste le juge final.
+
+Décisions : `.editorconfig` pour tous les fichiers ; hook versionné dans `.githooks/`, installé par une tâche Gradle ; le hook vérifie sans corriger ; Renovate en JSON5 (commentaires, virgules finales), mêmes réglages que SAAS.Template sauf la branche (`main`), la langue (anglais) et ce qui est propre à .NET, au front ou à Docker.
+
 ## À retenir
 
 - La longueur de ligne n'est pas qu'une règle : chaque règle ktlint qui coupe les lignes a son propre `maxLineLength` (100 par défaut en `android_studio`). Choisir style et longueur **avant** le premier `--auto-correct` : il ne recolle jamais ce qu'il a coupé, et coupe parfois mal (`if (a ==` / `b)`) ; relire le diff.
@@ -64,6 +77,8 @@ Décisions : Detekt 2.0.0-alpha.7 (seule version compatible Kotlin 2.4 / AGP 9 ;
 - Un composable public qui affiche quelque chose prend `modifier: Modifier = Modifier` (premier paramètre optionnel) et l'applique à sa racine : le parent peut le placer, le dimensionner, l'espacer.
 - Lambdas d'un composable au présent : `onClick`, `onThemeSelect` (pas `onThemeSelected`).
 - `@Suppress("Règle")` seulement avec la raison en commentaire.
+- Git ne versionne pas `.git/hooks` : un hook partagé vit dans un dossier versionné, activé par `core.hooksPath` (comme Husky côté JS).
+- Version catalog et Renovate : des bibliothèques qui partagent une ligne de version (`orbit` et `orbit-test`) doivent tomber dans le **même** groupe, sinon deux PR modifient la même ligne.
 
 ## Commandes
 
@@ -76,10 +91,14 @@ Décisions : Detekt 2.0.0-alpha.7 (seule version compatible Kotlin 2.4 / AGP 9 ;
 
 - Detekt 2 est en alpha : des règles ou options peuvent changer avant la version finale.
 - `androidApp/` (lanceur Android, une classe) et `build-logic/` ne sont pas analysés : ils n'appliquent pas `template.kmp.library`.
+- Renovate ne tourne qu'une fois le dépôt sur GitHub (ou GitLab) avec l'application Renovate installée ; l'automerge n'a de sens qu'avec la CI (étape 12), qui doit vérifier chaque PR.
+- Le hook analyse l'arbre de travail, pas seulement les fichiers indexés (commentaire `shortcut:`).
 - Analyse sans résolution de types (tâche `detekt` simple) : les quelques règles qui ont besoin des types ne tournent pas.
 
 ## Suivi
 
 - [x] Detekt + ktlint + règles Compose dans tous les modules
 - [x] Code existant corrigé, zéro écart
+- [x] Commit (Detekt)
+- [x] `.editorconfig`, hook pre-commit, Renovate
 - [x] Commit

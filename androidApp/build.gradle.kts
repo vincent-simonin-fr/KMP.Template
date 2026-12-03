@@ -10,6 +10,9 @@ kotlin {
         jvmTarget = JvmTarget.JVM_11
     }
 }
+// Chaque build Android active les hooks git du dépôt (voir installGitHooks dans le build.gradle.kts racine).
+tasks.named("preBuild") { dependsOn(":installGitHooks") }
+
 dependencies {
     implementation(projects.app)
 

@@ -1,0 +1,34 @@
+# Style commun à tous les éditeurs (Android Studio lit ce fichier). Section Kotlin alignée sur config/detekt/detekt.yml.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{kt,kts}]
+max_line_length = 100
+ktlint_code_style = android_studio
+# Pas de virgule finale (style android_studio)
+ij_kotlin_allow_trailing_comma = false
+ij_kotlin_allow_trailing_comma_on_call_site = false
+# Jamais d'import * (règle WildcardImport de Detekt)
+ij_kotlin_name_count_to_use_star_import = 2147483647
+ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
+
+[*.{yml,yaml,json,json5}]
+indent_size = 2
+
+[*.md]
+# Deux espaces en fin de ligne = retour à la ligne en Markdown
+trim_trailing_whitespace = false
+
+[*.bat]
+end_of_line = crlf
+
+[*.pbxproj]
+# Fichier du projet Xcode, écrit par Xcode avec des tabulations
+indent_style = tab

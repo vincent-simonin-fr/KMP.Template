@@ -1,0 +1,115 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    ':semanticCommitTypeAll(chore)',
+    ':semanticCommitScope(deps)',
+    ':enableVulnerabilityAlertsWithLabel(security)',
+  ],
+  baseBranchPatterns: [
+    'main',
+  ],
+  timezone: 'Europe/Paris',
+  schedule: [
+    'before 7am on monday',
+  ],
+  prConcurrentLimit: 10,
+  prHourlyLimit: 0,
+  labels: [
+    'dependencies',
+  ],
+  dependencyDashboard: {
+    title: 'Dependency Dashboard',
+    osvVulnerabilitySummary: 'unresolved',
+    labels: [
+      'dependency-dashboard',
+    ],
+  },
+  osvVulnerabilityAlerts: true,
+  configMigration: true,
+  abandonmentThreshold: '1 year',
+  minimumReleaseAge: '3 days',
+  internalChecksFilter: 'strict',
+  // Gradle (gradle/libs.versions.toml, plugins) et wrapper Gradle sont détectés sans configuration.
+  packageRules: [
+    {
+      matchUpdateTypes: [
+        'major',
+      ],
+      dependencyDashboardApproval: true,
+      addLabels: [
+        'major',
+      ],
+    },
+    {
+      // Kotlin, ses plugins Gradle (multiplatform, compose, serialization) et KSP doivent rester alignés.
+      groupName: 'Kotlin toolchain',
+      matchPackageNames: [
+        'org.jetbrains.kotlin:*',
+        'org.jetbrains.kotlin.*',
+        'com.google.devtools.ksp*',
+      ],
+    },
+    {
+      groupName: 'Compose Multiplatform',
+      matchPackageNames: [
+        'org.jetbrains.compose*',
+      ],
+    },
+    {
+      // Y compris les artefacts AndroidX publiés par JetBrains pour KMP (Lifecycle, Navigation 3), Room et sqlite.
+      groupName: 'AndroidX',
+      matchPackageNames: [
+        'androidx*',
+        'org.jetbrains.androidx*',
+      ],
+    },
+    {
+      groupName: 'Ktor',
+      matchPackageNames: [
+        'io.ktor:*',
+      ],
+    },
+    {
+      groupName: 'Koin',
+      matchPackageNames: [
+        'io.insert-koin:*',
+      ],
+    },
+    {
+      groupName: 'Coil',
+      matchPackageNames: [
+        'io.coil-kt*',
+      ],
+    },
+    {
+      groupName: 'Orbit MVI',
+      matchPackageNames: [
+        'org.orbit-mvi:*',
+      ],
+    },
+    {
+      groupName: 'Detekt',
+      matchPackageNames: [
+        'dev.detekt*',
+        'io.nlopez.compose.rules*',
+      ],
+    },
+    {
+      // Seulement les outils qui ont leur propre version : orbit-test, ktor-client-mock, koin-test et
+      // kotlinx-coroutines-test suivent la version de leur bibliothèque (une ligne du catalogue = un seul groupe).
+      // L'automerge attend les vérifications de la CI (étape 12).
+      groupName: 'test tools',
+      matchPackageNames: [
+        'app.cash.turbine:*',
+        'junit:junit',
+        'androidx.test*',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+      ],
+      automerge: true,
+    },
+  ],
+}
