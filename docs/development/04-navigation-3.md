@@ -32,7 +32,7 @@ Vérifié : build Android et iOS, lancement sur le simulateur iOS.
 
 | Fichier | Rôle |
 |---|---|
-| `core/ui/composeResources/drawable/ic_*.xml` | Icônes Material Symbols Outlined (Apache 2.0) : `ic_home` (home), `ic_live` (radio), `ic_search` (search), `ic_library` (library_music) |
+| `core/ui/composeResources/drawable/ic_*.xml` | Icônes Material Symbols (Apache 2.0 ; Outlined à l'origine, Rounded graisse 300 depuis l'étape 13a) : `ic_home` (home), `ic_live` (radio), `ic_search` (search), `ic_library` (library_music) |
 | `core/ui/build.gradle.kts` | `publicResClass = true` : `app` et les features utilisent `Res.drawable.ic_*` |
 | `features/search/` | `SearchRoute` et `SearchScreen` (page vide) ; `build.gradle.kts` = `template.kmp.feature` |
 | `settings.gradle.kts`, `app/build.gradle.kts` | Inclusion de `:features:search` |

@@ -13,7 +13,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Domaine | Choix |
 |---|---|
 | Langage / partage | Kotlin 2.4, Kotlin Multiplatform |
-| UI | Compose Multiplatform 1.12 |
+| UI | Compose Multiplatform 1.12, thème Material 3 généré par MaterialKolor, police Plus Jakarta Sans |
 | Build | Gradle 9.6 (wrapper), Android Gradle Plugin 9.1, version catalog (`gradle/libs.versions.toml`) |
 | Architecture UI | UDF, état d'écran unique, AndroidX ViewModel, Orbit MVI |
 | Navigation | Navigation 3 |
@@ -27,7 +27,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Crashs | Sentry |
 | CI/CD | GitHub Actions ou Codemagic, Fastlane |
 
-Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé) , les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test) et Detekt (2.0.0-alpha.7, avec ktlint et compose-rules 0.6.10) sont installés pour l'instant ; le reste arrive au fil des étapes.
+Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), MaterialKolor (5.0.1), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé) , les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test) et Detekt (2.0.0-alpha.7, avec ktlint et compose-rules 0.6.10) sont installés pour l'instant ; le reste arrive au fil des étapes.
 
 ## Plateformes
 
@@ -95,7 +95,7 @@ docs/                    Une note par étape et les patterns du projet
 Chaque module multiplateforme range son code par **source set** : `src/commonMain` (commun), `src/androidMain` et `src/iosMain` (spécifique à une plateforme), et les tests dans `src/commonTest`, `src/androidHostTest` (JVM) et `src/iosTest`.
 
 Le lanceur Android est séparé de `app` car Android Gradle Plugin 9 n'accepte plus l'application Android dans un module multiplateforme.
-Les modules `core/*` sont vides pour l'instant, sauf `core/common` (`uncaughtExceptionHandler`), `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui` (icônes, ligne `StationListItem` avec Coil), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris), `core/infrastructure/datastore` (réglages, `settings.json`) , `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`), `core/infrastructure/monitoring` (initialisation de Sentry, `captureError`) et `core/testing` (fakes). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.
+Les modules `core/*` sont vides pour l'instant, sauf `core/common` (`uncaughtExceptionHandler`), `core/domain` (`Station`, `FavoriteRepository`, `ThemeMode`, `SettingsRepository`), `core/ui` (thème `AppTheme` dérivé de `Brand.seedColor`, police Plus Jakarta Sans, icônes, ligne `StationListItem` avec Coil), `core/infrastructure/network` (`HttpClient` Ktor), `core/infrastructure/database` (base Room : cache des stations et favoris), `core/infrastructure/datastore` (réglages, `settings.json`) , `core/infrastructure/repository` (`FavoriteRepositoryImpl`, `SettingsRepositoryImpl`), `core/infrastructure/monitoring` (initialisation de Sentry, `captureError`) et `core/testing` (fakes). `features/home` contient l'écran de démonstration ; `features/live` liste les stations françaises (logo, nom, tags) de l'API [Radio Browser](https://api.radio-browser.info), avec un cache hors ligne et un cœur pour les favoris ; `features/library` liste les favoris ; `features/settings` (ouvert depuis Accueil) choisit le thème ; `features/search` est une page vide.
 
 Un module déclare seulement son convention plugin et ses dépendances, par exemple :
 

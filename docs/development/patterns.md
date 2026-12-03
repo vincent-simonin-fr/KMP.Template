@@ -148,6 +148,7 @@ fun SearchContent(
 - Un composant ne navigue pas, ne connaît pas le ViewModel et n'appelle aucun repository.
 - Tout composable public qui affiche quelque chose prend `modifier: Modifier = Modifier` (premier paramètre optionnel) et l'applique à son élément racine ; ses lambdas sont au présent (`onClick`, `onThemeSelect`). Vérifié par les règles Compose de Detekt.
 - `core/ui` contient les briques visuelles **sans état métier** (boutons, cartes, thème). Les composants d'écran, qui ont un `UiState` et une `UiAction`, vivent dans la feature qui les utilise.
+- Aucune couleur ni police en dur : un composant lit `MaterialTheme.colorScheme` et `MaterialTheme.typography`. La marque se change à un seul endroit, `Brand.seedColor` dans `core/ui/theme`, et `AppTheme` en dérive toute la palette (voir l'étape 13a).
 - Inspiré de [rick-and-morty-api](https://github.com/MathieuPerroud/rick-and-morty-api) (« screen-orchestrated components »).
 
 ## 4. Navigation 3
