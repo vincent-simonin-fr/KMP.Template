@@ -20,4 +20,7 @@ class SettingsViewModel(private val settings: SettingsRepository) :
 
     // Pas de reduce : DataStore réémet la nouvelle valeur, l'écran (et le thème de l'app) suivent.
     fun onThemeSelected(mode: ThemeMode) = intent { settings.setThemeMode(mode) }
+
+    // Vérifie la chaîne exceptionHandler → Sentry : l'erreur est envoyée, l'app ne plante pas.
+    fun sendTestError() = intent { error("Erreur de test Sentry") }
 }

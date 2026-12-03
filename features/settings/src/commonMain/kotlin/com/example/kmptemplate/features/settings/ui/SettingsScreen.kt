@@ -11,6 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -31,7 +32,12 @@ import org.orbitmvi.orbit.compose.collectAsState
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
     val state by viewModel.collectAsState()
-    SettingsContent(state, onThemeSelect = viewModel::onThemeSelected, onBack = onBack)
+    SettingsContent(
+        state,
+        onThemeSelect = viewModel::onThemeSelected,
+        onBack = onBack,
+        onSendTestError = viewModel::sendTestError
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,6 +46,7 @@ fun SettingsContent(
     state: SettingsState,
     onThemeSelect: (ThemeMode) -> Unit,
     onBack: () -> Unit,
+    onSendTestError: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxSize()) {
@@ -75,6 +82,9 @@ fun SettingsContent(
                 }
             }
         }
+        OutlinedButton(onClick = onSendTestError, modifier = Modifier.padding(16.dp)) {
+            Text("Envoyer une erreur de test")
+        }
     }
 }
 
@@ -88,5 +98,10 @@ private val ThemeMode.label: String
 @Preview
 @Composable
 private fun SettingsContentPreview() {
-    SettingsContent(SettingsState(ThemeMode.DARK), onThemeSelect = {}, onBack = {})
+    SettingsContent(
+        SettingsState(ThemeMode.DARK),
+        onThemeSelect = {},
+        onBack = {},
+        onSendTestError = {}
+    )
 }

@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.androidxRoom3) apply false
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.sentryKmp) apply false
+    alias(libs.plugins.sentryAndroid) apply false
     alias(libs.plugins.buildkonfig) apply false
     idea
 }

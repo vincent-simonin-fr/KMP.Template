@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.sentryAndroid)
 }
 
 kotlin {
@@ -24,6 +25,22 @@ fun signingValue(key: String, env: String): String? =
     keystoreProperties.getProperty(key) ?: providers.environmentVariable(env).orNull
 
 val releaseStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_FILE")
+
+// Sentry : envoie le mapping R8 à chaque build release pour relire les piles d'appels.
+// Jeton : sentry.properties (auth.token, local, ignoré par Git) ou SENTRY_AUTH_TOKEN (CI) ;
+// sans jeton, le mapping n'est pas envoyé et le build passe.
+val hasSentryToken = rootProject.file("sentry.properties").exists() ||
+    providers.environmentVariable("SENTRY_AUTH_TOKEN").isPresent
+
+sentry {
+    org = "yuno-it"
+    projectName = "kmp-template"
+    includeProguardMapping = true
+    autoUploadProguardMapping = hasSentryToken
+    includeSourceContext = false
+    autoInstallation { enabled = false } // le SDK vient déjà du plugin Sentry KMP
+    tracingInstrumentation { enabled = false }
+}
 
 dependencies {
     implementation(projects.app)

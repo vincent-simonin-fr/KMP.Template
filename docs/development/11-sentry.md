@@ -24,13 +24,14 @@
 | `iosApp/iosApp/iOSApp.swift` | iOS : `MonitoringKt.initializeSentry(isDebug:)` dans `init()` de l'App SwiftUI ; `isDebug` vient de `#if DEBUG` (configuration Debug de Xcode) |
 | `iosApp/KotlinMultiplatformLinkedPackage/`, `project.pbxproj` | Paquet SwiftPM généré une fois par `integrateLinkagePackage`, qui lie Sentry Cocoa à l'app |
 | `.swiftpm-locks/default/swiftImport/Package.resolved`, `iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` | Versionnés : version exacte de Sentry Cocoa pour l'import Kotlin et pour Xcode (équivalent de `packages.lock.json`) ; `swiftPMCheckout/` (cache) est ignoré par son propre `.gitignore` |
+| `features/settings` | Bouton « Envoyer une erreur de test » : son intention lève une exception, envoyée à Sentry par le filet des ViewModels (gardé pour vérifier Sentry après chaque changement) |
 | `build.gradle.kts` (racine) | Plugin `idea` : `swiftPMCheckout/` exclu de l'indexation d'Android Studio |
 
-Décisions : projet Sentry `kmp-template` (organisation `yuno-it`, plateforme `kotlin`), un seul pour Android et iOS ; erreurs, tracing et logs ; plugin Gradle Sentry (installation automatique du SDK) ; classe `Application` dédiée ; DSN dans `local.properties` lu par BuildKonfig ; `sendDefaultPii = false` ; module `core/infrastructure/monitoring` ; vérification par un bouton temporaire dans Réglages (intention qui lève une exception), retiré ensuite ; fichiers de verrouillage SwiftPM versionnés ; cache SwiftPM exclu de l'indexation par le plugin Gradle `idea`.
+Décisions : projet Sentry `kmp-template` (organisation `yuno-it`, plateforme `kotlin`), un seul pour Android et iOS ; erreurs, tracing et logs ; plugin Gradle Sentry (installation automatique du SDK) ; classe `Application` dédiée ; DSN dans `local.properties` lu par BuildKonfig ; `sendDefaultPii = false` ; module `core/infrastructure/monitoring` ; bouton d'erreur de test gardé dans Réglages ; fichiers de verrouillage SwiftPM versionnés ; cache SwiftPM exclu de l'indexation par le plugin Gradle `idea`.
 
 Écarté : Session Replay, non pris en charge par Sentry pour une interface Compose Multiplatform.
 
-Reporté à l'étape 12 : envoi des symboles (dSYM iOS, mapping R8 Android) pour des piles d'appels lisibles en release ; distinction des environnements debug / release.
+Fait à l'étape 12 (12c) : `release` et `environment`, envoi du mapping R8 (Android) et des dSYM (iOS).
 
 ## Configuration du DSN
 
@@ -61,5 +62,5 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :app:integrateLinkagePac
 - [x] Module `monitoring`, branchement Android, iOS et filet des ViewModels
 - [x] Builds Android et iOS (`xcodebuild`), tests et Detekt
 - [x] Projet sentry.io et DSN dans `local.properties`
-- [x] Erreur de test reçue depuis Android (`KMP-TEMPLATE-1`) et iOS (`KMP-TEMPLATE-4`), bouton retiré
+- [x] Erreur de test reçue depuis Android (`KMP-TEMPLATE-1`) et iOS (`KMP-TEMPLATE-4`), bouton gardé dans Réglages
 - [x] Commit

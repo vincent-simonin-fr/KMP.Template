@@ -29,6 +29,7 @@ turbine = "1.2.1"
 detekt = "2.0.0-alpha.7"
 composeRules = "0.6.10"
 sentry = "0.30.0"
+sentryAndroidGradle = "6.28.0"
 buildkonfig = "0.24.1"
 
 [libraries]
@@ -103,4 +104,5 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 androidxRoom3 = { id = "androidx.room3", version.ref = "room3" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 sentryKmp = { id = "io.sentry.kotlin.multiplatform.gradle", version.ref = "sentry" }
+sentryAndroid = { id = "io.sentry.android.gradle", version.ref = "sentryAndroidGradle" }
 buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }

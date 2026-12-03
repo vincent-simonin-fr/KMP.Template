@@ -10,7 +10,10 @@ struct iOSApp: App {
         #else
         let isDebug = false
         #endif
-        MonitoringKt.initializeSentry(isDebug: isDebug)
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        let release = "\(Bundle.main.bundleIdentifier ?? "")@\(version)+\(build)"
+        MonitoringKt.initializeSentry(isDebug: isDebug, release: release)
     }
 
     var body: some Scene {

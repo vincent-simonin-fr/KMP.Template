@@ -5,10 +5,13 @@ import io.sentry.kotlin.multiplatform.Sentry
 // À appeler le plus tôt possible : Application.onCreate (Android), init de l'App SwiftUI (iOS).
 // Sans DSN, Sentry n'est pas démarré et captureError ne fait rien.
 // isDebug : build debug (Android : application débogable ; iOS : configuration Debug de Xcode).
-fun initializeSentry(isDebug: Boolean) {
+// release : identifiant@version+build (ex. com.example.kmptemplate@1.0+1), lu par chaque lanceur.
+fun initializeSentry(isDebug: Boolean, release: String) {
     if (BuildKonfig.SENTRY_DSN.isEmpty()) return
     Sentry.init { options ->
         options.dsn = BuildKonfig.SENTRY_DSN
+        options.release = release
+        options.environment = if (isDebug) "debug" else "production"
         options.sendDefaultPii = false // ni adresse IP ni identifiant utilisateur (RGPD)
         // Tracing : chaque trace en debug pour la voir tout de suite, 10 % en release pour limiter le quota.
         options.tracesSampleRate =

@@ -135,7 +135,7 @@ Ces fichiers sont ignorés par Git et doivent être créés sur chaque poste ou 
 |---|---|
 | `local.properties` | Chemin du SDK Android (créé automatiquement par Android Studio) ; DSN Sentry (`sentry.dsn=…`, facultatif : sans lui Sentry est désactivé) |
 | `keystore.properties`, `*.jks` | Signature des builds Android de release (clé dans `~/.android/keystores/`, voir [12 — CI/CD](docs/development/12-ci-cd.md)) |
-| `sentry.properties` | Jeton d'authentification Sentry (upload des symboles) |
+| `sentry.properties` | Jeton d'authentification Sentry (`auth.token=…`) : envoi du mapping R8 et des dSYM ; sans lui, rien n'est envoyé |
 | `.env` | Variables locales (clés d'API, URL de backend) ; versionner un `.env.example` sans secret |
 | `google-services.json`, `GoogleService-Info.plist` | Configuration Firebase, si utilisé |
 | `*.p8`, `*.p12`, `*.mobileprovision` | Certificats et profils de signature iOS |

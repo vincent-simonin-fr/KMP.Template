@@ -1,6 +1,6 @@
 # 12 — CI/CD et publication
 
-> Statut : **en cours**. 12a (CI GitHub Actions) faite avant l'étape 11, pour vérifier les PR de Renovate ; 12b (signature Android et R8) configurée, en attente de la clé ; pas de compte Google Play ni Apple Developer pour l'instant, donc ni signature iOS ni publication sur les stores.
+> Statut : **en cours**. 12a (CI GitHub Actions) faite avant l'étape 11, pour vérifier les PR de Renovate ; 12b (signature Android et R8) et 12c (Sentry en release) faits ; pas de compte Google Play ni Apple Developer pour l'instant, donc ni signature iOS ni publication sur les stores.
 
 ## Concept
 
@@ -51,13 +51,35 @@ keyPassword=…
 
 Construire : `./gradlew :androidApp:bundleRelease :androidApp:assembleRelease` → `androidApp/build/outputs/bundle/release/` (AAB), `…/apk/release/` (APK), `…/mapping/release/mapping.txt` (mapping R8).
 
+### 12c — Sentry en release
+
+| Fichier | Rôle |
+|---|---|
+| `…/monitoring/Monitoring.kt` | `initializeSentry(isDebug, release)` : `release` (`com.example.kmptemplate@1.0+1`) et `environment` (`debug` ou `production`) sur chaque événement |
+| `KMPTemplateApplication.kt` | `release` lu dans le paquet Android (`versionName`, `PackageInfoCompat.getLongVersionCode`) |
+| `iOSApp.swift` | `release` lu dans `Info.plist` (`CFBundleShortVersionString`, `CFBundleVersion`) |
+| `androidApp/build.gradle.kts` | Plugin `io.sentry.android.gradle` 6.28.0 : envoi du mapping R8 à chaque build release ; installation du SDK et instrumentation désactivées (SDK fourni par le plugin KMP) ; envoi seulement si un jeton existe |
+| `project.pbxproj` | Phase « Upload dSYM to Sentry » (CLI `sentry`, `debug-files upload --type dsym`) ; Debug en « DWARF with dSYM File » |
+
+Décisions : jeton dans `sentry.properties` (local) ou `SENTRY_AUTH_TOKEN` (CI) ; plugin Android pour le mapping seulement, sans code source envoyé ; environnements `debug` / `production` ; dSYM envoyés en Debug et en Release. Sans CLI ou sans jeton, rien n'est envoyé et le build passe (avertissement dans Xcode).
+
+Jeton (une fois) : sur sentry.io, *Settings → Developer Settings → Organization Tokens → Create New Token*, puis `sentry.properties` à la racine :
+
+```properties
+auth.token=sntrys_…
+```
+
 ## À retenir
 
 - Le JDK installé par la CI doit correspondre à `gradle/gradle-daemon-jvm.properties` (fournisseur **et** version), sinon Gradle télécharge un second JDK à chaque exécution.
 - Sur Linux, Kotlin désactive les cibles iOS (macOS requis) et l'annonce par un avertissement : `kotlin.native.ignoreDisabledTargets=true` (`gradle.properties`) le retire ; les tâches iOS tournent dans le job macOS.
 - **Keystore** : équivalent du certificat de signature de code. Google Play refuse une mise à jour signée par une autre clé : perdre la clé (ou son mot de passe), c'est ne plus pouvoir mettre l'app à jour.
 - **AAB** (Android App Bundle) : format envoyé à Google Play, qui en tire un APK par appareil ; l'**APK** s'installe directement (`adb install`).
+- « Unable to strip … » : Android Gradle retire les symboles des bibliothèques natives (`.so`) avec le NDK de sa version par défaut (28.2.13676358) ; s'il manque, il les met telles quelles dans l'APK. Installé avec `sdkmanager "ndk;28.2.13676358"` (APK release 10,6 → 10,0 Mo, surtout grâce à SQLite).
 - **R8** renomme les classes et retire le code inutilisé (APK release 10,6 Mo contre 27 Mo en debug) ; les piles d'appels deviennent illisibles sans `mapping.txt`, d'où son envoi à Sentry.
+- `release` relie une erreur à une version : Sentry indique dans quelle version elle est apparue, et associe le bon mapping ou les bons dSYM.
+- Le mapping R8 est rattaché au build par un identifiant (`assets/sentry-debug-meta.properties` dans l'APK) ; les dSYM, par l'UUID de chaque binaire (`dwarfdump --uuid`). Un mapping ou un dSYM d'un autre build ne sert à rien.
+- Le code Kotlin d'iOS est lié dans l'app (framework statique) : ses symboles sont dans le dSYM de l'app (`KMPTemplate.debug.dylib` en Debug).
 - `permissions: contents: read` : le jeton du workflow ne peut que lire le dépôt (principe du moindre privilège).
 - Renovate fusionne seul (automerge) seulement si les vérifications passent : il faut rendre les deux jobs **obligatoires** dans la protection de `main` (Settings → Branches), et activer **Allow auto-merge** (Settings → General).
 
@@ -68,6 +90,10 @@ Construire : `./gradlew :androidApp:bundleRelease :androidApp:assembleRelease` �
 - [ ] Jobs rendus obligatoires sur `main`, Allow auto-merge activé
 - [x] 12b : configuration de la signature Android, R8, AAB + APK
 - [x] Release R8 vérifiée sur l'émulateur (copie signée avec la clé de debug) : Direct, favori, Bibliothèque, thème
-- [ ] Clé de release créée par le développeur, release signée construite
+- [x] Clé de release créée, release signée (APK et AAB vérifiés par `apksigner` / `jarsigner`) et lancée sur l'émulateur
 - [ ] Plus tard (comptes requis) : signature iOS, Fastlane, Google Play et TestFlight
-- [ ] Sentry en release : envoi des dSYM (iOS) et du mapping R8 (Android), options `release` et `environment`, secret `SENTRY_DSN` dans GitHub Actions
+- [x] 12c : `release` et `environment`, envoi du mapping R8 (Android) et des dSYM (iOS) configurés
+- [x] Jeton Sentry créé ; release Android signée : erreur `KMP-TEMPLATE-5` avec `release` et `environment = production`, pile d'appels lisible malgré R8 (`SettingsViewModel.kt:25`)
+- [x] dSYM iOS envoyés par la phase Xcode (6 fichiers)
+- [x] Erreur iOS lisible (`KMP-TEMPLATE-6` : `SettingsViewModel$sendTestError$1.invoke` au lieu d'adresses `0x…`)
+- [ ] Secrets `SENTRY_DSN` et `SENTRY_AUTH_TOKEN` dans GitHub Actions, quand la CI construira des releases
