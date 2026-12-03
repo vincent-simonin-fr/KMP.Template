@@ -306,7 +306,6 @@ Exemple réel : `features/home` (`HomeRoute`, écran de démonstration `HomeScre
 - Sous-module `features/x/api` pour les routes et `Navigator` partagé dans `core/ui/navigation` : inutiles dès que les écrans naviguent par callbacks et que seul `app` connaît les routes. Un module rangé dans le dossier d'un autre était aussi déroutant.
 - Fusionner `network` / `database` / `datastore` en un seul module : écarté, on garde un module par source de données.
 - Nommer `core/` lui-même `infrastructure/` : il contient aussi du domaine et de l'UI. Seul l'accès technique aux données s'appelle `core/infrastructure`. Dans une feature, le package reste `data`.
-- Garder le nom `shared` pour le module d'assemblage : tous les modules sont partagés entre plateformes, le nom n'exprimait plus de responsabilité.
 
 ## 8. Tests avec des fakes
 

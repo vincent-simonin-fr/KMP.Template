@@ -19,7 +19,7 @@
 ## Décisions
 
 - Architecture verticale par défaut, avec **promotion vers `core`** dès que deux features partagent une donnée. Détail dans [patterns.md](patterns.md), section 7.
-- `core/` organisé **par couches, comme une feature** : `domain` (entités partagées, interfaces des repositories), `infrastructure/` (`network`, `database`, `datastore`, `repository`), `ui` (un seul module depuis l'audit après l'étape 8 ; d'abord `ui/designsystem`), `common`, `testing`.
+- `core/` organisé **par couches, comme une feature** : `domain` (entités partagées, interfaces des repositories), `infrastructure/` (`network`, `database`, `datastore`, `repository`), `ui` (un seul module), `common`, `testing`.
 - `features/<nom>/` : **un seul module** par feature, avec sa route et les packages `ui` / `domain` / `data`. `features/home` est créé dès maintenant avec l'écran de démonstration ; les autres features viendront à l'étape 4.
 - `features/` est à la racine, à côté de `core/` et pas dedans : `features` dépend de `core`, jamais l'inverse, et le dossier le montre.
 - **Navigation dans `app`** : les écrans exposent des callbacks, `app` tient la pile et associe chaque route à son écran. Une feature ne connaît jamais une autre feature, d'où l'absence de `core/ui/navigation` et de sous-modules `api`.
@@ -27,8 +27,8 @@
 - Use cases seulement au besoin.
 - Composants d'écran réutilisables, par simple convention, sans type de base ([patterns.md](patterns.md), section 3b).
 - Convention plugins `template.kmp.library` et `template.kmp.compose`, écrits en scripts `.gradle.kts` dans `build-logic/`.
-- Le module d'assemblage `shared` est renommé **`app`** (composition root). Son framework iOS s'appelle `ComposeApp`, car `App` entrerait en conflit avec le protocole `App` de SwiftUI.
-- Namespace Android calculé depuis le chemin du module (`:core:infrastructure:network` donne `com.example.appmobiletemplate.core.infrastructure.network`).
+- Le module d'assemblage s'appelle **`app`** (composition root). Son framework iOS s'appelle `ComposeApp`, car `App` entrerait en conflit avec le protocole `App` de SwiftUI.
+- Namespace Android calculé depuis le chemin du module (`:core:infrastructure:network` donne `com.example.kmptemplate.core.infrastructure.network`).
 - Modules référencés par accesseurs typés : `projects.core.infrastructure.network`.
 - `app` applique lui aussi `template.kmp.compose` et dépend de tous les modules `core/*` et de `features/home` ; ses tests dépendent de `core/testing`.
 
@@ -46,7 +46,7 @@
 | `build-logic/convention/src/main/kotlin/template.kmp.compose.gradle.kts` | `template.kmp.library` + plugins et dépendances Compose |
 | `settings.gradle.kts` | `includeBuild("build-logic")`, accesseurs typés, `include` de `app`, des 8 modules `core` et de `features/home` |
 | `core/*/build.gradle.kts` | Un plugin + les dépendances du graphe ci-dessous ; aucun code pour l'instant |
-| `shared/` → `app/` | Renommé ; `build.gradle.kts` réduit à ce qui lui est propre : framework iOS `ComposeApp`, tests instrumentés, dépendances. Ne garde que `App()` (thème + `HomeScreen`) et `MainViewController` |
+| `app/` | `build.gradle.kts` réduit à ce qui lui est propre : framework iOS `ComposeApp`, tests instrumentés, dépendances. Ne garde que `App()` (thème + `HomeScreen`) et `MainViewController` |
 | `features/home/` | `HomeRoute`, écran de démo (`ui/HomeScreen.kt`), `Greeting`, `sayHello`, `Platform` et ses `actual` (`domain/`), ressources Compose, tests |
 | `iosApp/iosApp.xcodeproj/project.pbxproj`, `ContentView.swift` | Étape de build `:app:embedAndSignAppleFrameworkForXcode`, `import ComposeApp` |
 | `template.kmp.compose.gradle.kts` (suite) | Active `androidResources` pour tous les modules Compose (nécessaire aux ressources Compose) |
@@ -75,7 +75,7 @@ Vérifications : `./gradlew :androidApp:assembleDebug`, `:app:linkDebugFramework
 - Dans un convention plugin, le catalog `libs` n'a pas d'accès typé : on passe par `the<VersionCatalogsExtension>().named("libs")` puis `findLibrary(...)` / `findVersion(...)`.
 - Un module vide compile sans problème : ses tâches de compilation sont simplement marquées `NO-SOURCE`.
 - Un dossier comme `core/infrastructure` peut ne contenir que des sous-modules, sans `build.gradle.kts` : Gradle le traite comme un simple conteneur.
-- Le package des ressources Compose dépend du chemin du module : `appmobiletemplate.features.home.generated.resources`.
+- Le package des ressources Compose dépend du chemin du module : `kmptemplate.features.home.generated.resources`.
 
 ## Suivi
 

@@ -85,7 +85,7 @@ Vérifié sur Android : migration 1 → 2 sur une base existante sans perte ; aj
 | `LibraryState` | `favorites: List<Station>? = null` | « Aucun favori » clignotait avant la lecture de la base |
 | `core/infrastructure/repository/build.gradle.kts` | Dépendance `network` retirée | Inutilisée |
 | `core/infrastructure/database` | Packages par rôle : `entity/`, `dao/`, `converter/`, `di/` ; `AppDatabase` à la racine | Le package était à plat (8 fichiers mélangés) ; `AppDatabase` ne bouge pas, donc le dossier `schemas/` non plus |
-| `core/ui/designsystem` → `core/ui` | Un seul module d'UI partagé (package `core.ui`, ressources `appmobiletemplate.core.ui.generated.resources`) | Le niveau `designsystem` n'avait qu'un module : un dossier de plus sans rien à séparer |
+| `core/ui` | Un seul module d'UI partagé (package `core.ui`, ressources `kmptemplate.core.ui.generated.resources`) | Pas de sous-niveau tant qu'il n'y a rien à séparer |
 | `features/home/src/{commonTest,androidHostTest,iosTest}` | Tests factices `assertEquals(3, 1 + 2)` supprimés | Ne testaient rien (le test de `sayHello` prévu à l'étape 9 a été abandonné) |
 
 ## À retenir

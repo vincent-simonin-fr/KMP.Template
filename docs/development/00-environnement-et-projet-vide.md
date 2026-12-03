@@ -6,8 +6,8 @@
 
 Un projet KMP est un build **Gradle** à plusieurs modules :
 
-- **`shared`** (renommé `app` à l'étape 0b) : une bibliothèque Kotlin Multiplatform. Le même code est compilé en bytecode JVM pour Android et en binaire natif (framework `Shared`, devenu `ComposeApp`) pour iOS.
-- **`androidApp`** : l'application Android, qui dépend de `shared`.
+- **`app`** : une bibliothèque Kotlin Multiplatform. Le même code est compilé en bytecode JVM pour Android et en binaire natif (framework `ComposeApp`) pour iOS.
+- **`androidApp`** : l'application Android, qui dépend de `app`.
 - **`iosApp`** : un projet Xcode classique, qui importe le framework `Shared`.
 
 Équivalent .NET : une solution avec une bibliothèque multi-cible (`net8.0-android;net8.0-ios`) et un projet de démarrage par plateforme.
@@ -18,11 +18,11 @@ Les **source sets** (`commonMain`, `androidMain`, `iosMain`) sont des dossiers d
 
 1. Vérifié l'environnement : Android Studio, SDK Android, émulateur, Xcode 27.2, JDK 17.
 2. Généré le projet avec l'assistant Kotlin Multiplatform d'Android Studio :
-   - nom `AppMobileTemplate`, package `com.example.appmobiletemplate` ;
+   - nom `KMPTemplate`, package `com.example.kmptemplate` ;
    - cibles Android + iOS, UI partagée (Compose Multiplatform), tests inclus ;
    - pas de Desktop, Web ni Server (le backend sera en ASP.NET Core, étape 13).
 3. Copié le projet à la racine du dépôt (sauf son README, son `.gitignore`, `.idea/` et les caches).
-4. Aligné le bundle id iOS sur l'`applicationId` Android : `com.example.appmobiletemplate` (`iosApp/Configuration/Config.xcconfig`). L'assistant proposait `com.example.appmobiletemplate.AppMobileTemplate$(TEAM_ID)`.
+4. Aligné le bundle id iOS sur l'`applicationId` Android : `com.example.kmptemplate` (`iosApp/Configuration/Config.xcconfig`). L'assistant proposait `com.example.kmptemplate.KMPTemplate$(TEAM_ID)`.
 5. Fusionné le `.gitignore` généré dans le nôtre (règles Xcode, exception `!**/src/**/build/`).
 
 ## Fichiers clés
@@ -35,7 +35,7 @@ Les **source sets** (`commonMain`, `androidMain`, `iosMain`) sont des dossiers d
 | `gradle.properties` | Réglages Gradle (mémoire, cache, configuration cache) | — |
 | `gradlew`, `gradle/wrapper/` | Lance la bonne version de Gradle (9.6.0) | `global.json` |
 | `gradle/gradle-daemon-jvm.properties` | JDK du démon Gradle (21, téléchargé automatiquement) | — |
-| `shared/build.gradle.kts` (aujourd'hui `app/`) | Dépendances par source set, framework iOS ; les cibles viennent de `build-logic` depuis l'étape 0b | `.csproj` multi-cible |
+| `app/build.gradle.kts` | Dépendances par source set, framework iOS ; les cibles viennent de `build-logic` depuis l'étape 0b | `.csproj` multi-cible |
 | `androidApp/build.gradle.kts` | `applicationId`, versions SDK, signature, build types | `.csproj` de l'app |
 | `iosApp/Configuration/Config.xcconfig` | Nom, bundle id, équipe Apple, versions | — |
 
@@ -84,7 +84,7 @@ androidApp/MainActivity                   iosApp/iOSApp.swift (@main)
 
 ## À retenir
 
-- Avec Android Gradle Plugin 9, l'application Android **doit** être dans un module séparé du code multiplateforme : d'où `androidApp` + `shared` (aujourd'hui `app`).
+- Avec Android Gradle Plugin 9, l'application Android **doit** être dans un module séparé du code multiplateforme : d'où `androidApp` + `app`.
 - `material3` est en version alpha (`1.12.0-alpha03`), choisie par l'assistant.
 - Une règle `.gitignore` contenant un `/` est relative au dossier du `.gitignore` : `!src/**/build/` (version de l'assistant) ne visait que `<racine>/src/`.
 

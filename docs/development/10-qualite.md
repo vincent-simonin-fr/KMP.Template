@@ -43,8 +43,8 @@ Décisions : Detekt 2.0.0-alpha.7 (seule version compatible Kotlin 2.4 / AGP 9 ;
 | Coupures à 100 colonnes | Reprises à la main quand `--auto-correct` coupait mal : variables locales (`favoriteIcon`, `jsonHeaders`), commentaires de fin de ligne passés au-dessus | `MaximumLineLength` |
 | `NetworkModule.kt`, `LiveApi.kt` | Constantes `REQUEST_TIMEOUT_MILLIS`, `STATION_LIMIT` | `MagicNumber` |
 | `LiveContent`, `LibraryContent`, `HomeContent`, `SettingsContent`, `SearchScreen`, `AppNavigation` | Paramètre `modifier: Modifier = Modifier`, appliqué à l'élément racine | `ModifierMissing` (Compose) |
-| `SettingsContent` | Paramètre `onThemeSelected` → `onThemeSelect` (la méthode du ViewModel garde son nom) | `ParameterNaming` (Compose) |
-| `Platform.android.kt`, `Platform.ios.kt` | Renommés `AndroidPlatform.kt`, `IOSPlatform.kt` : ce ne sont plus des `actual` depuis l'étape 5c | `MatchingDeclarationName` |
+| `SettingsContent` | Paramètre lambda au présent : `onThemeSelect` (la méthode du ViewModel reste `onThemeSelected`) | `ParameterNaming` (Compose) |
+| `AndroidPlatform.kt`, `IOSPlatform.kt` | Nom du fichier = nom de la classe (ce ne sont plus des `actual` depuis l'étape 5c) | `MatchingDeclarationName` |
 | `MainViewController.kt` | `@Suppress("FunctionNaming")` justifié : nom appelé depuis Swift | `FunctionNaming` |
 | `HomeScreen.kt` | `import androidx.compose.runtime.*` remplacé par les deux imports utilisés | `WildcardImport` |
 
@@ -91,7 +91,7 @@ Décisions : `.editorconfig` pour tous les fichiers ; hook versionné dans `.git
 
 - Detekt 2 est en alpha : des règles ou options peuvent changer avant la version finale.
 - `androidApp/` (lanceur Android, une classe) et `build-logic/` ne sont pas analysés : ils n'appliquent pas `template.kmp.library`.
-- Renovate ne tourne qu'une fois le dépôt sur GitHub (ou GitLab) avec l'application Renovate installée ; l'automerge n'a de sens qu'avec la CI (étape 12), qui doit vérifier chaque PR.
+- Renovate tourne via l'application GitHub Renovate (Mend) installée sur le dépôt ; l'automerge s'appuie sur la CI ([12 — CI/CD](12-ci-cd.md)), dont les jobs doivent être obligatoires sur `main`.
 - Le hook analyse l'arbre de travail, pas seulement les fichiers indexés (commentaire `shortcut:`).
 - Analyse sans résolution de types (tâche `detekt` simple) : les quelques règles qui ont besoin des types ne tournent pas.
 

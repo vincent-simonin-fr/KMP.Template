@@ -1,4 +1,4 @@
-rootProject.name = "AppMobileTemplate"
+rootProject.name = "KMPTemplate"
 
 // Accès typé aux modules : projects.core.domain au lieu de project(":core:domain")
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")

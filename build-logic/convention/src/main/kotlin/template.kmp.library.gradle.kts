@@ -15,8 +15,8 @@ kotlin {
     iosSimulatorArm64()
 
     android {
-        // ":core:model" -> "com.example.appmobiletemplate.core.model"
-        namespace = "com.example.appmobiletemplate" + path.replace(':', '.')
+        // ":core:model" -> "com.example.kmptemplate.core.model"
+        namespace = "com.example.kmptemplate" + path.replace(':', '.')
         compileSdk = libs.findVersion("android-compileSdk").get().requiredVersion.toInt()
         minSdk = libs.findVersion("android-minSdk").get().requiredVersion.toInt()
         compilerOptions {

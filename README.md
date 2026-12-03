@@ -1,10 +1,12 @@
-# Modèle d'application mobile Kotlin Multiplatform
+# KMP.Template — modèle d'application mobile Kotlin Multiplatform
+
+[![CI](https://github.com/vincent-simonin-fr/KMP.Template/actions/workflows/ci.yml/badge.svg)](https://github.com/vincent-simonin-fr/KMP.Template/actions/workflows/ci.yml)
 
 Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **Compose Multiplatform** pour l'UI.
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étapes terminées : **0** à **10** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore, tests, qualité). Prochaine étape : **11 — Sentry**.
+> Étapes terminées : **0** à **10** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore, tests, qualité). Prochaine étape : **11 — Sentry**. La CI (début de l'étape 12) est déjà en place.
 
 ## Stack
 
@@ -65,7 +67,7 @@ open iosApp/iosApp.xcodeproj
 
 Le hook `.githooks/pre-commit` refuse un commit si Detekt trouve un écart. Il est activé par le premier build Android ; à la main : `git config core.hooksPath .githooks`.
 Pour formater à l'enregistrement dans Android Studio : Settings → Tools → Actions on Save → **Reformat code** et **Optimize imports** (règles lues dans `.editorconfig`).
-Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`), une fois le dépôt sur GitHub.
+Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur simulateur iOS et framework iOS sur macOS.
 
 ## Structure
 
@@ -86,6 +88,7 @@ config/detekt/           Règles Detekt (écarts aux règles par défaut)
 .githooks/               Hooks git versionnés (pre-commit : Detekt)
 .editorconfig            Style commun à tous les éditeurs
 renovate.json5           Mises à jour automatiques des dépendances (Renovate)
+.github/workflows/       CI GitHub Actions
 docs/                    Une note par étape et les patterns du projet
 ```
 
@@ -111,12 +114,12 @@ Détail et règles de dépendance : [patterns.md](docs/development/patterns.md),
 ## Utiliser ce dépôt comme template
 
 1. Créer le nouveau dépôt avec **Use this template** sur GitHub (ou copier le dossier sans `.git`). C'est une copie unique : le nouveau projet ne récupère pas les évolutions ultérieures du template.
-2. Renommer l'application (identifiant actuel : `com.example.appmobiletemplate`, nom : `AppMobileTemplate`) :
+2. Renommer l'application (identifiant actuel : `com.example.kmptemplate`, nom : `KMPTemplate`) :
    - `settings.gradle.kts` : `rootProject.name`
    - `androidApp/build.gradle.kts` : `namespace` et `applicationId`
    - `build-logic/convention/src/main/kotlin/template.kmp.library.gradle.kts` : préfixe des `namespace` des modules (calculé à partir du chemin du module)
    - les dossiers de package sous `*/src/*/kotlin/` (modules `app`, `core/*`, `features/*`) et `androidApp/src/main/kotlin/`, et les déclarations `package`
-   - les imports `appmobiletemplate.*.generated.resources` (dérivés de `rootProject.name`)
+   - les imports `kmptemplate.*.generated.resources` (dérivés de `rootProject.name`)
    - `androidApp/src/main/res/values/strings.xml` : `app_name`
    - `iosApp/Configuration/Config.xcconfig` : `PRODUCT_NAME`, `PRODUCT_BUNDLE_IDENTIFIER`, `TEAM_ID`
 3. Garder le même identifiant sur Android (`applicationId`) et iOS (`PRODUCT_BUNDLE_IDENTIFIER`). Le préfixe `com.example` est refusé par le Play Store : il doit être remplacé avant toute publication.

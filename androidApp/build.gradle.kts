@@ -23,11 +23,11 @@ dependencies {
 }
 
 android {
-    namespace = "com.example.appmobiletemplate"
+    namespace = "com.example.kmptemplate"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.example.appmobiletemplate"
+        applicationId = "com.example.kmptemplate"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

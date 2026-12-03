@@ -30,8 +30,28 @@
   abandonmentThreshold: '1 year',
   minimumReleaseAge: '3 days',
   internalChecksFilter: 'strict',
-  // Gradle (gradle/libs.versions.toml, plugins) et wrapper Gradle sont détectés sans configuration.
+  // Gradle (gradle/libs.versions.toml, plugins), wrapper Gradle et GitHub Actions sont détectés sans configuration.
   packageRules: [
+    {
+      // Moins d'appels à Maven Central (limité) : AndroidX et AGP ne sont publiés que sur le dépôt Maven de Google.
+      // Les artefacts org.jetbrains.androidx (Lifecycle, Navigation 3 pour KMP) restent sur Maven Central.
+      matchPackageNames: [
+        'androidx*',
+        'com.android*',
+      ],
+      registryUrls: [
+        'https://dl.google.com/android/maven2/',
+      ],
+    },
+    {
+      groupName: 'GitHub Actions',
+      matchManagers: [
+        'github-actions',
+      ],
+      addLabels: [
+        'ci',
+      ],
+    },
     {
       matchUpdateTypes: [
         'major',
@@ -98,7 +118,7 @@
     {
       // Seulement les outils qui ont leur propre version : orbit-test, ktor-client-mock, koin-test et
       // kotlinx-coroutines-test suivent la version de leur bibliothèque (une ligne du catalogue = un seul groupe).
-      // L'automerge attend les vérifications de la CI (étape 12).
+      // L'automerge attend que la CI (.github/workflows/ci.yml) passe.
       groupName: 'test tools',
       matchPackageNames: [
         'app.cash.turbine:*',

@@ -15,6 +15,7 @@
 - [08 — DataStore](development/08-datastore.md) — réglages typés (JSON), thème clair / sombre, écran Réglages.
 - [09 — Tests](development/09-tests.md) — fakes, orbit-test, Turbine, MockEngine, vérification du graphe Koin.
 - [10 — Qualité](development/10-qualite.md) — Detekt, ktlint et règles Compose ; exceptions attendues et filet des ViewModels.
+- [12 — CI/CD et publication](development/12-ci-cd.md) — CI GitHub Actions (Linux + macOS).
 
 ## Parcours
 
@@ -35,7 +36,7 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 9 | Tests | terminé |
 | 10 | Qualité (Detekt, ktlint) | terminé |
 | 11 | Sentry | à faire |
-| 12 | CI/CD et publication | à faire |
+| 12 | CI/CD et publication | en cours (CI faite avant l'étape 11, publication à faire) |
 | 13 | Backend ASP.NET Core + Pulumi | à faire |
 
 ## Format d'une note d'étape

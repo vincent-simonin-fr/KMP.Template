@@ -1,0 +1,71 @@
+# Vérifie chaque PR (dont celles de Renovate) et chaque push sur main :
+# Detekt, tests JVM et APK sur Linux ; tests sur simulateur iOS et framework iOS sur macOS.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Un nouveau push sur la même PR annule la vérification en cours.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android (Detekt, tests JVM, APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          # Même JDK que le démon Gradle (gradle/gradle-daemon-jvm.properties : Azul 21), sinon Gradle en télécharge un autre
+          distribution: zulu
+          java-version: 21
+      # Cache Gradle et vérification du wrapper (gradle-wrapper.jar)
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Detekt
+        run: ./gradlew detekt
+      - name: Tests JVM (dont le graphe Koin)
+        run: ./gradlew testAndroidHostTest
+      - name: APK debug
+        run: ./gradlew :androidApp:assembleDebug
+      - name: Rapports (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-reports
+          path: '**/build/reports/'
+
+  ios:
+    name: iOS (tests simulateur, framework)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      # Compilateur et bibliothèques Kotlin/Native (~/.konan), retéléchargés sinon à chaque exécution
+      - uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Tests sur simulateur iOS
+        run: ./gradlew iosSimulatorArm64Test
+      - name: Framework iOS
+        run: ./gradlew :app:linkDebugFrameworkIosSimulatorArm64
+      - name: Rapports (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-reports
+          path: '**/build/reports/'
