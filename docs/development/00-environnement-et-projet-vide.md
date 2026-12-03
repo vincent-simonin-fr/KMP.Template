@@ -20,7 +20,7 @@ Les **source sets** (`commonMain`, `androidMain`, `iosMain`) sont des dossiers d
 2. Généré le projet avec l'assistant Kotlin Multiplatform d'Android Studio :
    - nom `KMPTemplate`, package `com.example.kmptemplate` ;
    - cibles Android + iOS, UI partagée (Compose Multiplatform), tests inclus ;
-   - pas de Desktop, Web ni Server (le backend sera en ASP.NET Core, étape 13).
+   - pas de Desktop, Web ni Server.
 3. Copié le projet à la racine du dépôt (sauf son README, son `.gitignore`, `.idea/` et les caches).
 4. Aligné le bundle id iOS sur l'`applicationId` Android : `com.example.kmptemplate` (`iosApp/Configuration/Config.xcconfig`). L'assistant proposait `com.example.kmptemplate.KMPTemplate$(TEAM_ID)`.
 5. Fusionné le `.gitignore` généré dans le nôtre (règles Xcode, exception `!**/src/**/build/`).

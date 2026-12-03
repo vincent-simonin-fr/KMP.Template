@@ -16,7 +16,7 @@
 - [09 — Tests](development/09-tests.md) — fakes, orbit-test, Turbine, MockEngine, vérification du graphe Koin.
 - [10 — Qualité](development/10-qualite.md) — Detekt, ktlint et règles Compose ; exceptions attendues et filet des ViewModels.
 - [11 — Sentry](development/11-sentry.md) — suivi des crashs sur Android et iOS, DSN par BuildKonfig.
-- [12 — CI/CD et publication](development/12-ci-cd.md) — CI GitHub Actions (Linux + macOS).
+- [12 — CI/CD et publication](development/12-ci-cd.md) — CI GitHub Actions (Linux + macOS), signature Android et R8.
 
 ## Parcours
 
@@ -38,7 +38,6 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 10 | Qualité (Detekt, ktlint) | terminé |
 | 11 | Sentry | terminé |
 | 12 | CI/CD et publication | en cours (CI faite avant l'étape 11, publication à faire) |
-| 13 | Backend ASP.NET Core + Pulumi | à faire |
 
 ## Format d'une note d'étape
 
