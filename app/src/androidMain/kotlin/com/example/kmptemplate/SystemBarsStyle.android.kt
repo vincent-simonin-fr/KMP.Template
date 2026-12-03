@@ -1,5 +1,6 @@
 package com.example.kmptemplate
 
+import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -17,7 +18,11 @@ internal actual fun SystemBarsStyle(darkTheme: Boolean) {
     SideEffect {
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = !darkTheme
-            isAppearanceLightNavigationBars = !darkTheme
+            // Avant l'API 29, enableEdgeToEdge peint le fond de la barre de navigation d'après le
+            // téléphone : ses icônes le suivent aussi, sinon elles deviennent illisibles.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                isAppearanceLightNavigationBars = !darkTheme
+            }
         }
     }
 }

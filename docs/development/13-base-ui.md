@@ -70,7 +70,7 @@ Plan : [docs/plans/2026-12-03-13b-koin-navigation.md](../plans/2026-12-03-13b-ko
 | `app/…/navigation/NavigationState.kt` | `rememberNavigationState`, `NavigationState` (`currentTab`, `backStacks`, `tabsInUse`), `toEntries` (décorateurs d'état et de ViewModel par pile) |
 | `app/…/navigation/Navigator.kt` | `selectTab`, `navigate` (empile sur l'onglet courant), `goBack` (dépile, ou revient à l'Accueil depuis la racine d'un autre onglet) |
 | `app/…/navigation/AppNavigation.kt` | Branche l'`entryProvider`, la barre et `NavDisplay` sur `Navigator` ; `navConfig` passe en `internal` |
-| `app/…/SystemBarsStyle.kt` (+ `.android.kt`, `.ios.kt`) | `expect`/`actual` : sur Android, `WindowCompat.getInsetsController(…).isAppearanceLight*Bars = !darkTheme` dans un `SideEffect` ; vide sur iOS (13c) |
+| `app/…/SystemBarsStyle.kt` (+ `.android.kt`, `.ios.kt`) | `expect`/`actual` : sur Android, `WindowCompat.getInsetsController(…).isAppearanceLight*Bars = !darkTheme` dans un `SideEffect` (barre de navigation à partir de l'API 29 seulement) ; vide sur iOS (13c) |
 
 Références suivies : doc Koin « Starting Koin » (KMP), recette [nav3-recipes › multiplestacks](https://github.com/android/nav3-recipes/tree/main/app/src/main/java/com/example/nav3recipes/multiplestacks), doc Android « Edge-to-edge › System bar icons ». Écarts avec les recettes (onglets repérés par `AppTab`, `navConfig` pour iOS, décorateur de ViewModel ajouté, barre d'état réglée depuis Compose) : justifiés dans le plan, section « Adaptations ».
 
@@ -82,7 +82,7 @@ Références suivies : doc Koin « Starting Koin » (KMP), recette [nav3-recipes
 | Un module iOS (`actual`) ne se résout pas | `KoinInitTest` | simulateur iOS |
 | Règles de retour et de changement d'onglet | `NavigatorTest` (8 cas) | JVM, simulateur iOS, émulateur |
 | État ou ViewModel d'un onglet perdu au changement d'onglet | `NavigationStateUiTest` (Compose UI test) | simulateur iOS |
-| Icônes de la barre d'état qui ne suivent pas le thème | `SystemBarsStyleTest` (clair → sombre → clair, barre d'état et de navigation) | émulateur Android |
+| Icônes des barres système illisibles ou qui ne suivent pas le thème | `SystemBarsStyleTest` : la barre d'état suit l'app ; les icônes de la barre de navigation contrastent avec son fond | émulateur Android (API 37 et 35 en CI ; API 28 vérifiée en local) |
 
 Vérifié par mutation : sans le décorateur d'état, ou sans celui de ViewModel, `NavigationStateUiTest` échoue ; avec l'indicateur de la barre de navigation inversé, `SystemBarsStyleTest` échoue.
 Vérifié à l'écran sur Android : Réglages ↔ Accueil, position de Direct conservée après un passage par Bibliothèque, retour Direct → Accueil puis sortie ; barre d'état correcte pour téléphone clair / app sombre, téléphone sombre / app clair, et app sur Système. Sur iOS : lancement et lecture du réglage de thème.
@@ -94,4 +94,5 @@ Vérifié à l'écran sur Android : Réglages ↔ Accueil, position de Direct co
 - Les tests Compose UI communs ne tournent pas en test local Android (`androidHostTest`), seulement sur appareil : dans `app`, dont `commonTest` tourne aussi en local, le test de navigation est donc dans `iosTest`.
 - `ui-test-junit4` 1.12.1 tire Espresso 3.5.0, qui appelle `InputManager.getInstance`, absent des API Android récentes : Espresso 3.7.0 est déclaré dans les tests appareil.
 - Avec le plugin Android KMP bibliothèque, `connectedCheck` ne lance pas `connectedAndroidDeviceTest` : la CI nomme les deux tâches.
+- Avant l'API 29, `enableEdgeToEdge` peint le fond de la barre de navigation (3 boutons) d'après le thème du téléphone, une seule fois. Y changer la couleur des icônes selon l'app les rend illisibles (blanc sur blanc). `SystemBarsStyle` ne touche donc la barre de navigation qu'à partir de l'API 29, où son fond est transparent et le contraste assuré par le système. Trouvé à la relecture finale, reproduit puis corrigé sur un émulateur API 28 (`Api28_Test`).
 
