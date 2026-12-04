@@ -11,19 +11,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.kmptemplate.features.home.HomeRoute
-import com.example.kmptemplate.features.home.ui.HomeScreen
 import com.example.kmptemplate.features.library.LibraryRoute
-import com.example.kmptemplate.features.library.ui.LibraryScreen
 import com.example.kmptemplate.features.live.LiveRoute
-import com.example.kmptemplate.features.live.ui.LiveScreen
 import com.example.kmptemplate.features.search.SearchRoute
-import com.example.kmptemplate.features.search.ui.SearchScreen
 import com.example.kmptemplate.features.settings.SettingsRoute
-import com.example.kmptemplate.features.settings.ui.SettingsScreen
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.compose.resources.painterResource
@@ -41,20 +35,13 @@ internal val navConfig = SavedStateConfiguration {
     }
 }
 
-// Piles de navigation (une par onglet), barre du bas et correspondance route → écran. Seul app connaît toutes les features.
+// Android : piles de navigation (une par onglet) et barre du bas. Table route → écran : appEntryProvider.
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val state = rememberNavigationState(startTab = AppTab.HOME, tabs = AppTab.entries)
     val navigator = remember(state) { Navigator(state) }
 
-    val entryProvider = entryProvider<NavKey> {
-        // Les écrans exposent des callbacks ; app décide où va la navigation.
-        entry<HomeRoute> { HomeScreen(onOpenSettings = { navigator.navigate(SettingsRoute) }) }
-        entry<SettingsRoute> { SettingsScreen(onBack = navigator::goBack) }
-        entry<LiveRoute> { LiveScreen() }
-        entry<SearchRoute> { SearchScreen() }
-        entry<LibraryRoute> { LibraryScreen() }
-    }
+    val entryProvider = remember(navigator) { appEntryProvider(navigator) }
 
     Scaffold(
         modifier = modifier,

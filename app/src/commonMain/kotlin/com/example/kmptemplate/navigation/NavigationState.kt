@@ -32,6 +32,13 @@ class NavigationState(
 ) {
     var currentTab: AppTab by currentTab
 
+    // Chaque onglet atteignable a sa pile : une erreur d'appel échoue ici, pas au premier retour.
+    init {
+        require(startTab in backStacks) { "Pas de pile pour l'onglet de départ $startTab" }
+        val current = this.currentTab
+        require(current in backStacks) { "Pas de pile pour l'onglet courant $current" }
+    }
+
     // « Sortie par l'accueil » : la pile de départ reste sous l'onglet courant, le retour y ramène avant de quitter l'app.
     val tabsInUse: List<AppTab>
         get() = if (currentTab == startTab) listOf(startTab) else listOf(startTab, currentTab)

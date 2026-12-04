@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.view.WindowCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.kmptemplate.core.domain.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -17,7 +18,7 @@ import org.junit.runner.RunWith
 
 // Les icônes des barres système restent lisibles quand le thème de l'app diffère de celui du téléphone.
 @RunWith(AndroidJUnit4::class)
-class SystemBarsStyleTest {
+class PlatformAppearanceTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
@@ -30,7 +31,7 @@ class SystemBarsStyleTest {
     @Before
     fun setUp() {
         rule.runOnUiThread { rule.activity.enableEdgeToEdge() }
-        rule.setContent { SystemBarsStyle(darkTheme = dark) }
+        rule.setContent { PlatformAppearance(themeMode = ThemeMode.SYSTEM, darkTheme = dark) }
     }
 
     @Test

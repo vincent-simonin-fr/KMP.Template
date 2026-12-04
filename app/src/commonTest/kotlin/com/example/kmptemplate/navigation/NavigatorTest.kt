@@ -8,6 +8,7 @@ import com.example.kmptemplate.features.live.LiveRoute
 import com.example.kmptemplate.features.settings.SettingsRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // Règles de navigation (recette Navigation 3 « multiple back stacks ») : sans Compose, sur l'état seul.
 class NavigatorTest {
@@ -80,5 +81,16 @@ class NavigatorTest {
             selectTab(AppTab.HOME)
         }
         assertEquals(listOf(HomeRoute, SettingsRoute), navigator.stack(AppTab.HOME))
+    }
+
+    @Test
+    fun startTabMustHaveAStack() {
+        assertFailsWith<IllegalArgumentException> {
+            NavigationState(
+                startTab = AppTab.HOME,
+                currentTab = mutableStateOf(AppTab.HOME),
+                backStacks = mapOf(AppTab.LIVE to NavBackStack(LiveRoute))
+            )
+        }
     }
 }
