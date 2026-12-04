@@ -78,6 +78,7 @@ struct AppTabView: UIViewControllerRepresentable {
     private func icon(_ tab: AppTab) -> String {
         switch tab {
         case .home: return "ic_home"
+        case .music: return "ic_music"
         case .live: return "ic_live"
         case .library: return "ic_library"
         default:

@@ -46,6 +46,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.kmptemplate.features.home.HomeRoute
 import com.example.kmptemplate.features.library.LibraryRoute
 import com.example.kmptemplate.features.live.LiveRoute
+import com.example.kmptemplate.features.music.MusicRoute
 import com.example.kmptemplate.features.search.SearchRoute
 import com.example.kmptemplate.features.settings.SettingsRoute
 import kmptemplate.app.generated.resources.Res as AppRes
@@ -60,6 +61,7 @@ internal val navConfig = SavedStateConfiguration {
     serializersModule = SerializersModule {
         polymorphic(NavKey::class) {
             subclass(HomeRoute::class, HomeRoute.serializer())
+            subclass(MusicRoute::class, MusicRoute.serializer())
             subclass(LiveRoute::class, LiveRoute.serializer())
             subclass(SearchRoute::class, SearchRoute.serializer())
             subclass(LibraryRoute::class, LibraryRoute.serializer())
@@ -145,15 +147,15 @@ private fun RowScope.TabsBar(currentTab: AppTab, onTabSelect: (AppTab) -> Unit) 
         color = barBackground(),
         shadowElevation = BarElevation
     ) {
-        Row {
+        // Largeur selon le libellé, pas en parts égales : à quatre onglets, « Bibliothèque » serait coupé.
+        Row(horizontalArrangement = Arrangement.SpaceEvenly) {
             AppTab.entries.filter { it != AppTab.SEARCH }.forEach { tab ->
                 val selected = tab == currentTab
                 ShortNavigationBarItem(
                     selected = selected,
                     onClick = { onTabSelect(tab) },
                     icon = { TabIcon(tab, selected, contentDescription = null) },
-                    label = { Text(stringResource(tab.label)) },
-                    modifier = Modifier.weight(1f)
+                    label = { Text(stringResource(tab.label), maxLines = 1, softWrap = false) }
                 )
             }
         }

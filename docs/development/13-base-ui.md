@@ -335,3 +335,21 @@ Vérifié à l'écran : Android (Pixel 9 Pro), barre transformée et clavier ouv
 - XCUITest range le champ natif **à côté** de la barre d'onglets, pas dedans : on le cherche dans l'app et on vérifie son cadre.
 - Sur Android, `WindowInsets.ime.union(WindowInsets.navigationBars)` évite de compter deux fois la barre système quand le clavier est ouvert (`enableEdgeToEdge` est déjà en place).
 - Un test d'interface qui ouvre un onglet a besoin de son ViewModel dans Koin : `NoDefinitionFoundException` sinon (ici `libraryModule` et `FakeFavoriteRepository`).
+
+## Après 13f — Onglet Musique et nouvelles icônes
+
+Demandé par le développeur, sur le modèle de la barre Radio France : Accueil, **Musique**, Direct, Bibliothèque, et la recherche à part.
+
+| Fichier | Rôle |
+|---|---|
+| `features/music/` | Nouveau module (`template.kmp.feature`) : `MusicRoute`, `MusicScreen` (page vide) |
+| `settings.gradle.kts`, `app/build.gradle.kts` | Inclusion de `:features:music` |
+| `app/…/navigation/AppTab.kt`, `AppNavigation.kt` (`navConfig`), `AppEntryProvider.kt`, `strings.xml` | `AppTab.MUSIC` en deuxième position, route déclarée et associée à son écran, libellé `tab_music` |
+| `core/ui/…/drawable/` | `ic_music` (« music_note_2 », deux notes reliées), `ic_live` (« sensors » au lieu de « radio »), `ic_library` (« person » au lieu de « library_music »), Material Symbols Rounded graisse 300. « music_note_2 » et « sensors » n'ont pas de version pleine distincte : onglet sélectionné en graisse 600, comme la loupe |
+| `iosApp/iosApp/Assets.xcassets`, `AppTabView.swift` | Mêmes icônes recopiées en SVG, `ic_music` associé à l'onglet |
+
+Capsule Android : à quatre onglets en parts égales, « Bibliothèque » était coupé (vu sur capture) ; chaque onglet prend maintenant la largeur de son libellé, répartie par `Arrangement.SpaceEvenly`.
+
+Tests : `TabIconsTest` étendu à `ic_music` ; `TabLabelTest` (cinq libellés dans l'ordre) ; `TopBarTest` (Musique sans barre du haut) ; XCUITest `testMusicTabIsSecond`.
+
+À retenir : ajouter un onglet touche six endroits — le module, `settings.gradle.kts`, la dépendance d'`app`, `AppTab`, `navConfig` (sinon la pile n'est pas sauvegardée sur iOS) et `appEntryProvider` — plus l'icône côté Xcode (catalogue et `icon(tab)`). L'ordre de `AppTab` est l'ordre d'affichage sur les deux plateformes.

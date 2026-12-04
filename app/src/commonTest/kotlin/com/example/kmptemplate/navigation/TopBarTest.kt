@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.NavKey
 import com.example.kmptemplate.features.home.HomeRoute
 import com.example.kmptemplate.features.library.LibraryRoute
 import com.example.kmptemplate.features.live.LiveRoute
+import com.example.kmptemplate.features.music.MusicRoute
 import com.example.kmptemplate.features.search.SearchRoute
 import com.example.kmptemplate.features.settings.SettingsRoute
 import kotlin.test.Test
@@ -58,7 +59,7 @@ class TopBarTest {
 
     @Test
     fun otherRootsHaveNoBar() {
-        listOf(LiveRoute, SearchRoute, LibraryRoute).forEach {
+        listOf(MusicRoute, LiveRoute, SearchRoute, LibraryRoute).forEach {
             assertNull(barOf(it), "$it")
         }
     }

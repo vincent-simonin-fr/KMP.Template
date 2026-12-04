@@ -9,6 +9,8 @@ import com.example.kmptemplate.features.library.LibraryRoute
 import com.example.kmptemplate.features.library.ui.LibraryScreen
 import com.example.kmptemplate.features.live.LiveRoute
 import com.example.kmptemplate.features.live.ui.LiveScreen
+import com.example.kmptemplate.features.music.MusicRoute
+import com.example.kmptemplate.features.music.ui.MusicScreen
 import com.example.kmptemplate.features.search.SearchRoute
 import com.example.kmptemplate.features.search.ui.SearchScreen
 import com.example.kmptemplate.features.settings.SettingsRoute
@@ -21,6 +23,7 @@ internal fun appEntryProvider(searchQuery: () -> String): (NavKey) -> NavEntry<N
     entryProvider {
         entry<HomeRoute> { HomeScreen() }
         entry<SettingsRoute> { SettingsScreen() }
+        entry<MusicRoute> { MusicScreen() }
         entry<LiveRoute> { LiveScreen() }
         entry<SearchRoute> { SearchScreen(query = searchQuery()) }
         entry<LibraryRoute> { LibraryScreen() }

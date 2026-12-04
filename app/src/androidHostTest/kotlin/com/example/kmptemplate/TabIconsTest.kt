@@ -39,7 +39,7 @@ class TabIconsTest {
         Regex("""\s$name="([^"]+)"""").find(text)?.groupValues?.get(1) ?: error("$name absent")
 
     private companion object {
-        val ICONS = listOf("home", "live", "library").flatMap {
+        val ICONS = listOf("home", "music", "live", "library").flatMap {
             listOf("ic_$it", "ic_${it}_filled")
         }
     }

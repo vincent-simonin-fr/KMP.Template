@@ -46,6 +46,7 @@ include(":core:ui")
 include(":core:testing")
 
 include(":features:home")
+include(":features:music")
 include(":features:live")
 include(":features:search")
 include(":features:library")

@@ -15,6 +15,14 @@ final class AppTabUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Recherche"].waitForExistence(timeout: 15))
     }
 
+    // Musique est le deuxième onglet, entre Accueil et Direct.
+    func testMusicTabIsSecond() {
+        let music = app.tabBars.buttons["Musique"]
+        XCTAssertTrue(music.waitForExistence(timeout: 15))
+        XCTAssertLessThan(app.tabBars.buttons["Accueil"].frame.minX, music.frame.minX)
+        XCTAssertLessThan(music.frame.minX, app.tabBars.buttons["Direct"].frame.minX)
+    }
+
     // Recherche détachée des autres onglets (bouton rond à droite) : un écart la sépare du dernier onglet de la capsule.
     func testSearchTabIsSetApart() {
         let search = app.tabBars.buttons["Recherche"]

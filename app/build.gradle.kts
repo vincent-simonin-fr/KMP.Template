@@ -34,6 +34,7 @@ kotlin {
             implementation(projects.core.infrastructure.repository)
             implementation(projects.core.ui)
             implementation(projects.features.home)
+            implementation(projects.features.music)
             implementation(projects.features.live)
             implementation(projects.features.search)
             implementation(projects.features.library)
