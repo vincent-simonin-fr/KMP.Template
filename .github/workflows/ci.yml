@@ -102,7 +102,7 @@ jobs:
       # et sur les grands formats la barre d'onglets n'est pas en bas
       - name: App Xcode et tests d'interface
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,re,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if re.fullmatch(r'iPhone \d+', x['name'])), ''))")
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,re,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if re.fullmatch(r'iPhone \d+', x['name'])), ''))")
           : "${UDID:?Aucun simulateur « iPhone <numéro> » sur ce runner}"
           xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination "id=$UDID" \
             -resultBundlePath build/ios-ui-tests.xcresult CODE_SIGNING_ALLOWED=NO
