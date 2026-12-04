@@ -98,7 +98,7 @@ Vérifié à l'écran sur Android : Réglages ↔ Accueil, position de Direct co
 
 ## 13c — Barre d'onglets native iOS
 
-Plan : [docs/plans/2026-12-03-13c-ios-tab-bar.md](../plans/2026-12-03-13c-ios-tab-bar.md).
+Plans : [docs/plans/2026-12-03-13c-ios-tab-bar.md](../plans/2026-12-03-13c-ios-tab-bar.md), puis [docs/plans/2026-12-04-13c-top-bar.md](../plans/2026-12-04-13c-top-bar.md) (icônes monochromes, barre du haut native).
 
 ### Concept
 
@@ -111,11 +111,14 @@ Sur iOS, la barre d'onglets est la vraie barre du système (`UITabBarController`
 |---|---|
 | `app/…/AppRoot.kt` | Racine commune à chaque arbre Compose : lit le réglage de thème, appelle `PlatformAppearance`, puis `AppTheme` |
 | `app/…/PlatformAppearance.kt` (+ `.android.kt`, `.ios.kt`) | Ex-`SystemBarsStyle`, reçoit aussi le `ThemeMode`. iOS : `overrideUserInterfaceStyle` sur les fenêtres (`SYSTEM` → `.unspecified`, `LIGHT` → `.light`, `DARK` → `.dark`) |
-| `app/…/navigation/AppEntryProvider.kt` | Table route → écran partagée par Android et iOS |
-| `app/…/navigation/TabNavigation.kt` | Pile d'un seul onglet, dans un `Scaffold` sans barre (marge de sécurité, barre native comprise) |
+| `app/…/navigation/AppEntryProvider.kt` | Table route → écran partagée par Android et iOS ; `appEntryProvider()` sans paramètre : les écrans n'ont plus de rappels de navigation |
+| `app/…/navigation/TopBar.kt` | `TopBar(title, onBack, onOpenSettings)` (publique, lue par Swift) ; `topBarFor(key, navigator)` décrit la barre de chaque écran, à côté de la table route → écran ; `rememberTopBar(navigator)` la recalcule seulement quand l'écran du haut change |
+| `app/…/navigation/AppTopBar.kt` | Android : `TopAppBar` Material dessiné depuis une `TopBar` (rien si `null`), dans le `Scaffold` d'`AppNavigation` |
+| `features/home/…/HomeScreen.kt`, `features/settings/…/SettingsScreen.kt` | Sans barre ni rappel de navigation : l'engrenage et le retour sont dans la barre du haut dessinée par `app` |
+| `app/…/navigation/TabNavigation.kt` | Pile d'un seul onglet, dans un `Scaffold` sans barre (marge de sécurité, barres natives comprises) ; envoie la `TopBar` de l'écran du haut à Swift par `onTopBarChange` (`LaunchedEffect` + `rememberUpdatedState`) |
 | `NavigationState.kt` | Refuse un onglet de départ ou courant sans pile (`require`) |
-| `app/iosMain/…/TabViewController.kt` | `TabViewController(tab)` : `ComposeUIViewController { AppRoot { TabNavigation(tab) } }` |
-| `iosApp/iosApp/AppTabView.swift` | `UIViewControllerRepresentable` d'un `UITabBarController` (remplace `ContentView` et `MainViewController`) : un `UITab` par `AppTab` (`image` en contour, `selectedImage` pleine à partir d'iOS 26.1), Recherche en `UISearchTab` ; teinte `.label` (noir en clair, blanc en sombre) |
+| `app/iosMain/…/TabViewController.kt` | `TabViewController(tab, onTopBarChange)` : `ComposeUIViewController { AppRoot { TabNavigation(tab, onTopBarChange) } }` |
+| `iosApp/iosApp/AppTabView.swift` | `UIViewControllerRepresentable` d'un `UITabBarController` (remplace `ContentView` et `MainViewController`) : un `UITab` par `AppTab` (`image` en contour, `selectedImage` pleine à partir d'iOS 26.1), Recherche en `UISearchTab` ; teinte `.label` (noir en clair, blanc en sombre). Chaque onglet est un `UINavigationController` dont la racine est le contrôleur Compose : la `TopBar` reçue règle son `navigationItem` (titre, bouton `chevron.backward` « Retour », bouton `gearshape` « Réglages ») et masque la barre quand elle vaut `nil` |
 | `iosApp/iosApp/iOSApp.swift` | `AppTabView().ignoresSafeArea()` : la barre et les racines Compose gèrent les zones sûres |
 | `Assets.xcassets/ic_{home,live,library}[_filled].imageset` | Les 6 icônes Material d'onglet de `core/ui`, en SVG (même tracé, `viewBox` 0 0 960 960, 30 pt), vectorielles et teintées par le système (`template`) |
 | `project.pbxproj` | Région de développement `fr` ; cible de tests d'interface `iosAppUITests` |
@@ -130,20 +133,29 @@ Sur iOS, la barre d'onglets est la vraie barre du système (`UITabBarController`
 | Icônes iOS différentes de celles d'Android, ou non teintées | `TabIconsTest` : tracé et `viewBox` de chaque SVG identiques au XML de `core/ui`, catalogue en vectoriel `template` | JVM (Gradle) |
 | « Système » qui fige le thème | `UserInterfaceStyleTest` | simulateur iOS (Gradle) |
 | État à un onglet mal formé | `NavigatorTest.startTabMustHaveAStack` | JVM, iOS, émulateur |
-| Réglages hors de l'onglet Accueil, retour cassé | `TabNavigationUiTest` (Compose) | simulateur iOS (Gradle) |
+| Barre du haut fausse (engrenage sur Réglages, retour absent, barre sur Direct) | `TopBarTest` | JVM, iOS |
+| Engrenage ou retour Android sans effet | `AppNavigationUiTest.settingsOpensFromTopBarAndGoesBack` (Compose) | simulateur iOS (Gradle) |
+| Swift qui reçoit une barre périmée, Réglages hors de l'onglet Accueil | `TabNavigationUiTest.reportsTopBarOfTopScreen` (Compose) | simulateur iOS (Gradle) |
 | Libellé de recherche en anglais | `testSearchTabUsesFrenchSystemLabel` (XCUITest) | simulateur iOS (Xcode, CI) |
-| État perdu en changeant d'onglet natif | `testTabKeepsStateAcrossTabs` | simulateur iOS (Xcode, CI) |
-| Réglages hors de la pile Accueil, barre masquée | `testSettingsStacksInHomeTab` | simulateur iOS (Xcode, CI) |
+| État perdu en changeant d'onglet natif, barre du haut vide sur Direct | `testTabKeepsStateAcrossTabs` | simulateur iOS (Xcode, CI) |
+| Réglages hors de la pile Accueil, barre masquée, boutons du haut non natifs ou mal affichés | `testSettingsStacksInHomeTab` (boutons cherchés dans `app.navigationBars`) | simulateur iOS (Xcode, CI) |
 | Pas de geste de retour | `testEdgeSwipeGoesBack` | simulateur iOS (Xcode, CI) |
 | Écran de lancement d'une autre couleur que l'app (palette modifiée, clé retirée) | `LaunchScreenColorTest` | JVM (Gradle) |
 
 `LaunchScreenColorTest` et `TabIconsTest` lisent des fichiers hors du module `app` (projet Xcode, icônes de `core/ui`) : ils sont déclarés en entrées de `testAndroidHostTest` dans `app/build.gradle.kts`.
 
-Vérifié par mutation : région de développement `en` → `testSearchTabUsesFrenchSystemLabel` échoue ; une coordonnée changée dans un SVG → `TabIconsTest` échoue, sans `--rerun`. Avant la barre native, 3 des 4 tests XCUITest échouaient (le geste de retour marchait déjà).
+Vérifié par mutation : région de développement `en` → `testSearchTabUsesFrenchSystemLabel` échoue ; barre du haut jamais masquée → `testTabKeepsStateAcrossTabs` échoue ; une coordonnée changée dans un SVG → `TabIconsTest` échoue, sans `--rerun`. Avant la barre native, 3 des 4 tests XCUITest échouaient (le geste de retour marchait déjà).
 Vérifié à l'écran (simulateur iPhone 17, iOS 27.2) : barre Liquid Glass ; dans Réglages, Clair et Sombre changent l'app, la barre native et la barre d'état ; Système rend la main au simulateur. Icônes : maison pleine sur pastille grise, Direct et Bibliothèque en contour, à la taille de la loupe du système, en clair et en sombre.
 Les tests d'interface vérifient aussi qu'Accueil quitte l'écran à l'ouverture de Réglages (sinon les tests de retour passeraient même si le retour ne faisait rien). Un onglet Kotlin sans icône, ou un nom d'icône absent du catalogue, arrête l'app en Debug (`assertionFailure`, `assert`) : les tests d'interface échouent au lieu d'afficher un onglet sans icône. Vérifié par mutation : faute de frappe dans le nom de l'icône pleine → sans le contrôle les tests passent, avec le contrôle ils échouent.
 
 Corrigé après relecture : chaque racine iOS appliquait « Système » à toute la fenêtre avant d'avoir lu le réglage. À la première ouverture d'un onglet, la barre et les autres onglets passaient une image (16 ms mesurées) dans le mode du téléphone. `AppRoot` n'appelle plus `PlatformAppearance` avant la lecture. Vérifié par un journal temporaire des styles écrits : « SYSTEM » avant la correction, plus rien après.
+
+### Barre du haut
+
+Voulu : sur iOS, une barre du haut native (bouton Liquid Glass) ; sur Android, la barre Material ; décrite une seule fois. Les écrans ne dessinent plus de barre : `app` décrit celle de chaque écran (`topBarFor`), comme il décide déjà de la navigation. Android la dessine (`AppTopBar`) ; iOS la reçoit (`onTopBarChange`) et la confie à UIKit. La pile reste en Kotlin (Navigation 3) : le `UINavigationController` ne contient qu'un seul contrôleur et sert uniquement à afficher la barre.
+Équivalent .NET : en WPF, une barre de commandes dans la fenêtre principale, liée à la vue courante, plutôt qu'une barre dans chaque vue.
+
+Vérifié à l'écran (simulateur iPhone 17, iOS 27.2, clair et sombre) : engrenage Liquid Glass en haut à droite d'Accueil, contenu dessous ; Réglages avec titre centré et bouton retour ; Direct sans barre vide, liste visible. Sur l'émulateur Android (Pixel 9 Pro) : Accueil → engrenage → Réglages → Retour, même rendu qu'avant (barre Material). Non vérifié : le rendu d'iOS 18.2 à 26.0 (barre classique, sans Liquid Glass).
 
 ### Icônes de la barre iOS
 
@@ -186,6 +198,8 @@ Décision : garder Sentry complet et afficher un **écran de lancement aux coule
 - Un test d'interface instable se diagnostique par comparaison (même suite, une seule différence, plusieurs passages) et par journaux, avant de toucher aux attentes. Une pause de 165 s au milieu d'un test venait de la mise en veille du Mac (`pmset -g log`), pas de l'app.
 - Un schéma Xcode local (`xcuserdata`, non versionné) masque le schéma partagé du même nom : `xcodebuild` dit alors « not configured for the test action ». Il faut le supprimer pour que le schéma partagé s'applique.
 - Le geste de retour de Navigation 3 marche sur iOS sans réglage (bord gauche).
+- Kotlin/Native exporte un `() -> Unit` comme une closure Swift ordinaire `() -> Void` (et non une closure qui renvoie `KotlinUnit`) : `bar.onBack` s'appelle directement dans un `UIAction`.
+- La mise en veille du Mac pendant un test Compose peut aussi le faire échouer sur `UncompletedCoroutinesError` (délai d'une minute dépassé) : relancer avant de chercher dans le code.
 - En 13c, le contenu s'arrête au-dessus de la barre ; il passera dessous, avec le flou, en 13d.
 - L'écran de lancement suit le mode clair/sombre du **téléphone** : le réglage de thème de l'app n'est pas encore lu à ce moment-là.
 - Une bibliothèque système liée sans être utilisée au démarrage coûte quand même au lancement : `dyld` la charge avant `main`.

@@ -7,14 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -23,41 +19,28 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.kmptemplate.core.domain.ThemeMode
-import kmptemplate.core.ui.generated.resources.Res
-import kmptemplate.core.ui.generated.resources.ic_arrow_back
-import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
+// Titre et retour : barre du haut, dessinée par app.
 @Composable
-fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
+fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
     val state by viewModel.collectAsState()
     SettingsContent(
         state,
         onThemeSelect = viewModel::onThemeSelected,
-        onBack = onBack,
         onSendTestError = viewModel::sendTestError
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsContent(
     state: SettingsState,
     onThemeSelect: (ThemeMode) -> Unit,
-    onBack: () -> Unit,
     onSendTestError: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text("Réglages") },
-            navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = "Retour")
-                }
-            }
-        )
         Text(
             "Thème",
             style = MaterialTheme.typography.titleMedium,
@@ -101,7 +84,6 @@ private fun SettingsContentPreview() {
     SettingsContent(
         SettingsState(ThemeMode.DARK),
         onThemeSelect = {},
-        onBack = {},
         onSendTestError = {}
     )
 }

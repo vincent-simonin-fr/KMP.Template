@@ -20,6 +20,7 @@ final class AppTabUITests: XCTestCase {
         XCTAssertTrue(counter.waitForExistence(timeout: 15))
         counter.tap()
         app.tabBars.buttons["Direct"].tap()
+        XCTAssertFalse(app.navigationBars.firstMatch.exists) // Direct n'a pas de barre du haut : pas de barre vide
         app.tabBars.buttons["Accueil"].tap()
         XCTAssertTrue(app.buttons["Clicked 1 times"].waitForExistence(timeout: 5))
     }
@@ -27,11 +28,13 @@ final class AppTabUITests: XCTestCase {
     func testSettingsStacksInHomeTab() {
         openSettings()
         XCTAssertTrue(app.tabBars.firstMatch.exists) // la barre reste visible dans le sous-écran
+        XCTAssertFalse(app.navigationBars.buttons["Réglages"].exists) // pas d'engrenage sur Réglages
         app.tabBars.buttons["Direct"].tap()
         app.tabBars.buttons["Accueil"].tap()
         XCTAssertTrue(app.staticTexts["Thème"].waitForExistence(timeout: 5)) // Réglages reste dans la pile Accueil
-        app.buttons["Retour"].tap()
+        app.navigationBars.buttons["Retour"].tap()
         XCTAssertTrue(app.buttons["Clicked 0 times"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars.buttons["Réglages"].waitForExistence(timeout: 5)) // engrenage revenu
     }
 
     func testEdgeSwipeGoesBack() {
@@ -43,7 +46,8 @@ final class AppTabUITests: XCTestCase {
     }
 
     private func openSettings() {
-        let settings = app.buttons["Réglages"]
+        // Bouton de la barre de navigation native, pas un bouton dessiné par Compose.
+        let settings = app.navigationBars.buttons["Réglages"]
         XCTAssertTrue(settings.waitForExistence(timeout: 15))
         settings.tap()
         XCTAssertTrue(app.staticTexts["Thème"].waitForExistence(timeout: 5))

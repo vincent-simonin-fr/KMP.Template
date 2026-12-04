@@ -35,16 +35,17 @@ internal val navConfig = SavedStateConfiguration {
     }
 }
 
-// Android : piles de navigation (une par onglet) et barre du bas. Table route → écran : appEntryProvider.
+// Android : piles de navigation (une par onglet), barres du haut et du bas. Table route → écran : appEntryProvider.
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val state = rememberNavigationState(startTab = AppTab.HOME, tabs = AppTab.entries)
     val navigator = remember(state) { Navigator(state) }
 
-    val entryProvider = remember(navigator) { appEntryProvider(navigator) }
+    val entryProvider = remember { appEntryProvider() }
 
     Scaffold(
         modifier = modifier,
+        topBar = { AppTopBar(rememberTopBar(navigator)) },
         bottomBar = { AppBottomBar(state.currentTab, onTabSelect = navigator::selectTab) }
     ) { padding ->
         NavDisplay(

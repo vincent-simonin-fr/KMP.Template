@@ -22,7 +22,7 @@ struct AppTabView: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UITabBarController, context: Context) {}
 
     private func makeTab(_ tab: AppTab) -> UITab {
-        let content: (UITab) -> UIViewController = { _ in TabViewControllerKt.TabViewController(tab: tab) }
+        let content: (UITab) -> UIViewController = { _ in makeContent(tab) }
         if tab == .search {
             return UISearchTab(viewControllerProvider: content)
         }
@@ -31,6 +31,28 @@ struct AppTabView: UIViewControllerRepresentable {
             item.selectedImage = image("\(icon(tab))_filled")
         }
         return item
+    }
+
+    // Barre du haut native (doc Apple UINavigationController, UINavigationItem, UIBarButtonItem) : décrite par
+    // Kotlin (TopBar) pour l'écran du haut de la pile Compose ; la pile elle-même reste en Kotlin (Navigation 3).
+    private func makeContent(_ tab: AppTab) -> UIViewController {
+        let navigation = UINavigationController()
+        let root = TabViewControllerKt.TabViewController(tab: tab) { [weak navigation] bar in
+            guard let navigation, let root = navigation.viewControllers.first else { return }
+            navigation.setNavigationBarHidden(bar == nil, animated: false)
+            root.navigationItem.title = bar?.title
+            root.navigationItem.leftBarButtonItem = bar?.onBack.map { button("chevron.backward", "Retour", $0) }
+            root.navigationItem.rightBarButtonItem = bar?.onOpenSettings.map { button("gearshape", "Réglages", $0) }
+        }
+        root.navigationItem.largeTitleDisplayMode = .never
+        navigation.viewControllers = [root]
+        return navigation
+    }
+
+    private func button(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> UIBarButtonItem {
+        let button = UIBarButtonItem(image: UIImage(systemName: symbol), primaryAction: UIAction { _ in action() })
+        button.accessibilityLabel = label
+        return button
     }
 
     // Nom absent du catalogue : arrêt en Debug (tests compris) plutôt qu'un onglet sans icône.
