@@ -1,6 +1,6 @@
 # 13 — Base UI
 
-Conception : [docs/specs/2026-12-03-base-ui-design.md](../specs/2026-12-03-base-ui-design.md). Étape découpée en 13a (thème), 13b (Koin au lancement, navigation par piles, barre d'état), 13c (barre native iOS), 13d (capsule Android, marges, recherche), 13e (textes centralisés, à faire).
+Conception : [docs/specs/2026-12-03-base-ui-design.md](../specs/2026-12-03-base-ui-design.md). Étape découpée en 13a (thème), 13b (Koin au lancement, navigation par piles, barre d'état), 13c (barre native iOS), 13d (capsule Android, marges, recherche), 13e (textes centralisés).
 
 ## 13a — Thème centralisé
 
@@ -250,3 +250,41 @@ Vérifié à l'écran, Android (Pixel 9 Pro, clair et sombre) et iOS (iPhone 17,
 - XCUITest ne voit pas un champ Compose comme un `TextField` : on le touche par son texte d'indication.
 - Une valeur implicite (`CompositionLocal`) n'est visible que par ce qui est composé **dans** son `CompositionLocalProvider` : une fonction qui en fournit une doit envelopper le contenu (motif « slot », lambda `content`), comme `Scaffold` ou `MaterialTheme`. Équivalent .NET : un `ContentControl` qui donne un contexte à son enfant.
 - Remplacer un composant Material par une mise en page maison peut perdre son accessibilité : relire ses modificateurs de sémantique (`selectableGroup`, rôles) dans son code source.
+
+## 13e — Textes centralisés
+
+Plan : [docs/plans/2026-12-04-13e-strings.md](../plans/2026-12-04-13e-strings.md).
+
+### Concept
+
+Les textes de l'interface sortent du code, dans un fichier de ressources par module : `composeResources/values/strings.xml` (doc Compose Multiplatform « Localizing strings »). Le plugin Compose génère une classe `Res` par module (`kmptemplate.<chemin du module>.generated.resources.Res`) ; un composable lit un texte par `stringResource(Res.string.x)`, avec arguments au besoin (`%1$d`, `%1$s`). Français seul pour l'instant : ajouter une langue = ajouter un dossier `values-xx`, sans toucher au code.
+Équivalent .NET : les fichiers `.resx` et `IStringLocalizer`, un fichier par assembly.
+
+### Ce qu'on a fait
+
+| Fichier | Rôle |
+|---|---|
+| `*/src/commonMain/composeResources/values/strings.xml` | Un par module : `app` (onglets, Retour, Réglages), `core/ui` (favoris), `features/home`, `live`, `library`, `search`, `settings`. Clés sans préfixe de module (chaque module a son `Res`) |
+| Écrans des features, `StationListItem` | `stringResource(…)` à la place des textes en dur ; `ThemeMode.label` en `StringResource` dans Réglages |
+| `features/live/…/LiveState.kt`, `LiveViewModel.kt`, `LiveScreen.kt` | `LiveState.Error` devient un `data object`, sans message : le texte de l'exception (« Unable to resolve host… » sur Android) ne s'affiche plus, l'écran montre « Impossible de charger les stations » |
+| `app/…/navigation/AppTab.kt` | `AppTab.label` devient une `StringResource` ; la barre Android la lit par `stringResource` |
+| `app/src/iosMain/…/navigation/TabLabel.kt` | `tabLabel(tab): String = runBlocking { getString(tab.label) }` : libellé d'onglet pour Swift, qui construit ses `UITab` d'un coup, sans coroutine |
+| `app/…/navigation/TopBar.kt` | `TopBar(title, back: BarButton?, settings: BarButton?)`, `BarButton(label, onClick)` : le bouton porte son libellé. `rememberTopBar` lit les libellés et les passe à `topBarFor(key, navigator, back, settings)`, qui reste testable sans Compose |
+| `app/…/navigation/AppTopBar.kt`, `iosApp/iosApp/AppTabView.swift` | Description des boutons (TalkBack, VoiceOver) et titres d'onglets lus depuis Kotlin : plus aucun texte dans Swift |
+
+### Tests ajoutés
+
+| Risque | Test | Où il tourne |
+|---|---|---|
+| Onglets iOS sans libellé (ressource introuvable depuis Swift) | `TabLabelTest` : les quatre libellés, dans l'ordre | simulateur iOS (Gradle) |
+| Bouton de la barre du haut sans description ou sans action | `TopBarTest` adapté à `BarButton` (libellé et `onClick`) | JVM et simulateur iOS |
+| Texte perdu en route | Les tests existants cherchent déjà les textes français : `AppNavigationUiTest`, `TabNavigationUiTest`, `LiveViewModelTest`, XCUITest | simulateur iOS, émulateur, Xcode |
+
+Vérifié : `git grep` ne trouve plus de texte d'interface en dur ; capture Android de Réglages (titre, Thème, modes, onglets).
+
+### À retenir
+
+- `getString` (hors composable) est `suspend` : le fichier de ressources est lu à la demande. Sur iOS, `runBlocking` est sans risque ici (pas de changement de thread) et coûte ~2 ms pour les 4 libellés en Release (11,8 ms au premier lancement après installation) ; le développeur l'a préféré à une lecture asynchrone (libellés en retard d'une image) et au catalogue de textes Xcode (deux copies).
+- Dans un test sans interface, le premier `getString` peut prendre ~5 s : il lit l'environnement système (`UIScreen`), lent à la première demande dans un simulateur sans écran. Sans effet dans l'app.
+- Un ViewModel ne fabrique pas de texte : il expose un état, l'écran choisit le texte. Et le message d'une exception n'est pas un texte d'interface : technique, en anglais, il échappe à `strings.xml` (trouvé à la relecture, `LiveState.Error` a perdu son message).
+- Deux `Res` dans un même fichier (icône de `core/ui`, texte de la feature) : un alias d'import (`Res as SearchRes`) les distingue.

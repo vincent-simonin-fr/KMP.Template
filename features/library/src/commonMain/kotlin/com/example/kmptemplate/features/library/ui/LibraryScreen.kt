@@ -15,6 +15,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.kmptemplate.core.domain.Station
 import com.example.kmptemplate.core.ui.LocalContentPadding
 import com.example.kmptemplate.core.ui.StationListItem
+import kmptemplate.features.library.generated.resources.Res
+import kmptemplate.features.library.generated.resources.empty
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
@@ -30,7 +33,7 @@ fun LibraryContent(state: LibraryState, onRemove: (String) -> Unit, modifier: Mo
     val padding = LocalContentPadding.current
     if (favorites.isEmpty()) {
         Box(modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-            Text("Aucun favori : ajoutez-en depuis Direct")
+            Text(stringResource(Res.string.empty))
         }
         return
     }

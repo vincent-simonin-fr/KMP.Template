@@ -17,7 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.example.kmptemplate.core.ui.LocalContentPadding
 import kmptemplate.core.ui.generated.resources.Res
 import kmptemplate.core.ui.generated.resources.ic_search
+import kmptemplate.features.search.generated.resources.Res as SearchRes
+import kmptemplate.features.search.generated.resources.empty
+import kmptemplate.features.search.generated.resources.hint
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 // Coquille : champ de saisie et état vide, sans recherche réelle (étape suivante).
 // Pas de ViewModel tant qu'il n'y a pas de logique : le texte saisi est un état d'élément d'interface,
@@ -28,14 +32,14 @@ fun SearchScreen(modifier: Modifier = Modifier) {
         OutlinedTextField(
             state = rememberTextFieldState(),
             modifier = Modifier.fillMaxWidth().padding(16.dp),
-            placeholder = { Text("Rechercher une station") },
+            placeholder = { Text(stringResource(SearchRes.string.hint)) },
             leadingIcon = {
                 Icon(painterResource(Res.drawable.ic_search), contentDescription = null)
             },
             lineLimits = TextFieldLineLimits.SingleLine
         )
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Tapez le nom d'une station")
+            Text(stringResource(SearchRes.string.empty))
         }
     }
 }

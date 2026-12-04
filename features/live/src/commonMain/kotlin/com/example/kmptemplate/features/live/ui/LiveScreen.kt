@@ -19,6 +19,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.kmptemplate.core.domain.Station
 import com.example.kmptemplate.core.ui.LocalContentPadding
 import com.example.kmptemplate.core.ui.StationListItem
+import kmptemplate.features.live.generated.resources.Res
+import kmptemplate.features.live.generated.resources.load_error
+import kmptemplate.features.live.generated.resources.retry
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
@@ -44,13 +48,13 @@ fun LiveContent(
             CircularProgressIndicator()
         }
 
-        is LiveState.Error -> Column(
+        LiveState.Error -> Column(
             modifier.fillMaxSize().padding(padding),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Impossible de charger les stations : ${state.message}")
-            Button(onClick = onRetry) { Text("Réessayer") }
+            Text(stringResource(Res.string.load_error))
+            Button(onClick = onRetry) { Text(stringResource(Res.string.retry)) }
         }
 
         is LiveState.Content -> LazyColumn(modifier.fillMaxSize(), contentPadding = padding) {

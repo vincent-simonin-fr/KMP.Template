@@ -35,6 +35,7 @@ import com.example.kmptemplate.features.settings.SettingsRoute
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 // Toutes les routes de l'app. Sur iOS, pas de réflexion : chaque route doit être déclarée ici pour que les piles soient sauvegardées.
 internal val navConfig = SavedStateConfiguration {
@@ -100,7 +101,7 @@ private fun AppBottomBar(currentTab: AppTab, onTabSelect: (AppTab) -> Unit) {
                         selected = selected,
                         onClick = { onTabSelect(tab) },
                         icon = { TabIcon(tab, selected, contentDescription = null) },
-                        label = { Text(tab.label) },
+                        label = { Text(stringResource(tab.label)) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -117,7 +118,8 @@ private fun AppBottomBar(currentTab: AppTab, onTabSelect: (AppTab) -> Unit) {
             shadowElevation = BarElevation
         ) {
             Box(contentAlignment = Alignment.Center) {
-                TabIcon(AppTab.SEARCH, searchSelected, contentDescription = AppTab.SEARCH.label)
+                val label = stringResource(AppTab.SEARCH.label)
+                TabIcon(AppTab.SEARCH, searchSelected, contentDescription = label)
             }
         }
     }

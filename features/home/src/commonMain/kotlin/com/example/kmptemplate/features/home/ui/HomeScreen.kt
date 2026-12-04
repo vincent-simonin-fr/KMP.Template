@@ -15,8 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.kmptemplate.core.ui.LocalContentPadding
 import kmptemplate.features.home.generated.resources.Res
+import kmptemplate.features.home.generated.resources.clicked
 import kmptemplate.features.home.generated.resources.compose_multiplatform
+import kmptemplate.features.home.generated.resources.greeting
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
@@ -38,7 +41,7 @@ fun HomeContent(state: HomeState, onToggle: () -> Unit, modifier: Modifier = Mod
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Button(onClick = { onToggle() }) {
-            Text("Clicked ${state.count} times")
+            Text(stringResource(Res.string.clicked, state.count))
         }
         AnimatedVisibility(state.showContent) {
             Column(
@@ -46,7 +49,7 @@ fun HomeContent(state: HomeState, onToggle: () -> Unit, modifier: Modifier = Mod
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Image(painterResource(Res.drawable.compose_multiplatform), null)
-                Text("Compose: ${state.greeting}")
+                Text(stringResource(Res.string.greeting, state.greeting))
             }
         }
     }

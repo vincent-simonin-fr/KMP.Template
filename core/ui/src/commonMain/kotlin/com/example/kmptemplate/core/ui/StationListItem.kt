@@ -11,9 +11,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kmptemplate.core.ui.generated.resources.Res
+import kmptemplate.core.ui.generated.resources.favorite_add
+import kmptemplate.core.ui.generated.resources.favorite_remove
 import kmptemplate.core.ui.generated.resources.ic_favorite
 import kmptemplate.core.ui.generated.resources.ic_favorite_filled
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 // Ligne d'une station (logo, nom, tags, cœur), partagée par Direct et Bibliothèque.
 // Paramètres simples plutôt que Station : le design system ne dépend pas du domaine.
@@ -27,7 +30,8 @@ fun StationListItem(
     modifier: Modifier = Modifier
 ) {
     val favoriteIcon = if (isFavorite) Res.drawable.ic_favorite_filled else Res.drawable.ic_favorite
-    val favoriteLabel = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris"
+    val favoriteLabel =
+        stringResource(if (isFavorite) Res.string.favorite_remove else Res.string.favorite_add)
     ListItem(
         modifier = modifier,
         headlineContent = { Text(name) },

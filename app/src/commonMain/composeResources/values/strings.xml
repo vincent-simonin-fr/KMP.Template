@@ -1,0 +1,8 @@
+<resources>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_live">Direct</string>
+    <string name="tab_search">Recherche</string>
+    <string name="tab_library">Bibliothèque</string>
+    <string name="back">Retour</string>
+    <string name="settings">Réglages</string>
+</resources>

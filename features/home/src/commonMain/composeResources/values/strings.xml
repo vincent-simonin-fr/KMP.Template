@@ -1,0 +1,4 @@
+<resources>
+    <string name="clicked">Clicked %1$d times</string>
+    <string name="greeting">Compose: %1$s</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="favorite_add">Ajouter aux favoris</string>
+    <string name="favorite_remove">Retirer des favoris</string>
+</resources>

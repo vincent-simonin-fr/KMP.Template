@@ -163,12 +163,12 @@ Décidé par le développeur après 13c, à faire après 13d. But : préparer l'
   - `app` : `tab_home`, `tab_live`, `tab_search`, `tab_library`, `back`, `settings` ;
   - `core/ui` : `favorite_add`, `favorite_remove` ;
   - `features/home` : `clicked` (« Clicked %1$d times »), `greeting` (« Compose: %1$s ») ;
-  - `features/live` : `load_error` (« Impossible de charger les stations : %1$s »), `network_error`, `retry` ;
-  - `features/library` : `empty` ; `features/search` : `title` ;
+  - `features/live` : `load_error` (« Impossible de charger les stations »), `retry` ;
+  - `features/library` : `empty` ; `features/search` : `hint`, `empty` (au lieu de `title` : l'écran est devenu une coquille avec champ en 13d) ;
   - `features/settings` : `theme`, `theme_system`, `theme_light`, `theme_dark`, `send_test_error`.
 - `AppTab.label` devient une `StringResource`. Swift lit les libellés d'onglets par `tabLabel(tab)` (`iosMain`, `runBlocking { getString(…) }`). Mesuré dans l'app en Release sur simulateur : ~2 ms pour les 4 libellés (11,8 ms au premier lancement après installation) ; le fichier lu reste en cache pour Compose. Choisi par le développeur contre la lecture asynchrone (libellés en retard d'une image) et le catalogue Xcode (deux copies).
 - `TopBar(title, back: BarButton?, settings: BarButton?)` avec `BarButton(label, onClick)` : Swift ne contient plus de texte. `rememberTopBar` lit les libellés (`stringResource`) et les passe à `topBarFor`, qui reste testable sans Compose.
-- `LiveState.Error(message: String?)` : le repli « Erreur réseau » passe du ViewModel à l'écran.
+- `LiveState.Error` sans message (décidé après relecture) : le texte de l'exception, technique et en anglais, ne s'affiche plus ; l'écran a son propre texte.
 - Hors périmètre : `sayHello` et le nom de plateforme (domaine de démo), messages pour le développeur (exceptions, `assert`), données d'aperçu.
 - Tests : les tests existants cherchent déjà les textes français (simulateur iOS, émulateur, XCUITest) ; `TopBarTest` adapté à `BarButton`.
 

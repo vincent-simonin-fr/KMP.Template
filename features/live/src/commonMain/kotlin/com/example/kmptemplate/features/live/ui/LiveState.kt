@@ -7,5 +7,7 @@ sealed interface LiveState {
     data object Loading : LiveState
     data class Content(val stations: List<Station>, val favoriteIds: Set<String> = emptySet()) :
         LiveState
-    data class Error(val message: String) : LiveState
+
+    // Sans message : le texte de l'exception (technique, en anglais) ne s'affiche pas, l'écran a le sien.
+    data object Error : LiveState
 }

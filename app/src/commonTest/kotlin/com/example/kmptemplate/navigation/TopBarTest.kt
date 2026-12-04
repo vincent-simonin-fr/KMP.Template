@@ -26,35 +26,40 @@ class TopBarTest {
     private fun homeStack(): List<NavKey> =
         navigator.state.backStacks.getValue(AppTab.HOME).toList()
 
+    // Libellés déjà lus dans strings.xml par rememberTopBar : ici, des valeurs fixes.
+    private fun barOf(key: NavKey): TopBar? =
+        topBarFor(key, navigator, back = "Retour", settings = "Réglages")
+
     @Test
     fun homeRootShowsSettingsOnly() {
-        val bar = assertNotNull(topBarFor(HomeRoute, navigator))
+        val bar = assertNotNull(barOf(HomeRoute))
         assertNull(bar.title)
-        assertNull(bar.onBack)
-        assertNotNull(bar.onOpenSettings)
+        assertNull(bar.back)
+        assertEquals("Réglages", bar.settings?.label)
     }
 
     @Test
     fun openSettingsPushesSettings() {
-        topBarFor(HomeRoute, navigator)!!.onOpenSettings!!()
+        barOf(HomeRoute)!!.settings!!.onClick()
         assertEquals(listOf(HomeRoute, SettingsRoute), homeStack())
     }
 
     @Test
     fun settingsShowsTitleAndBack() {
         navigator.navigate(SettingsRoute)
-        val bar = assertNotNull(topBarFor(SettingsRoute, navigator))
+        val bar = assertNotNull(barOf(SettingsRoute))
         assertEquals("Réglages", bar.title)
-        assertNull(bar.onOpenSettings)
+        assertNull(bar.settings)
+        assertEquals("Retour", bar.back?.label)
 
-        bar.onBack!!()
+        bar.back!!.onClick()
         assertEquals(listOf<NavKey>(HomeRoute), homeStack())
     }
 
     @Test
     fun otherRootsHaveNoBar() {
         listOf(LiveRoute, SearchRoute, LibraryRoute).forEach {
-            assertNull(topBarFor(it, navigator), "$it")
+            assertNull(barOf(it), "$it")
         }
     }
 }

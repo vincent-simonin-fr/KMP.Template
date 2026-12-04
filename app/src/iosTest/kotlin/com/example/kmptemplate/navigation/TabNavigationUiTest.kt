@@ -41,14 +41,14 @@ class TabNavigationUiTest {
         val bars = mutableListOf<TopBar?>()
         setContent { TabNavigation(AppTab.HOME, onTopBarChange = { bars += it }) }
         onNodeWithText("Clicked 0 times").assertExists()
-        assertNotNull(bars.last()?.onOpenSettings, "Accueil : engrenage")
+        assertNotNull(bars.last()?.settings, "Accueil : engrenage")
 
-        runOnUiThread { bars.last()!!.onOpenSettings!!() }
+        runOnUiThread { bars.last()!!.settings!!.onClick() }
         onNodeWithText("Thème").assertExists()
         assertEquals("Réglages", bars.last()?.title)
 
-        runOnUiThread { bars.last()!!.onBack!!() }
+        runOnUiThread { bars.last()!!.back!!.onClick() }
         onNodeWithText("Clicked 0 times").assertExists()
-        assertNotNull(bars.last()?.onOpenSettings, "retour à Accueil : engrenage")
+        assertNotNull(bars.last()?.settings, "retour à Accueil : engrenage")
     }
 }

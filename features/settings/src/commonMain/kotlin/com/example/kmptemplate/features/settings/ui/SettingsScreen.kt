@@ -20,6 +20,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.kmptemplate.core.domain.ThemeMode
 import com.example.kmptemplate.core.ui.LocalContentPadding
+import kmptemplate.features.settings.generated.resources.Res
+import kmptemplate.features.settings.generated.resources.send_test_error
+import kmptemplate.features.settings.generated.resources.theme
+import kmptemplate.features.settings.generated.resources.theme_dark
+import kmptemplate.features.settings.generated.resources.theme_light
+import kmptemplate.features.settings.generated.resources.theme_system
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
@@ -43,7 +51,7 @@ fun SettingsContent(
 ) {
     Column(modifier.fillMaxSize().padding(LocalContentPadding.current)) {
         Text(
-            "Thème",
+            stringResource(Res.string.theme),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(16.dp)
         )
@@ -62,21 +70,21 @@ fun SettingsContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     RadioButton(selected = mode == state.themeMode, onClick = null)
-                    Text(mode.label, modifier = Modifier.padding(start = 16.dp))
+                    Text(stringResource(mode.label), modifier = Modifier.padding(start = 16.dp))
                 }
             }
         }
         OutlinedButton(onClick = onSendTestError, modifier = Modifier.padding(16.dp)) {
-            Text("Envoyer une erreur de test")
+            Text(stringResource(Res.string.send_test_error))
         }
     }
 }
 
-private val ThemeMode.label: String
+private val ThemeMode.label: StringResource
     get() = when (this) {
-        ThemeMode.SYSTEM -> "Système"
-        ThemeMode.LIGHT -> "Clair"
-        ThemeMode.DARK -> "Sombre"
+        ThemeMode.SYSTEM -> Res.string.theme_system
+        ThemeMode.LIGHT -> Res.string.theme_light
+        ThemeMode.DARK -> Res.string.theme_dark
     }
 
 @Preview

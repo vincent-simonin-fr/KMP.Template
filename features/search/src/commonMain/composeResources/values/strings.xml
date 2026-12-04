@@ -1,0 +1,4 @@
+<resources>
+    <string name="hint">Rechercher une station</string>
+    <string name="empty">Tapez le nom d'une station</string>
+</resources>

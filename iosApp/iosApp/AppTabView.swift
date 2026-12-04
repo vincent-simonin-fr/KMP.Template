@@ -4,7 +4,7 @@ import ComposeApp
 
 // Barre d'onglets native UIKit (doc Apple UITabBarController.tabs, UITab, UISearchTab) : un onglet par
 // AppTab Kotlin, chacun avec sa racine Compose, créée au premier affichage puis gardée par le contrôleur.
-// Libellés Kotlin ; icônes Material d'Android recopiées en SVG dans Assets.xcassets (TabIconsTest).
+// Libellés Kotlin (strings.xml, lus par tabLabel) ; icônes Material d'Android recopiées en SVG dans Assets.xcassets (TabIconsTest).
 // Monochrome : contour, et icône pleine pour l'onglet sélectionné via UITab.selectedImage (iOS 26.1+ ;
 // avant, contour partout et seule la pastille grise marque la sélection). UIKit plutôt que le TabView
 // SwiftUI : SwiftUI n'a pas d'image sélectionnée, et changer l'image à chaque sélection perturbait
@@ -26,7 +26,7 @@ struct AppTabView: UIViewControllerRepresentable {
         if tab == .search {
             return UISearchTab(viewControllerProvider: content)
         }
-        let item = UITab(title: tab.label, image: image(icon(tab)), identifier: tab.name, viewControllerProvider: content)
+        let item = UITab(title: TabLabelKt.tabLabel(tab: tab), image: image(icon(tab)), identifier: tab.name, viewControllerProvider: content)
         if #available(iOS 26.1, *) {
             item.selectedImage = image("\(icon(tab))_filled")
         }
@@ -41,17 +41,19 @@ struct AppTabView: UIViewControllerRepresentable {
             guard let navigation, let root = navigation.viewControllers.first else { return }
             navigation.setNavigationBarHidden(bar == nil, animated: false)
             root.navigationItem.title = bar?.title
-            root.navigationItem.leftBarButtonItem = bar?.onBack.map { button("chevron.backward", "Retour", $0) }
-            root.navigationItem.rightBarButtonItem = bar?.onOpenSettings.map { button("gearshape", "Réglages", $0) }
+            root.navigationItem.leftBarButtonItem = bar?.back.map { button("chevron.backward", $0) }
+            root.navigationItem.rightBarButtonItem = bar?.settings.map { button("gearshape", $0) }
         }
         root.navigationItem.largeTitleDisplayMode = .never
         navigation.viewControllers = [root]
         return navigation
     }
 
-    private func button(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> UIBarButtonItem {
+    // Libellé et action fournis par Kotlin (BarButton) : aucun texte en Swift.
+    private func button(_ symbol: String, _ bar: BarButton) -> UIBarButtonItem {
+        let action = bar.onClick
         let button = UIBarButtonItem(image: UIImage(systemName: symbol), primaryAction: UIAction { _ in action() })
-        button.accessibilityLabel = label
+        button.accessibilityLabel = bar.label
         return button
     }
 

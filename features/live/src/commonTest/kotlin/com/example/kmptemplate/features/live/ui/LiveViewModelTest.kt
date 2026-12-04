@@ -37,7 +37,7 @@ class LiveViewModelTest {
         LiveViewModel(FakeStations(failure = offline), FakeFavoriteRepository())
             .testWithInternalState(this) {
                 containerHost.load().join()
-                expectInternalState(LiveState.Error("hors ligne"))
+                expectInternalState(LiveState.Error)
             }
     }
 
@@ -56,10 +56,10 @@ class LiveViewModelTest {
     @Test
     fun retryGoesThroughLoading() = runTest {
         LiveViewModel(FakeStations(failure = offline), FakeFavoriteRepository())
-            .testWithInternalState(this, initialState = LiveState.Error("ancienne erreur")) {
+            .testWithInternalState(this, initialState = LiveState.Error) {
                 containerHost.load().join()
                 expectInternalState(LiveState.Loading)
-                expectInternalState(LiveState.Error("hors ligne"))
+                expectInternalState(LiveState.Error)
             }
     }
 

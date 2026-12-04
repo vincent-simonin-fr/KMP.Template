@@ -21,16 +21,16 @@ internal fun AppTopBar(bar: TopBar?, modifier: Modifier = Modifier) {
         title = { bar.title?.let { Text(it) } },
         modifier = modifier,
         navigationIcon = {
-            bar.onBack?.let {
-                IconButton(onClick = it) {
-                    Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = "Retour")
+            bar.back?.let {
+                IconButton(onClick = it.onClick) {
+                    Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = it.label)
                 }
             }
         },
         actions = {
-            bar.onOpenSettings?.let {
-                IconButton(onClick = it) {
-                    Icon(painterResource(Res.drawable.ic_settings), contentDescription = "Réglages")
+            bar.settings?.let {
+                IconButton(onClick = it.onClick) {
+                    Icon(painterResource(Res.drawable.ic_settings), contentDescription = it.label)
                 }
             }
         }

@@ -65,7 +65,7 @@ class LiveViewModel(
         }
         // Hors ligne avec un cache : on garde la dernière liste plutôt qu'un écran d'erreur.
         if (failure != null && state !is LiveState.Content) {
-            reduce { LiveState.Error(failure.message ?: "Erreur réseau") }
+            reduce { LiveState.Error }
         }
     }
 }
