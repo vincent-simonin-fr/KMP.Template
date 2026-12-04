@@ -121,6 +121,7 @@ C'est un template : la configuration doit être simple. Concrètement, **changer
 
 - Les écrans reçoivent **une seule marge de contenu** (barre et zones système comprises) par un mécanisme commun de `core/ui`. Ils l'appliquent en `contentPadding` de leurs listes : le contenu défile sous la barre et le dernier élément reste visible.
 - Sur iOS, la valeur vient des marges de sécurité, qui incluent déjà la barre native. Sur Android, elle vient de la hauteur de la barre Compose plus la barre système.
+- **Décidé en 13d** par le développeur : seul le bas est transmis aux écrans. En haut, le contenu s'arrête sous la barre d'état et la barre du haut (sinon le texte passait sous l'heure). Mécanisme : `LocalContentPadding` (`core/ui`), fourni par le `Scaffold` de `app`.
 
 ### Compléments 13c : icônes iOS et barre du haut native
 
@@ -154,6 +155,23 @@ Décidés par le développeur après essai de 13c sur le simulateur.
   - tests Android sur émulateur : Réglages toujours atteignable par « Réglages » et « Retour ».
   Plein et contour ne sont pas visibles pour XCUITest : ils sont vérifiés par captures d'écran.
 
+### 13e : textes centralisés
+
+Décidé par le développeur après 13c, à faire après 13d. But : préparer l'internationalisation.
+- Textes de l'interface dans `composeResources/values/strings.xml` (doc Compose Multiplatform « Localizing strings »), **un fichier par module** (règle « vertical par défaut »). Français seul, langue par défaut (`values/`) ; une langue de plus = un dossier `values-xx` (et `CFBundleLocalizations` côté iOS à ce moment-là).
+- Clés sans préfixe de module (chaque module a son `Res`) :
+  - `app` : `tab_home`, `tab_live`, `tab_search`, `tab_library`, `back`, `settings` ;
+  - `core/ui` : `favorite_add`, `favorite_remove` ;
+  - `features/home` : `clicked` (« Clicked %1$d times »), `greeting` (« Compose: %1$s ») ;
+  - `features/live` : `load_error` (« Impossible de charger les stations : %1$s »), `network_error`, `retry` ;
+  - `features/library` : `empty` ; `features/search` : `title` ;
+  - `features/settings` : `theme`, `theme_system`, `theme_light`, `theme_dark`, `send_test_error`.
+- `AppTab.label` devient une `StringResource`. Swift lit les libellés d'onglets par `tabLabel(tab)` (`iosMain`, `runBlocking { getString(…) }`). Mesuré dans l'app en Release sur simulateur : ~2 ms pour les 4 libellés (11,8 ms au premier lancement après installation) ; le fichier lu reste en cache pour Compose. Choisi par le développeur contre la lecture asynchrone (libellés en retard d'une image) et le catalogue Xcode (deux copies).
+- `TopBar(title, back: BarButton?, settings: BarButton?)` avec `BarButton(label, onClick)` : Swift ne contient plus de texte. `rememberTopBar` lit les libellés (`stringResource`) et les passe à `topBarFor`, qui reste testable sans Compose.
+- `LiveState.Error(message: String?)` : le repli « Erreur réseau » passe du ViewModel à l'écran.
+- Hors périmètre : `sayHello` et le nom de plateforme (domaine de démo), messages pour le développeur (exceptions, `assert`), données d'aperçu.
+- Tests : les tests existants cherchent déjà les textes français (simulateur iOS, émulateur, XCUITest) ; `TopBarTest` adapté à `BarButton`.
+
 ### Documentation
 
 - Nouvelle étape au parcours : **`docs/development/13-base-ui.md`**. Le numéro 13 est libre depuis le retrait de l'étape backend.
@@ -163,11 +181,12 @@ Décidés par le développeur après essai de 13c sur le simulateur.
 
 ### Découpage et CI
 
-- Quatre sous-étapes. Chacune est lancée et vérifiée sur Android et sur iOS avant de passer à la suivante :
+- Cinq sous-étapes. Chacune est lancée et vérifiée sur Android et sur iOS avant de passer à la suivante :
   - **13a** : thème (couleur de départ, MaterialKolor, Plus Jakarta Sans, `AppTheme`) ;
   - **13b** : Koin démarré au lancement, pile d'onglet devenue un composable réutilisable ;
   - **13c** : barre native iOS (UIKit après essai de `TabView`, pont pour le thème, région `fr`) ;
-  - **13d** : capsule Android, marges du contenu, coquille Recherche.
+  - **13d** : capsule Android, marges du contenu, coquille Recherche ;
+  - **13e** : textes centralisés (ajoutée après 13c).
 - Le développeur ne souhaite écrire aucune partie de cette étape. Le code est écrit et expliqué au fil des sous-étapes.
 - La CI ajoute au job macOS une construction de l'app Xcode (`xcodebuild`, simulateur, sans signature).
 

@@ -1,6 +1,10 @@
 package com.example.kmptemplate.navigation
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -42,5 +46,24 @@ class AppNavigationUiTest {
         onNodeWithText("Thème").assertExists()
         onNodeWithContentDescription("Retour").performClick()
         onNodeWithText("Clicked 0 times").assertExists()
+    }
+
+    // Recherche quitte la capsule : bouton rond à part, sans libellé visible.
+    @Test
+    fun searchOpensFromRoundButton() = runComposeUiTest {
+        setContent { AppNavigation() }
+        onNodeWithContentDescription("Recherche").performClick()
+        onNodeWithText("Rechercher une station").assertExists()
+    }
+
+    // Accessibilité : onglets de la capsule et bouton rond annoncés comme un seul groupe de choix exclusifs
+    // (comme la NavigationBar Material), pour que TalkBack donne la position (« onglet 2 sur 4 »).
+    @Test
+    fun bottomBarIsOneSelectableGroup() = runComposeUiTest {
+        setContent { AppNavigation() }
+        val inGroup =
+            hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup))
+        onNodeWithText("Direct").assert(inGroup)
+        onNodeWithContentDescription("Recherche").assert(inGroup)
     }
 }

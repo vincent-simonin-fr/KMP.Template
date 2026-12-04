@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.kmptemplate.core.domain.ThemeMode
+import com.example.kmptemplate.core.ui.LocalContentPadding
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
@@ -40,7 +41,7 @@ fun SettingsContent(
     onSendTestError: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().padding(LocalContentPadding.current)) {
         Text(
             "Thème",
             style = MaterialTheme.typography.titleMedium,

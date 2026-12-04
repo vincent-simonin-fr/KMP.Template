@@ -1,6 +1,6 @@
 # 13 — Base UI
 
-Conception : [docs/specs/2026-12-03-base-ui-design.md](../specs/2026-12-03-base-ui-design.md). Étape découpée en 13a (thème), 13b (Koin au lancement, navigation par piles, barre d'état), 13c (barre native iOS), 13d (capsule Android, marges, recherche).
+Conception : [docs/specs/2026-12-03-base-ui-design.md](../specs/2026-12-03-base-ui-design.md). Étape découpée en 13a (thème), 13b (Koin au lancement, navigation par piles, barre d'état), 13c (barre native iOS), 13d (capsule Android, marges, recherche), 13e (textes centralisés, à faire).
 
 ## 13a — Thème centralisé
 
@@ -200,8 +200,53 @@ Décision : garder Sentry complet et afficher un **écran de lancement aux coule
 - Le geste de retour de Navigation 3 marche sur iOS sans réglage (bord gauche).
 - Kotlin/Native exporte un `() -> Unit` comme une closure Swift ordinaire `() -> Void` (et non une closure qui renvoie `KotlinUnit`) : `bar.onBack` s'appelle directement dans un `UIAction`.
 - La mise en veille du Mac pendant un test Compose peut aussi le faire échouer sur `UncompletedCoroutinesError` (délai d'une minute dépassé) : relancer avant de chercher dans le code.
-- En 13c, le contenu s'arrête au-dessus de la barre ; il passera dessous, avec le flou, en 13d.
+- En 13c, le contenu s'arrête au-dessus de la barre ; il passe dessous, avec le flou, depuis 13d.
 - L'écran de lancement suit le mode clair/sombre du **téléphone** : le réglage de thème de l'app n'est pas encore lu à ce moment-là.
 - Une bibliothèque système liée sans être utilisée au démarrage coûte quand même au lancement : `dyld` la charge avant `main`.
 - Un test qui lit des fichiers hors de son module (ici le projet Xcode) doit les déclarer en entrées de sa tâche Gradle (`inputs.files(…)`) : sinon Gradle le croit « à jour » et ne le relance pas quand seuls ces fichiers changent. Trouvé par mutation : couleur modifiée, test non relancé.
 
+## 13d — Marges du contenu, capsule Android, coquille Recherche
+
+Plan : [docs/plans/2026-12-04-13d-capsule-margins-search.md](../plans/2026-12-04-13d-capsule-margins-search.md).
+
+### Concept
+
+Le contenu défile **sous la barre du bas** (capsule sur Android, barre Liquid Glass sur iOS), et le dernier élément d'une liste reste atteignable au-dessus. Le `Scaffold` connaît déjà la marge exacte, barres comprises (doc Compose « Scaffold » : `innerPadding` à passer en `contentPadding` des listes). Il ne l'applique plus autour des écrans : il la leur **transmet** par une valeur implicite, `LocalContentPadding`. En haut, le contenu s'arrête toujours sous la barre d'état et la barre du haut : sans ça, le texte passait sous l'heure (choix du développeur après capture).
+Équivalent .NET : une propriété héritée en WPF (comme `FontSize`), lue par n'importe quel contrôle de l'arbre sans être passée de parent en enfant.
+
+### Ce qu'on a fait
+
+| Fichier | Rôle |
+|---|---|
+| `core/ui/…/ContentPadding.kt` | `LocalContentPadding` (`compositionLocalOf { PaddingValues() }`) : marge du bas et des côtés |
+| `app/…/navigation/ContentUnderBottomBar.kt` | `ContentUnderBottomBar(padding) { modifier -> … }` : découpe la marge du `Scaffold` une seule fois pour les deux plateformes. Le haut part dans `modifier` (appliqué à `NavDisplay`), le bas et les côtés sont fournis aux écrans (`CompositionLocalProvider`) |
+| `app/…/navigation/AppNavigation.kt`, `TabNavigation.kt` | Leur `Scaffold` affiche `NavDisplay` dans `ContentUnderBottomBar(padding)` |
+| `app/…/navigation/AppNavigation.kt` (`AppBottomBar`) | Android : capsule flottante (`Surface` en pilule, `surfaceContainer` à 92 %, ombre 3 dp, 64 dp de haut) avec un `ShortNavigationBarItem` Material 3 par onglet (icône, libellé, indicateur `secondaryContainer`), et à droite un bouton rond de recherche (`Surface` sélectionnable, rôle onglet, description « Recherche ») ; l'ensemble forme un `selectableGroup`, comme la `NavigationBar` Material (TalkBack annonce « onglet 2 sur 4 ») |
+| Écrans Accueil, Direct, Bibliothèque, Réglages, Recherche | Listes : `contentPadding = LocalContentPadding.current` ; écrans fixes et états (chargement, erreur, vide) : `padding(…)`. Accueil n'utilise plus `safeContentPadding` |
+| `features/search/…/SearchScreen.kt` | Coquille : `OutlinedTextField(state = rememberTextFieldState())`, une ligne, loupe, « Rechercher une station » ; « Tapez le nom d'une station » au centre. Pas de ViewModel tant qu'il n'y a pas de logique |
+| `features/search/build.gradle.kts` | Dépend de `core/ui` (marge, icône loupe) |
+| `config/detekt/detekt.yml` | `Compose > CompositionLocalAllowlist` : `LocalContentPadding` autorisé (la règle refuse tout nouveau `CompositionLocal` non listé) |
+
+### Tests ajoutés
+
+| Risque | Test | Où il tourne |
+|---|---|---|
+| Dernière station cachée sous la barre du bas | `ContentPaddingUiTest.lastStationStaysAboveBottomPadding` (marge de 120 dp, défilement jusqu'à la 30ᵉ station) | simulateur iOS (Gradle) |
+| Recherche inaccessible depuis la barre Android | `AppNavigationUiTest.searchOpensFromRoundButton` | simulateur iOS (Gradle) |
+| Onglets Android annoncés sans leur position par TalkBack | `AppNavigationUiTest.bottomBarIsOneSelectableGroup` | simulateur iOS (Gradle) |
+| Contenu sous la barre d'état, ou dernière ligne sous la barre du bas, sur une seule des deux plateformes | `ContentPaddingUiTest.topIsAppliedAndOnlyBottomReachesScreens` (marge 60 dp en haut, 100 dp en bas : contenu à 60 dp, écran reçoit 0 et 100) | simulateur iOS (Gradle) |
+
+Vu échouer avant le code : la dernière station touchait le bas de l'écran (767 dp sur 768, marge ignorée) ; aucun nœud « Recherche » avant le bouton rond ; pas de groupe sélectionnable ; contenu à 0 dp au lieu de 60.
+
+Corrigé après relecture : la capsule ne formait pas de groupe de choix pour TalkBack (régression par rapport à la `NavigationBar`), et le découpage de la marge était recopié dans les deux `Scaffold` sans test. Pour ce dernier, quatre formes comparées (fonction enveloppante, calcul plus code explicite, copie, fonction avec `NavDisplay`) : le développeur a retenu la fonction enveloppante, seule où un test garantit les deux moitiés.
+Vérifié à l'écran, Android (Pixel 9 Pro, clair et sombre) et iOS (iPhone 17, iOS 27.2) : capsule et bouton rond ; Direct défilé jusqu'en bas, dernière station au-dessus de la barre, liste arrêtée sous la barre d'état ; Réglages sous la barre du haut ; Recherche avec le clavier ouvert. Le contenu sous la barre est flouté sur iOS, visible à travers la capsule semi-transparente sur Android (pas de flou, spec).
+
+### À retenir
+
+- `ShortNavigationBarItem` (Material 3, 64 dp) convient mieux à une capsule que `NavigationBarItem` (80 dp) ; il s'utilise hors de sa barre, dans n'importe quelle `Row`.
+- Un `Scaffold` dessine le contenu sur toute sa hauteur, sous ses barres : c'est `innerPadding` qui dit où commencer et finir. L'appliquer en `padding` autour du contenu l'arrête au bord des barres ; le passer en `contentPadding` d'une liste la fait défiler dessous.
+- Le haut et le bas de la marge ne se traitent pas pareil : sous la barre du bas, le contenu reste lisible (flou iOS, capsule semi-transparente) ; sous la barre d'état, rien ne le sépare de l'heure.
+- La règle compose-rules `CompositionLocalAllowlist` refuse les nouveaux `CompositionLocal` : chacun doit être un choix explicite, inscrit dans la configuration.
+- XCUITest ne voit pas un champ Compose comme un `TextField` : on le touche par son texte d'indication.
+- Une valeur implicite (`CompositionLocal`) n'est visible que par ce qui est composé **dans** son `CompositionLocalProvider` : une fonction qui en fournit une doit envelopper le contenu (motif « slot », lambda `content`), comme `Scaffold` ou `MaterialTheme`. Équivalent .NET : un `ContentControl` qui donne un contexte à son enfant.
+- Remplacer un composant Material par une mise en page maison peut perdre son accessibilité : relire ses modificateurs de sémantique (`selectableGroup`, rôles) dans son code source.

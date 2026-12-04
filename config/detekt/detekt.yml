@@ -31,3 +31,8 @@ ktlint:
   ParameterWrapping: { maxLineLength: 100 }
   PropertyWrapping: { maxLineLength: 100 }
   Wrapping: { maxLineLength: 100 }
+
+Compose:
+  CompositionLocalAllowlist:
+    # Marge du contenu (étape 13d) : valeur implicite choisie plutôt qu'un paramètre de chaque écran.
+    allowedCompositionLocals: 'LocalContentPadding'

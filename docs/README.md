@@ -26,6 +26,7 @@
 - [Plan 13b — Koin, navigation, barre d'état](plans/2026-12-03-13b-koin-navigation.md) — Koin au lancement, table route → écran par pile, barre d'état Android.
 - [Plan 13c — Barre d'onglets native iOS](plans/2026-12-03-13c-ios-tab-bar.md) — barre native, pont Kotlin (thème), tests XCUITest et CI Xcode.
 - [Plan 13c (compléments) — Icônes iOS et barre du haut native](plans/2026-12-04-13c-top-bar.md) — icônes Material monochromes, barre du haut décrite en Kotlin, dessinée en Material ou en natif.
+- [Plan 13d — Marges, capsule Android, Recherche](plans/2026-12-04-13d-capsule-margins-search.md) — contenu sous la barre du bas, capsule flottante et bouton rond, coquille Recherche.
 
 ## Parcours
 
