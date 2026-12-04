@@ -47,7 +47,7 @@ kotlin {
             implementation(libs.koin.compose)
         }
         androidMain.dependencies {
-            implementation(libs.androidx.activity.compose) // LocalActivity (SystemBarsStyle)
+            implementation(libs.androidx.activity.compose) // LocalActivity (PlatformAppearance)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
@@ -67,4 +67,15 @@ kotlin {
             implementation(libs.androidx.espresso.core)
         }
     }
+}
+
+// LaunchScreenColorTest et TabIconsTest lisent des fichiers hors du module (projet Xcode, icônes de
+// core/ui) : les déclarer en entrées (doc Gradle « Incremental build », API runtime), sinon le test
+// reste « à jour » quand ils changent.
+tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
+    inputs.files(
+        rootProject.file("iosApp/iosApp/Info.plist"),
+        rootProject.file("iosApp/iosApp/Assets.xcassets"),
+        rootProject.file("core/ui/src/commonMain/composeResources/drawable")
+    ).withPropertyName("outsideModuleFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }
