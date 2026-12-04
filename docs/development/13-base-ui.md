@@ -118,7 +118,7 @@ Sur iOS, la barre d'onglets est la vraie barre du système (`UITabBarController`
 | `app/…/navigation/TabNavigation.kt` | Pile d'un seul onglet, dans un `Scaffold` sans barre (marge de sécurité, barres natives comprises) ; envoie la `TopBar` de l'écran du haut à Swift par `onTopBarChange` (`LaunchedEffect` + `rememberUpdatedState`) |
 | `NavigationState.kt` | Refuse un onglet de départ ou courant sans pile (`require`) |
 | `app/iosMain/…/TabViewController.kt` | `TabViewController(tab, onTopBarChange)` : `ComposeUIViewController { AppRoot { TabNavigation(tab, onTopBarChange) } }` |
-| `iosApp/iosApp/AppTabView.swift` | `UIViewControllerRepresentable` d'un `UITabBarController` (remplace `ContentView` et `MainViewController`) : un `UITab` par `AppTab` (`image` en contour, `selectedImage` pleine à partir d'iOS 26.1), Recherche en `UISearchTab` ; teinte `.label` (noir en clair, blanc en sombre). Chaque onglet est un `UINavigationController` dont la racine est le contrôleur Compose : la `TopBar` reçue règle son `navigationItem` (titre, bouton `chevron.backward` « Retour », bouton `gearshape` « Réglages ») et masque la barre quand elle vaut `nil` |
+| `iosApp/iosApp/AppTabView.swift` | `UIViewControllerRepresentable` d'un `UITabBarController` (remplace `ContentView` et `MainViewController`) : un `UITab` par `AppTab` (`image` en contour, `selectedImage` pleine à partir d'iOS 26.1), Recherche en `UISearchTab`, désigné par `prominentTabIdentifier` (iOS 27+) pour rester un bouton rond détaché ; teinte `.label` (noir en clair, blanc en sombre). Chaque onglet est un `UINavigationController` dont la racine est le contrôleur Compose : la `TopBar` reçue règle son `navigationItem` (titre, bouton `chevron.backward` « Retour », bouton `gearshape` « Réglages ») et masque la barre quand elle vaut `nil` |
 | `iosApp/iosApp/iOSApp.swift` | `AppTabView().ignoresSafeArea()` : la barre et les racines Compose gèrent les zones sûres |
 | `Assets.xcassets/ic_{home,live,library}[_filled].imageset` | Les 6 icônes Material d'onglet de `core/ui`, en SVG (même tracé, `viewBox` 0 0 960 960, 30 pt), vectorielles et teintées par le système (`template`) |
 | `project.pbxproj` | Région de développement `fr` ; cible de tests d'interface `iosAppUITests` |
@@ -137,6 +137,7 @@ Sur iOS, la barre d'onglets est la vraie barre du système (`UITabBarController`
 | Engrenage ou retour Android sans effet | `AppNavigationUiTest.settingsOpensFromTopBarAndGoesBack` (Compose) | simulateur iOS (Gradle) |
 | Swift qui reçoit une barre périmée, Réglages hors de l'onglet Accueil | `TabNavigationUiTest.reportsTopBarOfTopScreen` (Compose) | simulateur iOS (Gradle) |
 | Libellé de recherche en anglais | `testSearchTabUsesFrenchSystemLabel` (XCUITest) | simulateur iOS (Xcode, CI) |
+| Recherche rangée dans la capsule avec les autres onglets (iOS 27) | `testSearchTabIsSetApart` (XCUITest) : un écart sépare « Recherche » de « Bibliothèque » | simulateur iOS (Xcode, CI) |
 | État perdu en changeant d'onglet natif, barre du haut vide sur Direct | `testTabKeepsStateAcrossTabs` | simulateur iOS (Xcode, CI) |
 | Réglages hors de la pile Accueil, barre masquée, boutons du haut non natifs ou mal affichés | `testSettingsStacksInHomeTab` (boutons cherchés dans `app.navigationBars`) | simulateur iOS (Xcode, CI) |
 | Pas de geste de retour | `testEdgeSwipeGoesBack` | simulateur iOS (Xcode, CI) |
@@ -202,6 +203,7 @@ Décision : garder Sentry complet et afficher un **écran de lancement aux coule
 - La mise en veille du Mac pendant un test Compose peut aussi le faire échouer sur `UncompletedCoroutinesError` (délai d'une minute dépassé) : relancer avant de chercher dans le code.
 - En 13c, le contenu s'arrête au-dessus de la barre ; il passe dessous, avec le flou, depuis 13d.
 - L'écran de lancement suit le mode clair/sombre du **téléphone** : le réglage de thème de l'app n'est pas encore lu à ce moment-là.
+- Sur iOS 27, un `UISearchTab` n'est détaché de la capsule que s'il est « proéminent » : par défaut seulement avec `automaticallyActivatesSearch = true`, sinon en le désignant par `UITabBarController.prominentTabIdentifier` (doc Apple). Vu après coup sur capture (iOS 27.2) : sans ça, « Recherche » est un onglet comme les autres, et `testSearchTabIsSetApart` échoue (écart de −19 points).
 - Une bibliothèque système liée sans être utilisée au démarrage coûte quand même au lancement : `dyld` la charge avant `main`.
 - Un test qui lit des fichiers hors de son module (ici le projet Xcode) doit les déclarer en entrées de sa tâche Gradle (`inputs.files(…)`) : sinon Gradle le croit « à jour » et ne le relance pas quand seuls ces fichiers changent. Trouvé par mutation : couleur modifiée, test non relancé.
 

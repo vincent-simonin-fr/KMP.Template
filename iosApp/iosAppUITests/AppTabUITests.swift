@@ -15,6 +15,15 @@ final class AppTabUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Recherche"].waitForExistence(timeout: 15))
     }
 
+    // Recherche détachée des autres onglets (bouton rond à droite) : un écart la sépare du dernier onglet de la capsule.
+    func testSearchTabIsSetApart() {
+        let search = app.tabBars.buttons["Recherche"]
+        XCTAssertTrue(search.waitForExistence(timeout: 15))
+        let library = app.tabBars.buttons["Bibliothèque"].frame
+        let gap = search.frame.minX - library.maxX
+        XCTAssertGreaterThan(gap, 4, "Bibliothèque \(library), Recherche \(search.frame)")
+    }
+
     func testTabKeepsStateAcrossTabs() {
         let counter = app.buttons["Clicked 0 times"]
         XCTAssertTrue(counter.waitForExistence(timeout: 15))

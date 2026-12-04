@@ -14,6 +14,11 @@ struct AppTabView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UITabBarController {
         let controller = UITabBarController()
         controller.tabs = AppTab.entries.map(makeTab)
+        // iOS 27 : un UISearchTab reste dans la capsule tant qu'il n'est pas désigné « proéminent » (doc Apple
+        // prominentTabIdentifier) ; ainsi désigné, il devient le bouton rond détaché à droite.
+        if #available(iOS 27.0, *) {
+            controller.prominentTabIdentifier = controller.tabs.first { $0 is UISearchTab }?.identifier
+        }
         // Sans couleur : noir en clair, blanc en sombre.
         controller.view.tintColor = .label
         return controller
