@@ -71,7 +71,7 @@ Vérifié par mutation : sans `expectSuccess`, `serverErrorKeepsTheCache` échou
 ./gradlew :androidApp:connectedDebugAndroidTest :app:connectedAndroidDeviceTest
 ```
 
-Suivi : l'étape 13b ajoute les tests Compose UI (`runComposeUiTest`, simulateur iOS) et les tests instrumentés Android (émulateur, aussi en CI), voir [13 — Base UI](13-base-ui.md#tests-ajoutés).
+Suivi : l'étape 13c ajoute les tests d'interface XCUITest de la barre native iOS (`xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 17'`), voir [13 — Base UI](13-base-ui.md#13c--barre-donglets-native-ios). L'étape 13b ajoute les tests Compose UI (`runComposeUiTest`, simulateur iOS) et les tests instrumentés Android (émulateur, aussi en CI), voir [13 — Base UI](13-base-ui.md#tests-ajoutés).
 
 ## Suivi
 

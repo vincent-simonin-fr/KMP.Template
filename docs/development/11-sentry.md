@@ -56,6 +56,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :app:integrateLinkagePac
 - `.swiftpm-locks/default/swiftPMCheckout/` (clone de sentry-cocoa et xcframeworks, 3,5 Go) est à la racine du dépôt : sans exclusion, Android Studio l'indexe sans fin. Git l'ignore, mais l'indexation ne lit pas `.gitignore` : `idea { module { excludeDirs } }` dans le `build.gradle.kts` racine, pris en compte à la synchro Gradle.
 - Les lignes `[MT] IDERunDestination…` de `dumpXcodebuildArgs…` sont des journaux d'`xcodebuild`, pas des erreurs.
 - Le plugin Sentry n'ajoute pas Sentry Cocoa si on l'a déjà mis dans Xcode à la main : un seul des deux, sinon doublon.
+- Sentry Cocoa lie PhotosUI (sélecteur de capture d'écran du formulaire User Feedback) : sur le simulateur, ~1,55 s de chargement avant `main`. Mesure et décision : [13 — Base UI](13-base-ui.md#écran-blanc-au-démarrage).
 
 ## Suivi
 

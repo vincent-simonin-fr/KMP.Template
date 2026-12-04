@@ -11,7 +11,7 @@ C'est un template : la configuration doit être simple. Concrètement, **changer
 
 - Thème clair et sombre généré depuis **une seule couleur de départ** (fuchsia, par exemple `0xFFE0218A`).
 - Police **Plus Jakarta Sans** embarquée, utilisée par toute la typographie de l'app (Compose).
-- **iOS** : barre d'onglets **SwiftUI native** (`TabView`), avec un onglet de rôle recherche (`Tab(role: .search)`). Effet Liquid Glass sur iOS 26 et plus, barre classique sur iOS 18. Chaque onglet affiche un écran Compose.
+- **iOS** : barre d'onglets **native**, avec un onglet de rôle recherche. Effet Liquid Glass sur iOS 26 et plus, barre classique sur iOS 18. Chaque onglet affiche un écran Compose. Prévue en SwiftUI (`TabView`, `Tab(role: .search)`) ; **réalisée en UIKit** (`UITabBarController`, `UISearchTab`) après essai, voir « Compléments 13c ».
 - **Android** : barre flottante en forme de capsule, dessinée en Compose, avec un **bouton rond de recherche séparé** à côté.
 - Le contenu défile **sous** la barre sur les deux plateformes, et le dernier élément d'une liste reste atteignable au-dessus de la barre.
 - Chaque onglet garde son état (pile de navigation, position de défilement, ViewModels) quand on change d'onglet. C'est déjà le cas aujourd'hui et ça doit le rester.
@@ -60,7 +60,7 @@ C'est un template : la configuration doit être simple. Concrètement, **changer
 
 | | Approche | Compromis |
 |---|---|---|
-| **1 (retenue)** | `TabView` SwiftUI native, une racine Compose par onglet. | Vraie barre iOS (Liquid Glass, accessibilité, comportements système). En contrepartie, plusieurs racines Compose, un pont Kotlin vers Swift pour la teinte et le thème, et pas de réduction au défilement. |
+| **1 (retenue)** | Barre native, une racine Compose par onglet (`TabView` SwiftUI prévu, `UITabBarController` UIKit réalisé : compléments 13c). | Vraie barre iOS (Liquid Glass, accessibilité, comportements système). En contrepartie, plusieurs racines Compose, un pont Kotlin vers Swift pour le thème, et pas de réduction au défilement. |
 | 2 | Barre dessinée en Compose sur les deux plateformes. | Un seul code, mais une imitation du verre iOS qui vieillit mal. |
 
 **Résultat de l'essai** (simulateur iPhone 17, iOS 27.2) :
@@ -83,9 +83,9 @@ C'est un template : la configuration doit être simple. Concrètement, **changer
 
 ### Une seule source pour iOS
 
-- **Teinte** : Kotlin expose à Swift la couleur primaire calculée par MaterialKolor, en version claire et sombre. Swift en fait une couleur dynamique pour `.tint`. Aucune couleur n'est écrite en Swift.
+- **Teinte** : Kotlin expose à Swift la couleur primaire calculée par MaterialKolor, en version claire et sombre. Swift en fait une couleur dynamique pour `.tint`. Aucune couleur n'est écrite en Swift. *Remplacé en 13c* : barre monochrome (voir « Compléments 13c »).
 - **Clair / sombre** : quand le réglage de thème change, Kotlin (`iosMain`) applique `overrideUserInterfaceStyle` à la fenêtre. La barre native suit ainsi le choix de Réglages. *Mon choix* : c'est plus simple que d'observer un `Flow` depuis Swift.
-- **Libellés** : Swift construit les onglets à partir de `AppTab.entries` (libellés Kotlin). Il associe à chaque onglet un symbole SF, dans un `switch` Swift : les icônes natives restent côté iOS. Le libellé de l'onglet recherche est fourni par le système : on passe la région de développement du projet Xcode en `fr` pour obtenir « Rechercher ».
+- **Libellés** : Swift construit les onglets à partir de `AppTab.entries` (libellés Kotlin). Il associe à chaque onglet une icône dans un `switch` Swift (devenue en 13c l'icône Material d'Android, voir « Compléments 13c »). Le libellé de l'onglet recherche est fourni par le système : on passe la région de développement du projet Xcode en `fr` pour obtenir « Rechercher ».
 
 ### Démarrage
 
@@ -122,6 +122,38 @@ C'est un template : la configuration doit être simple. Concrètement, **changer
 - Les écrans reçoivent **une seule marge de contenu** (barre et zones système comprises) par un mécanisme commun de `core/ui`. Ils l'appliquent en `contentPadding` de leurs listes : le contenu défile sous la barre et le dernier élément reste visible.
 - Sur iOS, la valeur vient des marges de sécurité, qui incluent déjà la barre native. Sur Android, elle vient de la hauteur de la barre Compose plus la barre système.
 
+### Compléments 13c : icônes iOS et barre du haut native
+
+Décidés par le développeur après essai de 13c sur le simulateur.
+
+**Icônes de la barre iOS.**
+- Pas de couleur. L'onglet sélectionné se distingue par son icône pleine et la pastille grise du système ; les autres onglets sont en contour.
+- C'est un choix du développeur, contraire à la recommandation d'Apple (guide « Tab bars » : *Prefer filled symbols or icons for consistency with the platform*).
+- Icônes : celles d'Android (Material Symbols Rounded, la maison sans cheminée comme Radio France), recopiées en SVG dans `Assets.xcassets`. Un test garde les SVG identiques aux XML de `core/ui`. La loupe de Recherche reste celle du système.
+- Barre : `UITabBarController` d'UIKit plutôt que le `TabView` SwiftUI. Chaque `UITab` reçoit `image` (contour) et `selectedImage` (plein, iOS 26.1 et plus ; avant, contour partout). Les moyens SwiftUI ont échoué : variante `.fill` imposée à tous les symboles, environnement `symbolVariants` ignoré au premier affichage, image échangée à chaque sélection qui rend l'accessibilité Compose instable (détail dans `13-base-ui.md`).
+- La teinte devient `.label` (noir en clair, blanc en sombre). `tabTintColor()` et son test sont supprimés.
+- Le critère « changer la couleur de départ change l'app entière, barre iOS comprise » devient « … sauf la barre iOS, volontairement monochrome ».
+
+**Barre du haut.**
+- Chaque écran a une description de barre, en Kotlin commun :
+  - `TopBar(title: String?, onBack: (() -> Unit)?, onOpenSettings: (() -> Unit)?)` ;
+  - elle est calculée par `topBarFor(key, navigator)` dans `app`, à côté de la table des routes ;
+  - Accueil (racine) : engrenage ; Réglages : titre « Réglages » et retour ; Direct, Bibliothèque, Recherche : pas de barre.
+- **Android** : `app` dessine la barre en Material (`AppTopBar`, un `TopAppBar`) dans le `Scaffold`. Les écrans perdent leur barre à eux : la rangée avec l'engrenage d'Accueil et le `TopAppBar` de Réglages. Le rendu Android ne change pas.
+- **iOS** : `TabNavigation` ne dessine pas la barre. Il la transmet à Swift par un rappel (`onTopBarChange`) à chaque changement d'écran. La barre d'onglets étant UIKit, `AppTabView` place chaque racine Compose dans un `UINavigationController` et dessine la barre par son `navigationItem` (même rendu que le `NavigationStack` SwiftUI prévu d'abord) :
+  - titre : `title`, en ligne ;
+  - retour : bouton `chevron.backward` à gauche, libellé « Retour » ;
+  - engrenage : bouton `gearshape` à droite, libellé « Réglages » ;
+  - pas de barre : `setNavigationBarHidden`.
+  Sur iOS 26 et plus, ces boutons sont en Liquid Glass. Ils sont monochromes, comme la barre d'onglets.
+- La pile reste en Kotlin (Navigation 3), une seule pour les deux plateformes. Le geste de retour par balayage reste celui de Navigation 3.
+- **Tests** :
+  - `topBarFor` : la barre de chaque route, et les actions qui empilent ou dépilent ;
+  - `TabNavigationUiTest` (iOS) : le rappel reçoit la barre d'Accueil, puis celle de Réglages, puis de nouveau celle d'Accueil ;
+  - XCUITest : l'engrenage natif ouvre Réglages, « Retour » natif revient, l'engrenage est absent sur Réglages ;
+  - tests Android sur émulateur : Réglages toujours atteignable par « Réglages » et « Retour ».
+  Plein et contour ne sont pas visibles pour XCUITest : ils sont vérifiés par captures d'écran.
+
 ### Documentation
 
 - Nouvelle étape au parcours : **`docs/development/13-base-ui.md`**. Le numéro 13 est libre depuis le retrait de l'étape backend.
@@ -134,7 +166,7 @@ C'est un template : la configuration doit être simple. Concrètement, **changer
 - Quatre sous-étapes. Chacune est lancée et vérifiée sur Android et sur iOS avant de passer à la suivante :
   - **13a** : thème (couleur de départ, MaterialKolor, Plus Jakarta Sans, `AppTheme`) ;
   - **13b** : Koin démarré au lancement, pile d'onglet devenue un composable réutilisable ;
-  - **13c** : barre native iOS (`TabView`, pont pour la teinte et le thème, région `fr`) ;
+  - **13c** : barre native iOS (UIKit après essai de `TabView`, pont pour le thème, région `fr`) ;
   - **13d** : capsule Android, marges du contenu, coquille Recherche.
 - Le développeur ne souhaite écrire aucune partie de cette étape. Le code est écrit et expliqué au fil des sous-étapes.
 - La CI ajoute au job macOS une construction de l'app Xcode (`xcodebuild`, simulateur, sans signature).
@@ -150,10 +182,10 @@ C'est un template : la configuration doit être simple. Concrètement, **changer
 
 ## Critères de réussite
 
-- Changer la seule couleur de départ change l'app entière sur les deux plateformes, barre iOS comprise.
+- Changer la seule couleur de départ change l'app entière sur les deux plateformes, sauf la barre iOS, volontairement monochrome (compléments 13c).
 - Clair, sombre et Système fonctionnent depuis Réglages, barre iOS comprise.
 - Sur iOS : barre Liquid Glass (iOS 26 et plus), onglet de recherche natif intitulé « Rechercher », contenu flouté sous la barre.
 - Sur Android : capsule et bouton rond, le contenu passe dessous, la dernière ligne de Direct reste atteignable.
 - L'état de chaque onglet est conservé lors des changements d'onglet.
 - Detekt passe, les tests passent, la CI est verte.
-- L'app iOS complète compile (projet Xcode et `TabView` SwiftUI). La CI actuelle ne construit que le framework Kotlin et les tests iOS, pas l'app Xcode : une CI verte ne le prouve donc pas à elle seule.
+- L'app iOS complète compile (projet Xcode et barre native). Depuis 13c, la CI construit l'app Xcode et lance ses tests d'interface (`xcodebuild test`).

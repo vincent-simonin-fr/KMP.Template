@@ -17,13 +17,15 @@
 - [10 — Qualité](development/10-qualite.md) — Detekt, ktlint et règles Compose ; exceptions attendues et filet des ViewModels.
 - [11 — Sentry](development/11-sentry.md) — suivi des crashs sur Android et iOS, DSN par BuildKonfig.
 - [12 — CI/CD et publication](development/12-ci-cd.md) — CI GitHub Actions (Linux + macOS), signature Android et R8, Sentry en release.
-- [13 — Base UI](development/13-base-ui.md) — thème centralisé (couleur de départ, MaterialKolor, Plus Jakarta Sans) ; Koin au lancement, navigation par piles, barre d'état ; barre d'onglets à venir.
+- [13 — Base UI](development/13-base-ui.md) — thème centralisé (couleur de départ, MaterialKolor, Plus Jakarta Sans) ; Koin au lancement, navigation par piles, barre d'état ; barre d'onglets native iOS ; capsule Android à venir.
 
 ## Conceptions
 
 - [Base UI](specs/2026-12-03-base-ui-design.md) — thème centralisé (couleur de départ, Plus Jakarta Sans), barre d'onglets native iOS et capsule Android.
 - [Plan 13a — Thème](plans/2026-12-03-13a-theme.md) — tâches de réalisation du thème centralisé.
 - [Plan 13b — Koin, navigation, barre d'état](plans/2026-12-03-13b-koin-navigation.md) — Koin au lancement, table route → écran par pile, barre d'état Android.
+- [Plan 13c — Barre d'onglets native iOS](plans/2026-12-03-13c-ios-tab-bar.md) — barre native, pont Kotlin (thème), tests XCUITest et CI Xcode.
+- [Plan 13c (compléments) — Icônes iOS et barre du haut native](plans/2026-12-04-13c-top-bar.md) — icônes Material monochromes, barre du haut décrite en Kotlin, dessinée en Material ou en natif.
 
 ## Parcours
 
@@ -45,7 +47,7 @@ Une note par étape dans `development/NN-titre.md`, créée quand l'étape comme
 | 10 | Qualité (Detekt, ktlint) | terminé |
 | 11 | Sentry | terminé |
 | 12 | CI/CD et publication | en cours (CI faite avant l'étape 11, publication à faire) |
-| 13 | Base UI : thème, barre d'onglets, recherche | en cours (13a et 13b faits) |
+| 13 | Base UI : thème, barre d'onglets, recherche | en cours (13a, 13b et 13c faits) |
 
 ## Format d'une note d'étape
 

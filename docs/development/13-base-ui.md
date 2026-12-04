@@ -37,7 +37,7 @@ Les composants ne connaissent pas la couleur de la marque. Ils lisent les rôles
   - la couleur est appliquée par `Icon` (`LocalContentColor`) ;
   - `android:autoMirrored` est gardé sur la flèche retour, pour qu'elle s'inverse dans les langues qui se lisent de droite à gauche ;
   - la source exacte est notée en tête de chaque fichier.
-- **Icône pleine pour l'onglet sélectionné** : `AppTab` a un `selectedIcon` (`ic_home_filled`, `ic_live_filled`, `ic_library_filled`), affiché par la barre quand l'onglet est actif. La loupe n'a pas de version pleine chez Google (le fichier « rempli » est identique) : `ic_search_filled` est la loupe en graisse 600, dont le trait plus épais marque la sélection. Sur iOS, la barre native (13c) fera de même avec les variantes `.fill` des SF Symbols.
+- **Icône pleine pour l'onglet sélectionné** : `AppTab` a un `selectedIcon` (`ic_home_filled`, `ic_live_filled`, `ic_library_filled`), affiché par la barre quand l'onglet est actif. La loupe n'a pas de version pleine chez Google (le fichier « rempli » est identique) : `ic_search_filled` est la loupe en graisse 600, dont le trait plus épais marque la sélection. Sur iOS, la barre native reprend ces mêmes icônes (voir 13c, « Icônes de la barre iOS »).
 - L'écran de démo Accueil ne peint plus son fond en `primaryContainer` : comme les autres écrans, il garde le fond du thème (clair en mode clair). Le fuchsia sert de couleur d'accent (boutons, sélection, icônes actives), pas de fond.
 
 ### À retenir
@@ -49,7 +49,7 @@ Les composants ne connaissent pas la couleur de la marque. Ils lisent les rôles
 
 ## 13b — Koin au lancement, navigation par piles, barre d'état
 
-Plan : [docs/plans/2026-12-03-13b-koin-navigation.md](../plans/2026-12-03-13b-koin-navigation.md).
+Plan : [docs/plans/2026-12-03-13b-koin-navigation.md](../plans/2026-12-03-13b-koin-navigation.md). En 13c, `SystemBarsStyle` devient `PlatformAppearance` et la lecture du thème passe de `App` à `AppRoot`.
 
 ### Concept
 
@@ -95,4 +95,99 @@ Vérifié à l'écran sur Android : Réglages ↔ Accueil, position de Direct co
 - `ui-test-junit4` 1.12.1 tire Espresso 3.5.0, qui appelle `InputManager.getInstance`, absent des API Android récentes : Espresso 3.7.0 est déclaré dans les tests appareil.
 - Avec le plugin Android KMP bibliothèque, `connectedCheck` ne lance pas `connectedAndroidDeviceTest` : la CI nomme les deux tâches.
 - Avant l'API 29, `enableEdgeToEdge` peint le fond de la barre de navigation (3 boutons) d'après le thème du téléphone, une seule fois. Y changer la couleur des icônes selon l'app les rend illisibles (blanc sur blanc). `SystemBarsStyle` ne touche donc la barre de navigation qu'à partir de l'API 29, où son fond est transparent et le contraste assuré par le système. Trouvé à la relecture finale, reproduit puis corrigé sur un émulateur API 28 (`Api28_Test`).
+
+## 13c — Barre d'onglets native iOS
+
+Plan : [docs/plans/2026-12-03-13c-ios-tab-bar.md](../plans/2026-12-03-13c-ios-tab-bar.md).
+
+### Concept
+
+Sur iOS, la barre d'onglets est la vraie barre du système (`UITabBarController` d'UIKit, avec des `UITab`), avec l'effet Liquid Glass sur iOS 26 et plus, et chaque onglet héberge **sa propre racine Compose** qui affiche la pile de cet onglet. Kotlin reste la source : libellés des onglets (`AppTab`), icônes (les XML Material de `core/ui`, recopiés en SVG pour Xcode) et réglage de thème. Swift n'ajoute que ce qui est natif : la barre. Elle est monochrome : l'onglet sélectionné a son icône pleine sur la pastille grise du système, les autres sont en contour.
+Équivalent .NET : des contrôles WPF hébergés dans une fenêtre native (`ElementHost` dans WinForms), chacun avec son état, sous un menu fourni par le système.
+
+### Ce qu'on a fait
+
+| Fichier | Rôle |
+|---|---|
+| `app/…/AppRoot.kt` | Racine commune à chaque arbre Compose : lit le réglage de thème, appelle `PlatformAppearance`, puis `AppTheme` |
+| `app/…/PlatformAppearance.kt` (+ `.android.kt`, `.ios.kt`) | Ex-`SystemBarsStyle`, reçoit aussi le `ThemeMode`. iOS : `overrideUserInterfaceStyle` sur les fenêtres (`SYSTEM` → `.unspecified`, `LIGHT` → `.light`, `DARK` → `.dark`) |
+| `app/…/navigation/AppEntryProvider.kt` | Table route → écran partagée par Android et iOS |
+| `app/…/navigation/TabNavigation.kt` | Pile d'un seul onglet, dans un `Scaffold` sans barre (marge de sécurité, barre native comprise) |
+| `NavigationState.kt` | Refuse un onglet de départ ou courant sans pile (`require`) |
+| `app/iosMain/…/TabViewController.kt` | `TabViewController(tab)` : `ComposeUIViewController { AppRoot { TabNavigation(tab) } }` |
+| `iosApp/iosApp/AppTabView.swift` | `UIViewControllerRepresentable` d'un `UITabBarController` (remplace `ContentView` et `MainViewController`) : un `UITab` par `AppTab` (`image` en contour, `selectedImage` pleine à partir d'iOS 26.1), Recherche en `UISearchTab` ; teinte `.label` (noir en clair, blanc en sombre) |
+| `iosApp/iosApp/iOSApp.swift` | `AppTabView().ignoresSafeArea()` : la barre et les racines Compose gèrent les zones sûres |
+| `Assets.xcassets/ic_{home,live,library}[_filled].imageset` | Les 6 icônes Material d'onglet de `core/ui`, en SVG (même tracé, `viewBox` 0 0 960 960, 30 pt), vectorielles et teintées par le système (`template`) |
+| `project.pbxproj` | Région de développement `fr` ; cible de tests d'interface `iosAppUITests` |
+| `xcshareddata/xcschemes/iosApp.xcscheme` | Schéma partagé : build de l'app et tests `iosAppUITests` (sans lui, la CI ne voit pas les tests) |
+| `.github/workflows/ci.yml` | Job iOS : `xcodebuild test` sur un iPhone de format standard, `CODE_SIGNING_ALLOWED=NO` ; arrêt avec un message clair si le runner n'en a pas |
+| `iosApp/iosApp/Info.plist` + `Assets.xcassets/LaunchBackground.colorset` | Écran de lancement (`UILaunchScreen` › `UIColorName`, doc Apple) à la couleur de fond de la palette, claire `#FFF4F7` ou sombre `#20021A` selon le téléphone, au lieu du blanc |
+
+### Tests ajoutés
+
+| Risque | Test | Où il tourne |
+|---|---|---|
+| Icônes iOS différentes de celles d'Android, ou non teintées | `TabIconsTest` : tracé et `viewBox` de chaque SVG identiques au XML de `core/ui`, catalogue en vectoriel `template` | JVM (Gradle) |
+| « Système » qui fige le thème | `UserInterfaceStyleTest` | simulateur iOS (Gradle) |
+| État à un onglet mal formé | `NavigatorTest.startTabMustHaveAStack` | JVM, iOS, émulateur |
+| Réglages hors de l'onglet Accueil, retour cassé | `TabNavigationUiTest` (Compose) | simulateur iOS (Gradle) |
+| Libellé de recherche en anglais | `testSearchTabUsesFrenchSystemLabel` (XCUITest) | simulateur iOS (Xcode, CI) |
+| État perdu en changeant d'onglet natif | `testTabKeepsStateAcrossTabs` | simulateur iOS (Xcode, CI) |
+| Réglages hors de la pile Accueil, barre masquée | `testSettingsStacksInHomeTab` | simulateur iOS (Xcode, CI) |
+| Pas de geste de retour | `testEdgeSwipeGoesBack` | simulateur iOS (Xcode, CI) |
+| Écran de lancement d'une autre couleur que l'app (palette modifiée, clé retirée) | `LaunchScreenColorTest` | JVM (Gradle) |
+
+`LaunchScreenColorTest` et `TabIconsTest` lisent des fichiers hors du module `app` (projet Xcode, icônes de `core/ui`) : ils sont déclarés en entrées de `testAndroidHostTest` dans `app/build.gradle.kts`.
+
+Vérifié par mutation : région de développement `en` → `testSearchTabUsesFrenchSystemLabel` échoue ; une coordonnée changée dans un SVG → `TabIconsTest` échoue, sans `--rerun`. Avant la barre native, 3 des 4 tests XCUITest échouaient (le geste de retour marchait déjà).
+Vérifié à l'écran (simulateur iPhone 17, iOS 27.2) : barre Liquid Glass ; dans Réglages, Clair et Sombre changent l'app, la barre native et la barre d'état ; Système rend la main au simulateur. Icônes : maison pleine sur pastille grise, Direct et Bibliothèque en contour, à la taille de la loupe du système, en clair et en sombre.
+Les tests d'interface vérifient aussi qu'Accueil quitte l'écran à l'ouverture de Réglages (sinon les tests de retour passeraient même si le retour ne faisait rien). Un onglet Kotlin sans icône, ou un nom d'icône absent du catalogue, arrête l'app en Debug (`assertionFailure`, `assert`) : les tests d'interface échouent au lieu d'afficher un onglet sans icône. Vérifié par mutation : faute de frappe dans le nom de l'icône pleine → sans le contrôle les tests passent, avec le contrôle ils échouent.
+
+Corrigé après relecture : chaque racine iOS appliquait « Système » à toute la fenêtre avant d'avoir lu le réglage. À la première ouverture d'un onglet, la barre et les autres onglets passaient une image (16 ms mesurées) dans le mode du téléphone. `AppRoot` n'appelle plus `PlatformAppearance` avant la lecture. Vérifié par un journal temporaire des styles écrits : « SYSTEM » avant la correction, plus rien après.
+
+### Icônes de la barre iOS
+
+Voulu : les icônes Material d'Android (la maison arrondie sans cheminée, comme Radio France), sans couleur, pleine pour l'onglet sélectionné et en contour pour les autres. Trois essais avant la solution retenue :
+
+| Essai | Résultat |
+|---|---|
+| SF Symbols dans un `TabView` SwiftUI | Toutes les icônes pleines : SwiftUI impose la variante `.fill` aux onglets (doc `SymbolVariants`, et guide Apple « Tab bars » : *Prefer filled symbols*) |
+| Environnement `symbolVariants` fixé par onglet | Ignoré au premier affichage, appliqué seulement après un changement de mode clair/sombre |
+| Images du catalogue, échangées contour ↔ plein selon la sélection | Bon rendu, mais tests d'interface instables : 3 suites sur 6 en échec (éléments Compose introuvables ou périmés quelques secondes), 0 sur 4 avec une image fixe. La racine Compose n'est ni recréée ni détachée (vérifié par journaux) : la perturbation vient de la couche d'accessibilité, ce qui pourrait aussi gêner VoiceOver |
+
+Retenu : `UITabBarController` d'UIKit, où chaque `UITab` reçoit son `image` et sa `selectedImage` (« An alternate image to display when the tab is selected », en-tête `UITab.h` du SDK). Le système change l'image lui-même, sans redessiner l'onglet. `selectedImage` n'existe qu'à partir d'**iOS 26.1** ; de 18.2 à 26.0, toutes les icônes restent en contour et seule la pastille grise marque l'onglet sélectionné. Résultat : 5 suites XCUITest sur 5 réussies.
+
+### Écran blanc au démarrage
+
+Mesuré en configuration Release (simulateur iPhone 17, iOS 27.2) : l'écran restait blanc, barre native comprise, environ **2,1 à 2,6 s** (4,2 à 5,1 s au premier lancement après installation), au-delà du seuil d'environ 1 s de la conception.
+
+Diagnostic (journaux horodatés, Instruments « App Launch », lancement à chaud) :
+
+| Étape | Durée |
+|---|---|
+| Chargement par iOS avant notre premier code (`dyld`) | ~1,95 s |
+| Sentry | 0,13 s |
+| Koin | ~0 |
+| SwiftUI + Compose jusqu'à la 2ᵉ image | 0,34 s |
+
+Le temps se passe dans `dyld_sim` (chargeur de bibliothèques du simulateur), avant `main`. Une app SwiftUI minimale démarre en 0,35 s ; la même liée aux 50 bibliothèques système de la nôtre, en 2,0 à 2,2 s ; par dichotomie, **PhotosUI seule coûte ~1,55 s**. Elle vient de **Sentry Cocoa** (étape 11) : le formulaire User Feedback contient un sélecteur de capture d'écran (`PHPickerViewController`). Retirer les symboles du binaire ne change rien. La doc du plugin Sentry KMP ne propose pas de variante sans cette partie.
+
+Décision : garder Sentry complet et afficher un **écran de lancement aux couleurs de l'app** (méthode Apple, `UILaunchScreen`) : plus de blanc, quelle que soit la cause. Reste à mesurer sur un vrai iPhone (un Apple ID gratuit suffit pour y installer l'app) : sur appareil, PhotosUI fait partie du cache partagé du système et devrait coûter beaucoup moins, ce qui n'a pas pu être vérifié ici.
+
+### À retenir
+
+- Le libellé système de l'onglet de recherche est **« Recherche »** en français (et non « Rechercher » comme le supposait la conception) ; il n'apparaît en français que si la région de développement du projet est `fr`.
+- iOS place l'onglet de recherche en dernier, dans la même capsule que les autres.
+- Sur un grand format (simulateur « iPhone Duo »), la barre d'onglets n'est pas en bas : les tests d'interface et la CI utilisent un iPhone de format standard.
+- Forcer clair ou sombre sur la fenêtre fige `isSystemInDarkTheme` : en mode Système, il faut rendre la main avec `.unspecified`.
+- Kotlin/Native importe `UIUserInterfaceStyle` comme une enum (`UIUserInterfaceStyle.UIUserInterfaceStyleDark`).
+- SwiftUI n'offre pas tout UIKit : pas d'image « sélectionnée » pour un onglet. Quand il manque une API, la vue UIKit enveloppée (`UIViewControllerRepresentable`) donne accès à celle du système plutôt qu'à un contournement.
+- Une disponibilité se lit dans l'en-tête du SDK (`API_AVAILABLE(ios(26.1))`) quand la page de doc Apple ne s'affiche pas sans JavaScript.
+- Un test d'interface instable se diagnostique par comparaison (même suite, une seule différence, plusieurs passages) et par journaux, avant de toucher aux attentes. Une pause de 165 s au milieu d'un test venait de la mise en veille du Mac (`pmset -g log`), pas de l'app.
+- Un schéma Xcode local (`xcuserdata`, non versionné) masque le schéma partagé du même nom : `xcodebuild` dit alors « not configured for the test action ». Il faut le supprimer pour que le schéma partagé s'applique.
+- Le geste de retour de Navigation 3 marche sur iOS sans réglage (bord gauche).
+- En 13c, le contenu s'arrête au-dessus de la barre ; il passera dessous, avec le flou, en 13d.
+- L'écran de lancement suit le mode clair/sombre du **téléphone** : le réglage de thème de l'app n'est pas encore lu à ce moment-là.
+- Une bibliothèque système liée sans être utilisée au démarrage coûte quand même au lancement : `dyld` la charge avant `main`.
+- Un test qui lit des fichiers hors de son module (ici le projet Xcode) doit les déclarer en entrées de sa tâche Gradle (`inputs.files(…)`) : sinon Gradle le croit « à jour » et ne le relance pas quand seuls ces fichiers changent. Trouvé par mutation : couleur modifiée, test non relancé.
 

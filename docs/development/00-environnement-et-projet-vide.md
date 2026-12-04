@@ -45,15 +45,15 @@ Les **source sets** (`commonMain`, `androidMain`, `iosMain`) sont des dossiers d
 Android                                   iOS
 -------                                   ---
 androidApp/MainActivity                   iosApp/iOSApp.swift (@main)
-  setContent { App() }                      ContentView
-        │                                     ComposeView (UIViewControllerRepresentable)
-        │                                       MainViewControllerKt.MainViewController()
+  setContent { App() }                      AppTabView (UIViewControllerRepresentable, étape 13c)
+        │                                     UITabBarController native, un UITab par onglet
+        │                                       TabViewControllerKt.TabViewController(tab:)
         │                                         │
-        │                                 app/iosMain/MainViewController.kt
-        │                                   ComposeUIViewController { App() }
+        │                                 app/iosMain/TabViewController.kt
+  App() = AppRoot { AppNavigation() }       ComposeUIViewController { AppRoot { TabNavigation(tab) } }
         └──────────────┬──────────────────────────┘
                        ▼
-          app/commonMain/App.kt   ← Koin, thème, navigation (AppNavigation)
+          app/commonMain/AppRoot.kt   ← thème ; Koin démarré avant, au lancement (initKoin)
                        │
           features/home/.../ui/HomeScreen.kt   ← UI commune (Compose), HomeViewModel (Koin)
                        │
@@ -67,7 +67,7 @@ androidApp/MainActivity                   iosApp/iOSApp.swift (@main)
 **Compilation :**
 - **Android** : Gradle compile `app` (et les modules dont il dépend) en bibliothèques Android, puis `androidApp` l'intègre (`implementation(projects.app)`).
 - **iOS** : une étape de build Xcode lance `./gradlew :app:embedAndSignAppleFrameworkForXcode`. Elle compile `app` en binaire natif (framework statique `ComposeApp`), que Swift importe (`import ComposeApp`).
-- Côté Swift, une fonction Kotlin de premier niveau déclarée dans `MainViewController.kt` est rangée dans une classe `MainViewControllerKt`.
+- Côté Swift, une fonction Kotlin de premier niveau déclarée dans `TabViewController.kt` est rangée dans une classe `TabViewControllerKt` (à l'étape 0 : `MainViewController.kt`, remplacé en 13c).
 
 ## Tests
 

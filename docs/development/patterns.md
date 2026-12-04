@@ -19,7 +19,7 @@ actual fun platformName(): String = "Android ${android.os.Build.VERSION.SDK_INT}
 actual fun platformName(): String = UIDevice.currentDevice.systemName
 ```
 
-**Quand l'utiliser** : seulement pour un petit point d'accès à la plateforme (horloge, identifiant d'appareil, moteur HTTP).
+**Quand l'utiliser** : seulement pour un petit point d'accès à la plateforme (horloge, identifiant d'appareil, moteur HTTP, ou `PlatformAppearance`, qui applique le thème à ce que la plateforme dessine hors de Compose).
 Pour un service complet, préférer une `interface` dans `commonMain` et une implémentation par plateforme injectée par Koin : le seul `expect` / `actual` restant est alors le module Koin de la plateforme.
 
 ```kotlin
@@ -204,6 +204,9 @@ NavDisplay(
 - `Navigator` reçoit les événements : `selectTab`, `navigate(route)` (empile sur l'onglet courant), `goBack()` (dépile, ou revient à l'onglet de départ depuis la racine d'un autre onglet).
 - `state.toEntries(entryProvider)` donne les entrées à afficher : chaque pile a ses propres décorateurs, pour que l'état et les ViewModels de l'onglet quitté survivent, et la pile Accueil reste sous l'onglet courant (« sortie par l'accueil »).
 - Les règles se testent sans Compose (`NavigatorTest`) ; la conservation de l'état, avec un test Compose UI (`NavigationStateUiTest`).
+- La table route → écran est `appEntryProvider(navigator)`, partagée par les deux plateformes.
+
+**Onglets natifs iOS** (étape 13c) : la barre est un `UITabBarController` UIKit (`AppTabView`, enveloppé pour SwiftUI) construit depuis `AppTab.entries`, un `UITab` par onglet. Chaque onglet héberge sa racine Compose (`TabViewController(tab)` → `AppRoot { TabNavigation(tab) }`), qui tient la pile de cet onglet seul. Barre monochrome (`.label`) ; icônes Material de `core/ui` recopiées en SVG dans le catalogue Xcode (`TabIconsTest`), pleine pour l'onglet sélectionné (`selectedImage`) ; thème appliqué par `PlatformAppearance`. Quand SwiftUI n'expose pas une API du système, on enveloppe le contrôleur UIKit plutôt que de contourner.
 
 **Ajouter une feature avec onglet** : module `features/x` (`template.kmp.feature`), `XRoute` + `XScreen`, `include` dans `settings.gradle.kts`, dépendance dans `app`, puis dans `app/navigation` : `subclass(XRoute…)` dans le `SerializersModule`, `entry<XRoute>` dans l'`entryProvider`, et une valeur dans `AppTab`.
 

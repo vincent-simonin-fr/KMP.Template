@@ -61,6 +61,8 @@ open iosApp/iosApp.xcodeproj
 ./gradlew :features:live:iosSimulatorArm64Test
 # Tests sur émulateur Android (lancé) : démarrage, navigation, barre d'état
 ./gradlew :androidApp:connectedDebugAndroidTest :app:connectedAndroidDeviceTest
+# Tests d'interface de l'app iOS (barre native)
+xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 17'
 
 # Qualité : analyse de tous les modules, puis correction automatique du style
 ./gradlew detekt
@@ -69,13 +71,13 @@ open iosApp/iosApp.xcodeproj
 
 Le hook `.githooks/pre-commit` refuse un commit si Detekt trouve un écart. Il est activé par le premier build Android ; à la main : `git config core.hooksPath .githooks`.
 Pour formater à l'enregistrement dans Android Studio : Settings → Tools → Actions on Save → **Reformat code** et **Optimize imports** (règles lues dans `.editorconfig`).
-Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur émulateur Android (Linux), tests sur simulateur iOS et framework iOS sur macOS.
+Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur émulateur Android (Linux), tests sur simulateur iOS, framework iOS, app Xcode et ses tests d'interface sur macOS.
 
 ## Structure
 
 ```
 androidApp/              Lanceur Android : MainActivity, manifeste, icônes
-iosApp/                  Lanceur iOS : projet Xcode qui embarque le framework Kotlin « ComposeApp »
+iosApp/                  Lanceur iOS : projet Xcode (barre d'onglets native UIKit, un écran Compose par onglet) qui embarque le framework Kotlin « ComposeApp » ; tests d'interface dans iosAppUITests/
 app/                     Assemblage (composition root) : App(), navigation (onglets, piles, route → écran), Koin ; exporté vers iOS
 core/                    Ce qui est partagé par au moins 2 features, organisé par couches
   domain/                Entités partagées, interfaces des repositories

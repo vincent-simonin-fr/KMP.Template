@@ -45,7 +45,7 @@ Décisions : Detekt 2.0.0-alpha.7 (seule version compatible Kotlin 2.4 / AGP 9 ;
 | `LiveContent`, `LibraryContent`, `HomeContent`, `SettingsContent`, `SearchScreen`, `AppNavigation` | Paramètre `modifier: Modifier = Modifier`, appliqué à l'élément racine | `ModifierMissing` (Compose) |
 | `SettingsContent` | Paramètre lambda au présent : `onThemeSelect` (la méthode du ViewModel reste `onThemeSelected`) | `ParameterNaming` (Compose) |
 | `AndroidPlatform.kt`, `IOSPlatform.kt` | Nom du fichier = nom de la classe (ce ne sont plus des `actual` depuis l'étape 5c) | `MatchingDeclarationName` |
-| `MainViewController.kt` | `@Suppress("FunctionNaming")` justifié : nom appelé depuis Swift | `FunctionNaming` |
+| `MainViewController.kt` (devenu `TabViewController.kt` en 13c) | `@Suppress("FunctionNaming")` justifié : nom appelé depuis Swift | `FunctionNaming` |
 | `HomeScreen.kt` | `import androidx.compose.runtime.*` remplacé par les deux imports utilisés | `WildcardImport` |
 
 ### Tests ajoutés
