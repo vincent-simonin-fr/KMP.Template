@@ -8,7 +8,7 @@ class TabLabelTest {
     @Test
     fun readsLabelsFromStrings() {
         assertEquals(
-            listOf("Accueil", "Musique", "Direct", "Recherche", "Bibliothèque"),
+            listOf("Accueil", "Musique", "Directs", "Recherche", "Bibliothèque"),
             AppTab.entries.map { tabLabel(it) }
         )
     }

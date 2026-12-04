@@ -3,9 +3,11 @@ package com.example.kmptemplate.navigation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
@@ -22,7 +24,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -36,9 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
@@ -147,20 +150,68 @@ private fun RowScope.TabsBar(currentTab: AppTab, onTabSelect: (AppTab) -> Unit) 
         color = barBackground(),
         shadowElevation = BarElevation
     ) {
-        // Largeur selon le libellé, pas en parts égales : à quatre onglets, « Bibliothèque » serait coupé.
-        Row(horizontalArrangement = Arrangement.SpaceEvenly) {
+        TabsLayout(Modifier.padding(TabInset)) {
             AppTab.entries.filter { it != AppTab.SEARCH }.forEach { tab ->
-                val selected = tab == currentTab
-                ShortNavigationBarItem(
-                    selected = selected,
-                    onClick = { onTabSelect(tab) },
-                    icon = { TabIcon(tab, selected, contentDescription = null) },
-                    label = { Text(stringResource(tab.label), maxLines = 1, softWrap = false) }
-                )
+                TabItem(tab, selected = tab == currentTab, onClick = { onTabSelect(tab) })
             }
         }
     }
     RoundTabButton(AppTab.SEARCH, onClick = { onTabSelect(AppTab.SEARCH) })
+}
+
+// Chaque onglet prend la largeur de son libellé, plus une part égale de la place restante. En parts
+// égales, « Bibliothèque » serait coupé ; avec la place restante mise entre les onglets, le fond de
+// l'onglet sélectionné serrerait son libellé. Doc Compose « Custom layouts », « Intrinsic measurements ».
+@Composable
+private fun TabsLayout(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val natural = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val extra = ((constraints.maxWidth - natural.sum()) / measurables.size).coerceAtLeast(0)
+        val placeables = measurables.mapIndexed { index, measurable ->
+            measurable.measure(Constraints.fixed(natural[index] + extra, constraints.maxHeight))
+        }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            var x = 0
+            placeables.forEach { placeable ->
+                placeable.placeRelative(x, 0)
+                x += placeable.width
+            }
+        }
+    }
+}
+
+// Onglet de la capsule. Fait main plutôt que ShortNavigationBarItem : le fond de l'onglet sélectionné
+// couvre l'icône et le libellé (comme la barre native iOS), pas l'icône seule.
+@Composable
+private fun TabItem(tab: AppTab, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        modifier = Modifier.fillMaxHeight().semantics { role = Role.Tab },
+        shape = CircleShape,
+        color = if (selected) colors.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant
+    ) {
+        Column(
+            Modifier.padding(horizontal = TabPadding),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            TabIcon(
+                tab,
+                selected,
+                contentDescription = null,
+                modifier = Modifier.size(TabIconSize)
+            )
+            Text(
+                stringResource(tab.label),
+                maxLines = 1,
+                softWrap = false,
+                style = MaterialTheme.typography.labelSmall
+            )
+        }
+    }
 }
 
 // Recherche ouverte : bouton rond de l'onglet précédent (y ramène) et champ de saisie en pilule.
@@ -215,13 +266,30 @@ private fun barBackground(): Color =
     MaterialTheme.colorScheme.surfaceContainer.copy(alpha = BAR_ALPHA)
 
 @Composable
-private fun TabIcon(tab: AppTab, selected: Boolean, contentDescription: String?) {
-    Icon(painterResource(if (selected) tab.selectedIcon else tab.icon), contentDescription)
+private fun TabIcon(
+    tab: AppTab,
+    selected: Boolean,
+    contentDescription: String?,
+    modifier: Modifier = Modifier
+) {
+    val icon = if (selected) tab.selectedIcon else tab.icon
+    Icon(painterResource(icon), contentDescription, modifier)
 }
 
-// Hauteur de la barre courte Material 3 (ShortNavigationBar).
-private val BarHeight = 64.dp
+// Un peu moins que la barre courte Material 3 (64 dp) : proche de la barre native iOS, réglé sur capture.
+private val BarHeight = 62.dp
 private val BarElevation = 3.dp
+
+// Onglets de la capsule : icône un peu plus grande que les 24 dp Material et libellé plus petit
+// (labelSmall), réglés à l'œil sur capture avec le développeur.
+private val TabIconSize = 28.dp
+
+// Écart entre le bord de la capsule et le fond de l'onglet sélectionné.
+private val TabInset = 4.dp
+
+// Marge de chaque côté du libellé. Petite exprès : à 12 dp, « Bibliothèque » était coupé sur un écran
+// de 393 dp ; à 6 dp, il tient encore à 360 dp (vérifié sur capture).
+private val TabPadding = 6.dp
 
 // Fond presque opaque : le contenu qui défile dessous reste un peu visible à travers.
 private const val BAR_ALPHA = 0.92f

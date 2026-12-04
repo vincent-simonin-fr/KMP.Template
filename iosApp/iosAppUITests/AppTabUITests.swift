@@ -15,12 +15,12 @@ final class AppTabUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Recherche"].waitForExistence(timeout: 15))
     }
 
-    // Musique est le deuxième onglet, entre Accueil et Direct.
+    // Musique est le deuxième onglet, entre Accueil et Directs.
     func testMusicTabIsSecond() {
         let music = app.tabBars.buttons["Musique"]
         XCTAssertTrue(music.waitForExistence(timeout: 15))
         XCTAssertLessThan(app.tabBars.buttons["Accueil"].frame.minX, music.frame.minX)
-        XCTAssertLessThan(music.frame.minX, app.tabBars.buttons["Direct"].frame.minX)
+        XCTAssertLessThan(music.frame.minX, app.tabBars.buttons["Directs"].frame.minX)
     }
 
     // Recherche détachée des autres onglets (bouton rond à droite) : un écart la sépare du dernier onglet de la capsule.
@@ -55,7 +55,7 @@ final class AppTabUITests: XCTestCase {
         let counter = app.buttons["Clicked 0 times"]
         XCTAssertTrue(counter.waitForExistence(timeout: 15))
         counter.tap()
-        app.tabBars.buttons["Direct"].tap()
+        app.tabBars.buttons["Directs"].tap()
         XCTAssertFalse(app.navigationBars.firstMatch.exists) // Direct n'a pas de barre du haut : pas de barre vide
         app.tabBars.buttons["Accueil"].tap()
         XCTAssertTrue(app.buttons["Clicked 1 times"].waitForExistence(timeout: 5))
@@ -65,7 +65,7 @@ final class AppTabUITests: XCTestCase {
         openSettings()
         XCTAssertTrue(app.tabBars.firstMatch.exists) // la barre reste visible dans le sous-écran
         XCTAssertFalse(app.navigationBars.buttons["Réglages"].exists) // pas d'engrenage sur Réglages
-        app.tabBars.buttons["Direct"].tap()
+        app.tabBars.buttons["Directs"].tap()
         app.tabBars.buttons["Accueil"].tap()
         XCTAssertTrue(app.staticTexts["Thème"].waitForExistence(timeout: 5)) // Réglages reste dans la pile Accueil
         app.navigationBars.buttons["Retour"].tap()

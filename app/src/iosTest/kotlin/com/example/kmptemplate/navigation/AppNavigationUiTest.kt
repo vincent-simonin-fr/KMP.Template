@@ -72,9 +72,9 @@ class AppNavigationUiTest {
         setContent { AppNavigation() }
         onNodeWithText("Bibliothèque").performClick()
         onNodeWithContentDescription("Recherche").performClick()
-        onNodeWithText("Direct").assertDoesNotExist()
+        onNodeWithText("Directs").assertDoesNotExist()
         onNodeWithContentDescription("Bibliothèque").performClick()
-        onNodeWithText("Direct").assertExists()
+        onNodeWithText("Directs").assertExists()
         onNodeWithText("Bibliothèque").assertIsSelected()
     }
 
@@ -95,7 +95,7 @@ class AppNavigationUiTest {
         setContent { AppNavigation() }
         val inGroup =
             hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup))
-        onNodeWithText("Direct").assert(inGroup)
+        onNodeWithText("Directs").assert(inGroup)
         onNodeWithContentDescription("Recherche").assert(inGroup)
     }
 }

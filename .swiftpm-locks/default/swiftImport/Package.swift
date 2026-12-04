@@ -25,6 +25,7 @@ let package = Package(
     .package(path: "subpackages/_features_home"),
     .package(path: "subpackages/_features_library"),
     .package(path: "subpackages/_features_live"),
+    .package(path: "subpackages/_features_music"),
     .package(path: "subpackages/_features_search"),
     .package(path: "subpackages/_features_settings")
   ],
@@ -44,6 +45,7 @@ let package = Package(
         .product(name: "_features_home", package: "_features_home"),
         .product(name: "_features_library", package: "_features_library"),
         .product(name: "_features_live", package: "_features_live"),
+        .product(name: "_features_music", package: "_features_music"),
         .product(name: "_features_search", package: "_features_search"),
         .product(name: "_features_settings", package: "_features_settings")
       ]
