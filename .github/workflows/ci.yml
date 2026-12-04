@@ -82,7 +82,9 @@ jobs:
 
   ios:
     name: iOS (tests simulateur, framework, app Xcode)
-    runs-on: macos-latest
+    # Image Xcode 27 (SDK iOS 27, celui du poste) : AppTabView utilise prominentTabIdentifier et
+    # UITab.selectedImage, absents du SDK d'Xcode 26.6, défaut de macos-latest (runner-images, issue 15397)
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -107,6 +109,9 @@ jobs:
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,re,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if re.fullmatch(r'iPhone \d+', x['name'])), ''))")
           : "${UDID:?Aucun simulateur « iPhone <numéro> » sur ce runner}"
+          # Démarré et prêt avant xcodebuild : sinon le lanceur XCUITest attend l'accessibilité d'un simulateur
+          # encore en démarrage et abandonne (« Timed out waiting for AX loaded notification »)
+          xcrun simctl bootstatus "$UDID" -b
           xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination "id=$UDID" \
             -resultBundlePath build/ios-ui-tests.xcresult CODE_SIGNING_ALLOWED=NO
       - name: Rapports (en cas d'échec)
