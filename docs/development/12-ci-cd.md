@@ -15,7 +15,7 @@
 | Fichier | Rôle |
 |---|---|
 | `.github/workflows/ci.yml` | Déclenché par chaque PR, chaque push sur `main` et à la main (`workflow_dispatch`) ; un nouveau push sur une PR annule la vérification en cours |
-| Job `android` (Ubuntu) | `detekt`, `testAndroidHostTest` (tous les modules, dont `KoinGraphTest`), `:androidApp:assembleDebug` |
+| Job `android` (Ubuntu) | `detekt`, `testAndroidHostTest` (tous les modules, dont `KoinGraphTest`), `:androidApp:assembleDebug`, `:androidApp:assembleRelease` (R8, APK non signé sans secret) |
 | Job `android-device` (Ubuntu, ajouté en 13b) | Émulateur API 35 (`reactivecircus/android-emulator-runner@v2`, étape KVM du README) : `:androidApp:connectedDebugAndroidTest :app:connectedAndroidDeviceTest` (`connectedCheck` ne lance pas les tests appareil d'un module KMP bibliothèque) |
 | Job `ios` (macOS) | `iosSimulatorArm64Test`, `:app:linkDebugFrameworkIosSimulatorArm64` ; depuis 13c, `xcodebuild test` (app Xcode + tests `iosAppUITests`) sur un iPhone de format standard, sans signature, résultats `.xcresult` en artefact en cas d'échec ; cache `~/.konan` (compilateur Kotlin/Native) |
 | Tous les jobs | JDK Azul 21 (`zulu`, comme le démon Gradle), `gradle/actions/setup-gradle` (cache Gradle, vérification du wrapper) ; rapports de test envoyés en artefact en cas d'échec |
@@ -57,7 +57,7 @@ Construire : `./gradlew :androidApp:bundleRelease :androidApp:assembleRelease` �
 | Fichier | Rôle |
 |---|---|
 | `…/monitoring/Monitoring.kt` | `initializeSentry(isDebug, release)` : `release` (`com.example.kmptemplate@1.0+1`) et `environment` (`debug` ou `production`) sur chaque événement |
-| `KMPTemplateApplication.kt` | `release` lu dans le paquet Android (`versionName`, `PackageInfoCompat.getLongVersionCode`) |
+| `KMPTemplateApplication.kt` | `release` lu dans le paquet Android (`versionName`, `PackageInfoCompat.getLongVersionCode`) ; ces deux valeurs viennent de `iosApp/Configuration/Config.xcconfig`, source unique pour Android et iOS |
 | `iOSApp.swift` | `release` lu dans `Info.plist` (`CFBundleShortVersionString`, `CFBundleVersion`) |
 | `androidApp/build.gradle.kts` | Plugin `io.sentry.android.gradle` 6.28.0 : envoi du mapping R8 à chaque build release ; installation du SDK et instrumentation désactivées (SDK fourni par le plugin KMP) ; envoi seulement si un jeton existe |
 | `project.pbxproj` | Phase « Upload dSYM to Sentry » (CLI `sentry`, `debug-files upload --type dsym`) ; Debug en « DWARF with dSYM File » |

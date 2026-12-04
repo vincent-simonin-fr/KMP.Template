@@ -92,8 +92,36 @@ Décisions : `.editorconfig` pour tous les fichiers ; hook versionné dans `.git
 - Detekt 2 est en alpha : des règles ou options peuvent changer avant la version finale.
 - `androidApp/` (lanceur Android, une classe) et `build-logic/` ne sont pas analysés : ils n'appliquent pas `template.kmp.library`.
 - Renovate tourne via l'application GitHub Renovate (Mend) installée sur le dépôt ; l'automerge s'appuie sur la CI ([12 — CI/CD](12-ci-cd.md)), dont les jobs doivent être obligatoires sur `main`.
-- Le hook analyse l'arbre de travail, pas seulement les fichiers indexés (commentaire `shortcut:`).
+- Le hook lit les fichiers du disque, pas l'index : il refuse donc un commit dont un fichier Kotlin est indexé en partie (voir « Audit du 4 décembre 2026 »). Un fichier non indexé qui a un écart bloque aussi le commit : refus de trop, jamais d'écart qui passe.
 - Analyse sans résolution de types (tâche `detekt` simple) : les quelques règles qui ont besoin des types ne tournent pas.
+
+## Audit du 4 décembre 2026
+
+Audit de tout le dépôt (code, build, CI), puis corrections. Ce qui remplace des choix décrits plus haut :
+
+| Sujet | Avant | Maintenant | Garde |
+|---|---|---|---|
+| Fichier de réglages illisible | `CorruptionException` jamais rattrapée : plantage à chaque lancement | `ReplaceFileCorruptionHandler` : réglages par défaut (détail : note 08) | `CorruptSettingsFileTest` |
+| `LiveViewModel.load()` | Quatre `catch` par type ; une erreur non listée (page HTML d'un portail Wi-Fi) laissait l'écran sur le chargement ; toute `IllegalStateException` passait pour « réponse vide » et n'arrivait pas à Sentry | Un `catch (e: Exception)` après celui de l'annulation : écran d'erreur dans tous les cas, puis l'exception est relancée si elle n'est ni `IOException`, ni `ResponseException`, ni `ContentConvertException` ; le repository lève `IOException` pour la réponse vide | `LiveViewModelTest.unexpectedErrorShowsErrorWithoutCrashing`, `StationRepositoryImplTest.emptyResponseKeepsTheCache` |
+| `uncaughtExceptionHandler` | Sentry seul : sans DSN, l'erreur disparaissait | `printStackTrace()` puis Sentry | — |
+| Routes de `navConfig` | Un oubli ne se voyait qu'à la sauvegarde de la pile | Test sur la racine de chaque onglet et `SettingsRoute` (vérifié : échoue si on retire une route) | `NavConfigTest` |
+| Base Room | Aucun test : DAO simulés | Base en mémoire sur iOS : `replaceAll`, ajout et suppression d'un favori | `AppDatabaseTest` (`iosTest`) |
+| Dépendances de `core/common` | Déclaré par `domain`, `network`, `repository`, `testing` sans être utilisé (et il tire Sentry) | Retiré de ces quatre modules ; les lockfiles SwiftPM le reflètent | compilation |
+| `appSupportDirectory()` | Copié dans `database` et `datastore` (`iosMain`) | Une seule fonction dans `core/common` (`iosMain`) | compilation |
+| Release dans la CI | `assembleDebug` seulement : R8 jamais exécuté | `assembleRelease` ajouté au job Linux (APK non signé sans secret) | CI |
+| Catalogue de versions | `androidx-appcompat`, `androidx-core-ktx`, `junit`, `kotlin-testJunit` inutilisés | Supprimés (et `junit:junit` dans `renovate.json5`) | build |
+| Outils d'aperçu Compose | `ui-tooling` en `implementation` : présent dans l'app release | `androidRuntimeClasspath` seul : hors de la release (vérifié sur `releaseRuntimeClasspath`) | — |
+| `proguard-rules.pro` | Commentaires du gabarit Android | Les deux règles utiles seulement | — |
+| Version de l'app | Écrite dans `androidApp/build.gradle.kts` et dans `Config.xcconfig` | Android lit `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` dans `iosApp/Configuration/Config.xcconfig` | APK : `versionCode=1`, `versionName=1.0` |
+| Hook `pre-commit` | Analysait le disque même quand l'index différait | Refuse un fichier Kotlin indexé en partie, sans toucher aux fichiers (pas de `git stash`) | essayé sur quatre cas dans un dépôt jetable |
+| Logs HTTP (Ktor `Logging`) | Actifs aussi en release (raccourci noté dans `NetworkModule.kt`) | Installés seulement en debug : `installDefaults(logging)`, `networkModule(isDebug)` et `appModules(isDebug)`, appelés par `initKoin(isDebug)` sur chaque plateforme (même `isDebug` que Sentry). Paramètre plutôt que propriété Koin : un oubli ne compile pas, et la dépendance se lit dans la signature | compilation, `KoinInitTest` |
+| Cache SwiftPM | `.swiftpm-locks/default/swiftImport/.build/` (≈ 19 000 fichiers) visible par Git | Ignoré dans le `.gitignore` racine : celui de `.swiftpm-locks` est réécrit par le plugin Kotlin | `git status` |
+
+À retenir :
+
+- Un `catch` par type protège des erreurs avalées, mais oublie des cas : pour un chargement, mieux vaut afficher l'erreur dans tous les cas et ne trier que ce qu'on signale. Équivalent .NET : `catch (Exception) when (...)` suivi d'un `throw;`.
+- Un gestionnaire d'erreurs qui n'écrit nulle part quand l'outil de suivi est éteint cache les bugs à celui qui copie le template.
+- Un fichier généré par un plugin (`.swiftpm-locks/default/.gitignore`) ne se modifie pas à la main : la règle va dans un fichier que l'on possède.
 
 ## Suivi
 

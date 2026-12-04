@@ -84,14 +84,16 @@ class LiveViewModelTest {
     }
 
     @Test
-    fun unexpectedErrorDoesNotCrash() = runTest {
-        // Bug imprévu (pas une erreur de chargement) : uncaughtExceptionHandler l'attrape, l'état ne change pas.
+    fun unexpectedErrorShowsErrorWithoutCrashing() = runTest {
+        // Erreur non prévue (réponse HTML d'un portail Wi-Fi, bug) : l'écran propose « Réessayer » au lieu de
+        // rester sur le chargement, puis uncaughtExceptionHandler reçoit l'exception (Sentry) sans plantage.
         LiveViewModel(
             FakeStations(failure = IllegalArgumentException("bug")),
             FakeFavoriteRepository()
         )
             .testWithInternalState(this) {
                 containerHost.load().join()
+                expectInternalState(LiveState.Error)
             }
     }
 

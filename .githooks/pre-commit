@@ -1,7 +1,21 @@
 #!/bin/sh
 # Refuse le commit si Detekt trouve un écart (style ktlint, règles Compose, analyse statique).
 # Corriger : ./gradlew detekt --auto-correct, relire, git add. Passer outre exceptionnellement : git commit --no-verify.
-# shortcut: analyse l'arbre de travail, pas seulement les fichiers indexés ; suffisant tant qu'on commite tout ce qu'on modifie.
+
+# Detekt lit les fichiers du disque, pas l'index. Un fichier Kotlin indexé en partie (git add -p, ou modifié
+# après git add) serait donc analysé dans une autre version que celle commitée : on refuse plutôt que de
+# déplacer les modifications en cours (git stash), qui pourrait les perdre.
+partial=$(git diff --name-only -- '*.kt' '*.kts' | grep -Fxf /dev/fd/3 3<<EOF
+$(git diff --cached --name-only -- '*.kt' '*.kts')
+EOF
+)
+if [ -n "$partial" ]; then
+    echo "Commit refusé : ces fichiers ont des modifications non indexées, Detekt analyserait une autre version :"
+    echo "$partial"
+    echo "Indexer le fichier entier (git add), ou mettre le reste de côté (git stash --keep-index)."
+    exit 1
+fi
+
 echo "pre-commit : ./gradlew detekt"
 if ! ./gradlew detekt --quiet; then
     echo "Commit refusé : écarts Detekt ci-dessus. Corriger avec ./gradlew detekt --auto-correct, relire, puis git add."

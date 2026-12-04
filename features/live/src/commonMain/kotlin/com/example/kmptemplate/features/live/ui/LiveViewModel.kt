@@ -47,25 +47,22 @@ class LiveViewModel(
     // Remplit la base depuis le réseau ; en cas de succès, observe() met l'écran à jour.
     fun load() = intent {
         if (state is LiveState.Error) reduce { LiveState.Loading } // « Réessayer »
-        // Erreurs de chargement attendues → écran d'erreur ; toute autre exception va à uncaughtExceptionHandler.
         val failure = try {
             repository.refresh()
             null
         } catch (e: CancellationException) {
-            // Hérite d'IllegalStateException : à relancer avant, sinon l'annulation passerait pour une erreur.
-            throw e
-        } catch (e: IOException) {
-            e // réseau absent, délai dépassé
-        } catch (e: ResponseException) {
-            e // HTTP 4xx / 5xx (expectSuccess)
-        } catch (e: ContentConvertException) {
-            e // JSON illisible
-        } catch (e: IllegalStateException) {
-            e // réponse vide (error() du repository)
-        }
-        // Hors ligne avec un cache : on garde la dernière liste plutôt qu'un écran d'erreur.
-        if (failure != null && state !is LiveState.Content) {
-            reduce { LiveState.Error }
-        }
+            throw e // annulation : jamais une erreur de chargement
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            e
+        } ?: return@intent
+        // Quelle que soit l'erreur, l'écran propose « Réessayer » plutôt que de rester sur le chargement ;
+        // hors ligne avec un cache, on garde la dernière liste.
+        if (state !is LiveState.Content) reduce { LiveState.Error }
+        // Attendues : réseau absent, délai dépassé ou réponse vide (IOException), HTTP 4xx / 5xx, JSON illisible.
+        // Toute autre est un défaut à connaître : relancée vers uncaughtExceptionHandler (Sentry).
+        val expected = failure is IOException ||
+            failure is ResponseException ||
+            failure is ContentConvertException
+        if (!expected) throw failure
     }
 }

@@ -14,12 +14,14 @@ import kotlinx.serialization.json.Json
 import org.koin.dsl.module
 
 // HttpClient unique, partagé par toutes les features. Aucun endpoint métier ici : chaque feature a son API.
-val networkModule = module {
-    single { HttpClient { installDefaults() } }
+// Logs HTTP seulement en debug : en release, ils exposeraient URL et en-têtes dans la console du téléphone.
+// isDebug : build de debug, fourni au lancement par chaque plateforme (initKoin).
+fun networkModule(isDebug: Boolean) = module {
+    single { HttpClient { installDefaults(logging = isDebug) } }
 }
 
 // Configuration commune, réutilisée telle quelle par les tests (avec un MockEngine) : on teste la vraie config.
-fun HttpClientConfig<*>.installDefaults() {
+fun HttpClientConfig<*>.installDefaults(logging: Boolean) {
     // Une réponse 4xx / 5xx lève une exception au lieu d'être lue comme des données.
     expectSuccess = true
     install(ContentNegotiation) {
@@ -33,10 +35,11 @@ fun HttpClientConfig<*>.installDefaults() {
     install(UserAgent) {
         agent = "KMPTemplate/1.0"
     }
-    install(Logging) {
-        logger = Logger.SIMPLE
-        // shortcut: logs actifs aussi en release, à conditionner au build de debug avant publication
-        level = LogLevel.INFO
+    if (logging) {
+        install(Logging) {
+            logger = Logger.SIMPLE
+            level = LogLevel.INFO
+        }
     }
 }
 

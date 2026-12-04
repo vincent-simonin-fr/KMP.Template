@@ -108,7 +108,7 @@ fun SearchScreen(viewModel: SearchViewModel, onOpenStation: (String) -> Unit) {
 **Règles** :
 - **État ou side effect ?** Si l'information doit encore être affichée après une rotation d'écran, elle va dans l'état. Si c'est un événement à ne traiter qu'une fois (navigation, toast), c'est un side effect.
 - `SearchContent` ne reçoit que l'état et des lambdas. On peut donc l'afficher en preview et le tester sans ViewModel.
-- **Erreurs** : les erreurs attendues (réseau, HTTP, JSON) sont attrapées par type dans l'`intent` et deviennent un état d'erreur. Jamais `catch (e: Exception)`. `CancellationException` est relancée avant tout `catch (e: IllegalStateException)`, dont elle hérite. Le reste (les bugs) va à `uncaughtExceptionHandler` (`core/common`), branché dans chaque container : journalisé, sans planter l'app.
+- **Erreurs** : les erreurs attendues (réseau, HTTP, JSON) sont attrapées par type dans l'`intent` et deviennent un état d'erreur. Pour un chargement, quelle que soit l'erreur, l'écran affiche son état d'erreur (jamais un chargement sans fin) ; l'erreur attendue s'arrête là, toute autre est relancée (`LiveViewModel.load`). `CancellationException` est toujours relancée en premier. Ce qui est relancé (les bugs) va à `uncaughtExceptionHandler` (`core/common`), branché dans chaque container : affiché dans la console et envoyé à Sentry, sans planter l'app. Un repository signale une erreur de chargement par `IOException`, pas par `error()` : `IllegalStateException` est aussi levée par Room ou le langage, et se confondrait avec un bug.
 
 ## 3b. Composants d'écran réutilisables
 
@@ -228,11 +228,14 @@ val searchModule = module {
 }
 
 // app/…/di/KoinInit.kt : démarré une fois au lancement par chaque plateforme (étape 13b)
-fun initKoin(config: KoinAppDeclaration? = null) {
-    startKoin { config?.invoke(this); modules(appModules) }
+fun initKoin(isDebug: Boolean, config: KoinAppDeclaration? = null) {
+    startKoin {
+        config?.invoke(this)
+        modules(appModules(isDebug)) // un module qui en dépend le reçoit en paramètre : networkModule(isDebug)
+    }
 }
-// Android (Application.onCreate) : initKoin { androidContext(this@App); androidLogger() }
-// iOS (iOSApp.init, Swift)      : KoinInit_iosKt.doInitKoinIos()
+// Android (Application.onCreate) : initKoin(isDebug) { androidContext(this@App); androidLogger() }
+// iOS (iOSApp.init, Swift)      : KoinInit_iosKt.doInitKoinIos(isDebug: isDebug)
 
 // Dans un écran
 @Composable

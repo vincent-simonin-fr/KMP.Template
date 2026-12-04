@@ -7,6 +7,7 @@ import com.example.kmptemplate.core.infrastructure.database.entity.StationEntity
 import com.example.kmptemplate.features.live.domain.StationRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.io.IOException
 
 class StationRepositoryImpl(private val api: LiveApi, private val dao: StationDao) :
     StationRepository {
@@ -19,7 +20,8 @@ class StationRepositoryImpl(private val api: LiveApi, private val dao: StationDa
     override suspend fun refresh() {
         val entities = api.topStations().mapIndexed { index, dto -> dto.toEntity(position = index) }
         // Réponse vide (panne côté serveur) : on garde le cache plutôt que de le vider, et le ViewModel affiche l'erreur.
-        if (entities.isEmpty()) error("Aucune station reçue")
+        // IOException : une erreur de chargement comme une autre, pas un défaut du code.
+        if (entities.isEmpty()) throw IOException("Aucune station reçue")
         dao.replaceAll(entities)
     }
 }

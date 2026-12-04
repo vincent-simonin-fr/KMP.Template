@@ -87,6 +87,7 @@ Vérifié sur Android : migration 1 → 2 sur une base existante sans perte ; aj
 | `core/infrastructure/database` | Packages par rôle : `entity/`, `dao/`, `converter/`, `di/` ; `AppDatabase` à la racine | Le package était à plat (8 fichiers mélangés) ; `AppDatabase` ne bouge pas, donc le dossier `schemas/` non plus |
 | `core/ui` | Un seul module d'UI partagé (package `core.ui`, ressources `kmptemplate.core.ui.generated.resources`) | Pas de sous-niveau tant qu'il n'y a rien à séparer |
 | `features/home/src/{commonTest,androidHostTest,iosTest}` | Tests factices `assertEquals(3, 1 + 2)` supprimés | Ne testaient rien (le test de `sayHello` prévu à l'étape 9 a été abandonné) |
+| `core/infrastructure/database/src/iosTest/…/AppDatabaseTest.kt` | `replaceAll` remplace et garde l'ordre de l'API ; un favori ajouté deux fois est stocké une fois, puis supprimé | Vraie base Room en mémoire (`Room.inMemoryDatabaseBuilder`) : les requêtes des DAO sont exécutées ; iOS seulement, Android demande un `Context` |
 
 ## À retenir
 

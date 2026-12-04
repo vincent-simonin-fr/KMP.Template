@@ -61,7 +61,7 @@ Plan : [docs/plans/2026-12-03-13b-koin-navigation.md](../plans/2026-12-03-13b-ko
 
 | Fichier | Rôle |
 |---|---|
-| `app/…/di/KoinInit.kt` | `appModules` (déplacé depuis `App.kt`) et `initKoin(config)`, modèle KMP de la doc Koin |
+| `app/…/di/KoinInit.kt` | `appModules` (déplacé depuis `App.kt`) et `initKoin(config)`, modèle KMP de la doc Koin (depuis l'audit du 4 décembre 2026 : `initKoin(isDebug, config)`) |
 | `app/…/di/KoinInit.ios.kt` | `initKoinIos()`, appelé depuis Swift sous le nom `KoinInit_iosKt.doInitKoinIos()` |
 | `KMPTemplateApplication.kt` | `initKoin { androidContext(…); androidLogger() }` après Sentry (`koin-android` 4.2.2) |
 | `iOSApp.swift` | `doInitKoinIos()` après Sentry |

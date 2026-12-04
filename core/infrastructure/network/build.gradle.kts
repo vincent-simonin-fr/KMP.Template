@@ -5,7 +5,6 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.common)
             // api : les features qui reçoivent le HttpClient utilisent directement les types Ktor
             api(libs.ktor.client.core)
             implementation(libs.ktor.client.contentNegotiation)

@@ -122,7 +122,6 @@
       groupName: 'test tools',
       matchPackageNames: [
         'app.cash.turbine:*',
-        'junit:junit',
         'androidx.test*',
       ],
       matchUpdateTypes: [

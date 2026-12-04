@@ -15,6 +15,15 @@ kotlin {
 // Chaque build Android active les hooks git du dépôt (voir installGitHooks dans le build.gradle.kts racine).
 tasks.named("preBuild") { dependsOn(":installGitHooks") }
 
+// Version de l'app : une seule source pour Android et iOS, le fichier de configuration Xcode (CLÉ=valeur).
+// Sinon une montée de version faite d'un seul côté donnerait deux noms de release dans Sentry.
+// fileContents : Gradle sait que le build dépend de ce fichier (configuration cache).
+val appVersion: Map<String, String> = providers
+    .fileContents(rootProject.layout.projectDirectory.file("iosApp/Configuration/Config.xcconfig"))
+    .asText.get().lines()
+    .filter { "=" in it }
+    .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+
 // Signature de release : keystore.properties (local, ignoré par Git) ou variables d'environnement (CI).
 // Sans l'un ni l'autre, le build release est produit sans signature au lieu d'échouer.
 val keystoreProperties = Properties().apply {
@@ -68,8 +77,8 @@ android {
         applicationId = "com.example.kmptemplate"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersion.getValue("CURRENT_PROJECT_VERSION").toInt()
+        versionName = appVersion.getValue("MARKETING_VERSION")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

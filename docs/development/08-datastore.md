@@ -32,6 +32,7 @@ App (thème)    ─────────────────────�
 | `…/datastore/AppSettings.kt` | `@Serializable data class AppSettings(themeMode: ThemeMode = SYSTEM)` : l'enum du domaine, sérialisé par son nom |
 | `…/datastore/AppSettingsSerializer.kt` | `settingsJson` (`ignoreUnknownKeys`, `coerceInputValues`) + `OkioSerializer` : JSON ↔ fichier ; JSON illisible → `CorruptionException` |
 | `core/infrastructure/datastore/src/commonTest/…/AppSettingsJsonTest.kt` | Valeur d'enum inconnue → `SYSTEM` ; champ inconnu ignoré (Android et iOS) |
+| `core/infrastructure/datastore/src/commonTest/…/CorruptSettingsFileTest.kt` | Fichier illisible → réglages par défaut, sans exception (Android et iOS) |
 | `…/datastore/DataStoreModule.kt` (+ `.android.kt`, `.ios.kt`) | `DataStoreFactory.create(OkioStorage(…))` en `single` ; fichier `settings.json` dans `filesDir` (Android) ou `NSApplicationSupportDirectory` (iOS) |
 | `core/domain/…/ThemeMode.kt`, `SettingsRepository.kt` | `enum ThemeMode { SYSTEM, LIGHT, DARK }` ; `val themeMode: Flow<ThemeMode>`, `setThemeMode(mode)` |
 | `core/infrastructure/repository/…/SettingsRepositoryImpl.kt` | Expose `dataStore.data.map { it.themeMode }` ; `updateData { it.copy(themeMode = mode) }` ; `single` dans `repositoryModule` |
@@ -52,6 +53,7 @@ Vérifié sur Android : choix « Sombre » appliqué immédiatement à toute l'a
 - Un seul enum, `ThemeMode` (domaine), utilisé tel quel dans `AppSettings` : pas de chaîne, pas de duplication. Un enum se sérialise sans `@Serializable` (par son nom) : le domaine reste sans dépendance technique ; `datastore` dépend de `domain`, comme `database`.
 - Contrepartie : renommer une valeur de `ThemeMode` change le format stocké. Pour figer le nom stocké, `@SerialName("SYSTEM")` sur la valeur (ajoute la dépendance serialization au domaine).
 - `coerceInputValues = true` : une valeur d'enum inconnue (renommée dans une future version) prend la valeur par défaut du champ au lieu de rendre le fichier illisible. Testé dans `AppSettingsJsonTest`.
+- `corruptionHandler = ReplaceFileCorruptionHandler { AppSettings() }` (dans `createSettingsDataStore`) : un fichier illisible est remplacé par les réglages par défaut. Sans lui, la `CorruptionException` du sérialiseur n'était rattrapée par personne et l'app plantait à chaque lancement (trouvé à l'audit, reproduit par `CorruptSettingsFileTest`). Équivalent .NET : un `try/catch` autour de la lecture d'`appsettings` qui retombe sur les valeurs par défaut.
 - Pas de `reduce` après `setThemeMode` : DataStore réémet, l'écran Réglages et le thème de `App` suivent.
 - Navigation dans un onglet : l'écran expose un callback (`onOpenSettings`), `app` empile la route sur la bonne pile.
 

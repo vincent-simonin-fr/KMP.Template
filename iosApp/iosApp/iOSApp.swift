@@ -14,7 +14,7 @@ struct iOSApp: App {
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
         let release = "\(Bundle.main.bundleIdentifier ?? "")@\(version)+\(build)"
         MonitoringKt.initializeSentry(isDebug: isDebug, release: release)
-        KoinInit_iosKt.doInitKoinIos()
+        KoinInit_iosKt.doInitKoinIos(isDebug: isDebug)
     }
 
     var body: some Scene {

@@ -19,6 +19,7 @@ import kotlin.test.assertFailsWith
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 
 // API (faux serveur Ktor) → entités → modèle, sans réseau ni base réelle.
 class StationRepositoryImplTest {
@@ -53,7 +54,7 @@ class StationRepositoryImplTest {
     @Test
     fun emptyResponseKeepsTheCache() = runTest {
         val dao = FakeStationDao(cached)
-        assertFailsWith<IllegalStateException> { repository("[]", dao = dao).refresh() }
+        assertFailsWith<IOException> { repository("[]", dao = dao).refresh() }
         assertEquals(cached, dao.stations.value)
     }
 
@@ -114,7 +115,9 @@ class StationRepositoryImplTest {
         dao: FakeStationDao
     ) = StationRepositoryImpl(
         LiveApi(
-            HttpClient(MockEngine { respond(json, status, jsonHeaders) }) { installDefaults() }
+            HttpClient(
+                MockEngine { respond(json, status, jsonHeaders) }
+            ) { installDefaults(logging = false) }
         ),
         dao
     )

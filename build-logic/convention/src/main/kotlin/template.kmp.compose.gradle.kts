@@ -25,13 +25,11 @@ kotlin {
             implementation(libs.findLibrary("compose-components-resources").get())
             implementation(libs.findLibrary("compose-uiToolingPreview").get())
         }
-        androidMain.dependencies {
-            implementation(libs.findLibrary("compose-uiToolingPreview").get())
-            implementation(libs.findLibrary("compose-uiTooling").get())
-        }
     }
 }
 
+// Outils d'aperçu d'Android Studio (@Preview) : sur le classpath d'exécution du module seulement, donc
+// absents de l'app release (doc Compose Multiplatform « Previews », androidRuntimeClasspath).
 dependencies {
     "androidRuntimeClasspath"(libs.findLibrary("compose-uiTooling").get())
 }

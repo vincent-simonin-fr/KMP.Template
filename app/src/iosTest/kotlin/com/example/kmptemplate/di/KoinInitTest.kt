@@ -2,6 +2,7 @@ package com.example.kmptemplate.di
 
 import com.example.kmptemplate.core.domain.FavoriteRepository
 import com.example.kmptemplate.core.domain.SettingsRepository
+import io.ktor.client.HttpClient
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertNotNull
@@ -15,9 +16,11 @@ class KoinInitTest {
 
     @Test
     fun initKoinIosResolvesRepositories() {
-        initKoinIos()
+        initKoinIos(isDebug = true)
         val koin = KoinPlatform.getKoin()
         assertNotNull(koin.getOrNull<SettingsRepository>())
         assertNotNull(koin.getOrNull<FavoriteRepository>())
+        // Le client HTTP (networkModule(isDebug)) se crée avec la configuration du lancement.
+        assertNotNull(koin.getOrNull<HttpClient>())
     }
 }
