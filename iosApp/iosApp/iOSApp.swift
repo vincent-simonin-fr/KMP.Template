@@ -19,7 +19,8 @@ struct iOSApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            // Plein écran : la barre et les racines Compose gèrent elles-mêmes les zones sûres.
+            AppTabView().ignoresSafeArea()
         }
     }
 }

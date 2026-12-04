@@ -1,0 +1,53 @@
+import XCTest
+
+// Barre d'onglets native : libellé système (« Recherche » en français), état conservé par onglet, Réglages empilé dans Accueil, retour.
+// Doc Apple « User interface tests » : l'app est lancée à neuf pour chaque test.
+final class AppTabUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launch()
+    }
+
+    func testSearchTabUsesFrenchSystemLabel() {
+        XCTAssertTrue(app.tabBars.buttons["Recherche"].waitForExistence(timeout: 15))
+    }
+
+    func testTabKeepsStateAcrossTabs() {
+        let counter = app.buttons["Clicked 0 times"]
+        XCTAssertTrue(counter.waitForExistence(timeout: 15))
+        counter.tap()
+        app.tabBars.buttons["Direct"].tap()
+        app.tabBars.buttons["Accueil"].tap()
+        XCTAssertTrue(app.buttons["Clicked 1 times"].waitForExistence(timeout: 5))
+    }
+
+    func testSettingsStacksInHomeTab() {
+        openSettings()
+        XCTAssertTrue(app.tabBars.firstMatch.exists) // la barre reste visible dans le sous-écran
+        app.tabBars.buttons["Direct"].tap()
+        app.tabBars.buttons["Accueil"].tap()
+        XCTAssertTrue(app.staticTexts["Thème"].waitForExistence(timeout: 5)) // Réglages reste dans la pile Accueil
+        app.buttons["Retour"].tap()
+        XCTAssertTrue(app.buttons["Clicked 0 times"].waitForExistence(timeout: 5))
+    }
+
+    func testEdgeSwipeGoesBack() {
+        openSettings()
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        XCTAssertTrue(app.buttons["Clicked 0 times"].waitForExistence(timeout: 5))
+    }
+
+    private func openSettings() {
+        let settings = app.buttons["Réglages"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 15))
+        settings.tap()
+        XCTAssertTrue(app.staticTexts["Thème"].waitForExistence(timeout: 5))
+        // Accueil a quitté l'écran : sinon les tests de retour passeraient même si le retour ne faisait rien.
+        XCTAssertTrue(app.buttons["Clicked 0 times"].waitForNonExistence(timeout: 5))
+    }
+}
