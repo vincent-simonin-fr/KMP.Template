@@ -28,6 +28,7 @@
 - [Plan 13c (compléments) — Icônes iOS et barre du haut native](plans/2026-12-04-13c-top-bar.md) — icônes Material monochromes, barre du haut décrite en Kotlin, dessinée en Material ou en natif.
 - [Plan 13d — Marges, capsule Android, Recherche](plans/2026-12-04-13d-capsule-margins-search.md) — contenu sous la barre du bas, capsule flottante et bouton rond, coquille Recherche.
 - [Plan 13e — Textes centralisés](plans/2026-12-04-13e-strings.md) — un `strings.xml` par module, libellés passés de Kotlin à Swift.
+- [Plan 13f — Recherche dans la barre du bas](plans/2026-12-04-13f-search-bar.md) — champ natif iOS dans la barre d'onglets, barre Android à deux formes.
 
 ## Parcours
 

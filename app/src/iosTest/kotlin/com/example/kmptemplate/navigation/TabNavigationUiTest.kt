@@ -3,6 +3,7 @@ package com.example.kmptemplate.navigation
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.example.kmptemplate.SearchQuery
 import com.example.kmptemplate.core.domain.SettingsRepository
 import com.example.kmptemplate.core.testing.FakeSettingsRepository
 import com.example.kmptemplate.features.home.di.homeModule
@@ -50,5 +51,18 @@ class TabNavigationUiTest {
         runOnUiThread { bars.last()!!.back!!.onClick() }
         onNodeWithText("Clicked 0 times").assertExists()
         assertNotNull(bars.last()?.settings, "retour à Accueil : engrenage")
+    }
+
+    // Le champ de recherche est natif (Swift) : le test joue son rôle en écrivant dans SearchQuery.
+    @Test
+    fun searchScreenShowsNativeFieldText() = runComposeUiTest {
+        val query = SearchQuery()
+        setContent {
+            TabNavigation(AppTab.SEARCH, onTopBarChange = {}, searchQuery = { query.text })
+        }
+        onNodeWithText("Tapez le nom d'une station").assertExists()
+
+        runOnUiThread { query.text = "fip" }
+        onNodeWithText("Aucun résultat pour « fip »").assertExists()
     }
 }

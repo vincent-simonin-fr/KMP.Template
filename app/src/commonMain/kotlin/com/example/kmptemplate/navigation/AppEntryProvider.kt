@@ -16,11 +16,12 @@ import com.example.kmptemplate.features.settings.ui.SettingsScreen
 
 // Table route → écran, partagée par la barre Android (AppNavigation) et les onglets iOS (TabNavigation).
 // Les écrans ne naviguent pas : app décide où va la navigation (barre du haut : topBarFor).
-// Seul app connaît toutes les features.
-internal fun appEntryProvider(): (NavKey) -> NavEntry<NavKey> = entryProvider {
-    entry<HomeRoute> { HomeScreen() }
-    entry<SettingsRoute> { SettingsScreen() }
-    entry<LiveRoute> { LiveScreen() }
-    entry<SearchRoute> { SearchScreen() }
-    entry<LibraryRoute> { LibraryScreen() }
-}
+// Seul app connaît toutes les features. searchQuery : texte du champ de recherche, tenu par la barre du bas.
+internal fun appEntryProvider(searchQuery: () -> String): (NavKey) -> NavEntry<NavKey> =
+    entryProvider {
+        entry<HomeRoute> { HomeScreen() }
+        entry<SettingsRoute> { SettingsScreen() }
+        entry<LiveRoute> { LiveScreen() }
+        entry<SearchRoute> { SearchScreen(query = searchQuery()) }
+        entry<LibraryRoute> { LibraryScreen() }
+    }

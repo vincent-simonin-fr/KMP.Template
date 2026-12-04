@@ -172,6 +172,16 @@ Décidé par le développeur après 13c, à faire après 13d. But : préparer l'
 - Hors périmètre : `sayHello` et le nom de plateforme (domaine de démo), messages pour le développeur (exceptions, `assert`), données d'aperçu.
 - Tests : les tests existants cherchent déjà les textes français (simulateur iOS, émulateur, XCUITest) ; `TopBarTest` adapté à `BarButton`.
 
+### 13f : recherche dans la barre du bas
+
+Demandé par le développeur après 13e, sur le modèle de l'app Radio France : appuyer sur Recherche ouvre la page Recherche **et** transforme la barre du bas en « bouton rond de retour + champ de saisie ».
+- Approches : champ natif iOS et barre Compose transformée sur Android (retenue) ; champ natif iOS seul, Android inchangé (écartée par le développeur) ; champ Compose en haut de l'écran sur les deux (l'existant, écarté).
+- Le champ quitte l'écran Recherche pour la barre, tenue par `app` : `SearchScreen(query: String)` ne garde que le contenu. Pas de ViewModel tant qu'il n'y a pas de recherche réelle. Le texte de l'indication passe dans `app` (`search_hint`).
+- Effet visible du texte tapé : « Aucun résultat pour « x » » (`no_result`, `features/search`) à la place de « Tapez le nom d'une station ».
+- iOS : `UISearchController` posé sur le `navigationItem` de l'écran de l'onglet `UISearchTab` ; le système réduit la barre en bouton de l'onglet précédent et y place le champ (vérifié par essai sur iOS 27.2, barre du haut masquée comprise). Pas de clavier à l'ouverture (`automaticallyActivatesSearch` laissé à `false`, choix du développeur). Le texte va de Swift à Kotlin par `SearchQuery` (`iosMain`), l'indication vient de `searchHint()`.
+- Android : quand Recherche est sélectionnée, `AppBottomBar` affiche un bouton rond (icône et libellé de l'onglet précédent, y ramène) et un champ en pilule, avec une transition animée ; la barre remonte au-dessus du clavier.
+- Tests : barre transformée et retour à l'onglet précédent, texte tapé reçu par l'écran (Compose) ; champ dans la barre native, texte reçu, retour (XCUITest).
+
 ### Documentation
 
 - Nouvelle étape au parcours : **`docs/development/13-base-ui.md`**. Le numéro 13 est libre depuis le retrait de l'étape backend.
@@ -181,12 +191,13 @@ Décidé par le développeur après 13c, à faire après 13d. But : préparer l'
 
 ### Découpage et CI
 
-- Cinq sous-étapes. Chacune est lancée et vérifiée sur Android et sur iOS avant de passer à la suivante :
+- Six sous-étapes. Chacune est lancée et vérifiée sur Android et sur iOS avant de passer à la suivante :
   - **13a** : thème (couleur de départ, MaterialKolor, Plus Jakarta Sans, `AppTheme`) ;
   - **13b** : Koin démarré au lancement, pile d'onglet devenue un composable réutilisable ;
   - **13c** : barre native iOS (UIKit après essai de `TabView`, pont pour le thème, région `fr`) ;
   - **13d** : capsule Android, marges du contenu, coquille Recherche ;
-  - **13e** : textes centralisés (ajoutée après 13c).
+  - **13e** : textes centralisés (ajoutée après 13c) ;
+  - **13f** : recherche dans la barre du bas (ajoutée après 13e).
 - Le développeur ne souhaite écrire aucune partie de cette étape. Le code est écrit et expliqué au fil des sous-étapes.
 - La CI ajoute au job macOS une construction de l'app Xcode (`xcodebuild`, simulateur, sans signature).
 

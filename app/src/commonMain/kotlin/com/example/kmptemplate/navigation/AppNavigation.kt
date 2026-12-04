@@ -1,25 +1,41 @@
 package com.example.kmptemplate.navigation
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +48,8 @@ import com.example.kmptemplate.features.library.LibraryRoute
 import com.example.kmptemplate.features.live.LiveRoute
 import com.example.kmptemplate.features.search.SearchRoute
 import com.example.kmptemplate.features.settings.SettingsRoute
+import kmptemplate.app.generated.resources.Res as AppRes
+import kmptemplate.app.generated.resources.search_hint
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.compose.resources.painterResource
@@ -56,12 +74,26 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     val state = rememberNavigationState(startTab = AppTab.HOME, tabs = AppTab.entries)
     val navigator = remember(state) { Navigator(state) }
 
-    val entryProvider = remember { appEntryProvider() }
+    // Champ de recherche : dessiné par la barre du bas, lu par l'écran Recherche.
+    val searchField = rememberTextFieldState()
+    val entryProvider = remember { appEntryProvider { searchField.text.toString() } }
+    // Onglet d'où l'on est venu à la recherche : le bouton rond y ramène.
+    var previousTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
 
     Scaffold(
         modifier = modifier,
         topBar = { AppTopBar(rememberTopBar(navigator)) },
-        bottomBar = { AppBottomBar(state.currentTab, onTabSelect = navigator::selectTab) }
+        bottomBar = {
+            AppBottomBar(
+                currentTab = state.currentTab,
+                previousTab = previousTab,
+                searchField = searchField,
+                onTabSelect = { tab ->
+                    if (state.currentTab != AppTab.SEARCH) previousTab = state.currentTab
+                    navigator.selectTab(tab)
+                }
+            )
+        }
     ) { padding ->
         ContentUnderBottomBar(padding) { contentModifier ->
             NavDisplay(
@@ -73,57 +105,112 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     }
 }
 
-// Barre du bas : capsule flottante (onglets) et bouton rond de recherche, au-dessus du contenu qui défile
-// dessous. Sans flou (spec) : fond semi-transparent.
+// Barre du bas, au-dessus du contenu qui défile dessous et du clavier. Sans flou (spec) : fond semi-transparent.
+// Deux formes, comme la barre native iOS : onglets, ou recherche quand l'onglet Recherche est ouvert.
 @Composable
-private fun AppBottomBar(currentTab: AppTab, onTabSelect: (AppTab) -> Unit) {
-    val background = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = BAR_ALPHA)
-    Row(
-        Modifier
+private fun AppBottomBar(
+    currentTab: AppTab,
+    previousTab: AppTab,
+    searchField: TextFieldState,
+    onTabSelect: (AppTab) -> Unit
+) {
+    AnimatedContent(
+        targetState = currentTab == AppTab.SEARCH,
+        modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
             .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) { searching ->
+        Row(
             // Un seul groupe de choix exclusifs, comme la NavigationBar Material : TalkBack donne la position.
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Surface(
-            modifier = Modifier.weight(1f).height(BarHeight),
-            shape = CircleShape,
-            color = background,
-            shadowElevation = BarElevation
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row {
-                AppTab.entries.filter { it != AppTab.SEARCH }.forEach { tab ->
-                    val selected = tab == currentTab
-                    ShortNavigationBarItem(
-                        selected = selected,
-                        onClick = { onTabSelect(tab) },
-                        icon = { TabIcon(tab, selected, contentDescription = null) },
-                        label = { Text(stringResource(tab.label)) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-        val searchSelected = currentTab == AppTab.SEARCH
-        val selectedBackground = MaterialTheme.colorScheme.secondaryContainer
-        Surface(
-            selected = searchSelected,
-            onClick = { onTabSelect(AppTab.SEARCH) },
-            modifier = Modifier.size(BarHeight).semantics { role = Role.Tab },
-            shape = CircleShape,
-            color = if (searchSelected) selectedBackground else background,
-            shadowElevation = BarElevation
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                val label = stringResource(AppTab.SEARCH.label)
-                TabIcon(AppTab.SEARCH, searchSelected, contentDescription = label)
+            if (searching) {
+                SearchBar(previousTab, searchField, onTabSelect)
+            } else {
+                TabsBar(currentTab, onTabSelect)
             }
         }
     }
 }
+
+// Capsule flottante (onglets) et bouton rond de recherche.
+@Composable
+private fun RowScope.TabsBar(currentTab: AppTab, onTabSelect: (AppTab) -> Unit) {
+    Surface(
+        modifier = Modifier.weight(1f).height(BarHeight),
+        shape = CircleShape,
+        color = barBackground(),
+        shadowElevation = BarElevation
+    ) {
+        Row {
+            AppTab.entries.filter { it != AppTab.SEARCH }.forEach { tab ->
+                val selected = tab == currentTab
+                ShortNavigationBarItem(
+                    selected = selected,
+                    onClick = { onTabSelect(tab) },
+                    icon = { TabIcon(tab, selected, contentDescription = null) },
+                    label = { Text(stringResource(tab.label)) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+    RoundTabButton(AppTab.SEARCH, onClick = { onTabSelect(AppTab.SEARCH) })
+}
+
+// Recherche ouverte : bouton rond de l'onglet précédent (y ramène) et champ de saisie en pilule.
+@Composable
+private fun RowScope.SearchBar(
+    previousTab: AppTab,
+    searchField: TextFieldState,
+    onTabSelect: (AppTab) -> Unit
+) {
+    RoundTabButton(previousTab, onClick = { onTabSelect(previousTab) })
+    Surface(
+        modifier = Modifier.weight(1f).height(BarHeight),
+        shape = CircleShape,
+        color = barBackground(),
+        shadowElevation = BarElevation
+    ) {
+        TextField(
+            state = searchField,
+            placeholder = { Text(stringResource(AppRes.string.search_hint)) },
+            leadingIcon = { TabIcon(AppTab.SEARCH, selected = true, contentDescription = null) },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            // Fond et trait retirés : la pilule (Surface) dessine déjà le champ.
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
+            )
+        )
+    }
+}
+
+// Bouton rond d'un onglet, hors capsule : recherche, ou onglet précédent quand la recherche est ouverte.
+@Composable
+private fun RoundTabButton(tab: AppTab, onClick: () -> Unit) {
+    Surface(
+        selected = false,
+        onClick = onClick,
+        modifier = Modifier.size(BarHeight).semantics { role = Role.Tab },
+        shape = CircleShape,
+        color = barBackground(),
+        shadowElevation = BarElevation
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            TabIcon(tab, selected = false, contentDescription = stringResource(tab.label))
+        }
+    }
+}
+
+@Composable
+private fun barBackground(): Color =
+    MaterialTheme.colorScheme.surfaceContainer.copy(alpha = BAR_ALPHA)
 
 @Composable
 private fun TabIcon(tab: AppTab, selected: Boolean, contentDescription: String?) {

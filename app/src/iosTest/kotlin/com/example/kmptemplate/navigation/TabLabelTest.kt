@@ -12,4 +12,10 @@ class TabLabelTest {
             AppTab.entries.map { tabLabel(it) }
         )
     }
+
+    // Indication du champ de recherche natif.
+    @Test
+    fun readsSearchHintFromStrings() {
+        assertEquals("Rechercher une station", searchHint())
+    }
 }

@@ -24,6 +24,25 @@ final class AppTabUITests: XCTestCase {
         XCTAssertGreaterThan(gap, 4, "Bibliothèque \(library), Recherche \(search.frame)")
     }
 
+    // Recherche ouverte : le champ natif prend place dans la barre du bas, l'écran Compose reçoit le texte tapé,
+    // et le bouton de l'onglet précédent y ramène.
+    func testSearchFieldLivesInTabBar() {
+        let search = app.tabBars.buttons["Recherche"]
+        XCTAssertTrue(search.waitForExistence(timeout: 15))
+        search.tap()
+        // L'accessibilité range le champ à côté de la barre, pas dedans : on vérifie sa position.
+        let field = app.searchFields["Rechercher une station"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.firstMatch.frame.contains(field.frame), "champ hors de la barre du bas : \(field.frame)")
+        XCTAssertTrue(app.staticTexts["Tapez le nom d'une station"].exists)
+        field.tap()
+        field.typeText("fip")
+        XCTAssertTrue(app.staticTexts["Aucun résultat pour « fip »"].waitForExistence(timeout: 5))
+        app.buttons["Fermer"].tap() // quitte la saisie : la barre réduite revient
+        app.tabBars.buttons["Accueil"].tap()
+        XCTAssertTrue(app.buttons["Clicked 0 times"].waitForExistence(timeout: 5))
+    }
+
     func testTabKeepsStateAcrossTabs() {
         let counter = app.buttons["Clicked 0 times"]
         XCTAssertTrue(counter.waitForExistence(timeout: 15))

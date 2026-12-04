@@ -1,6 +1,6 @@
 # 13 — Base UI
 
-Conception : [docs/specs/2026-12-03-base-ui-design.md](../specs/2026-12-03-base-ui-design.md). Étape découpée en 13a (thème), 13b (Koin au lancement, navigation par piles, barre d'état), 13c (barre native iOS), 13d (capsule Android, marges, recherche), 13e (textes centralisés).
+Conception : [docs/specs/2026-12-03-base-ui-design.md](../specs/2026-12-03-base-ui-design.md). Étape découpée en 13a (thème), 13b (Koin au lancement, navigation par piles, barre d'état), 13c (barre native iOS), 13d (capsule Android, marges, recherche), 13e (textes centralisés), 13f (recherche dans la barre du bas).
 
 ## 13a — Thème centralisé
 
@@ -225,7 +225,7 @@ Le contenu défile **sous la barre du bas** (capsule sur Android, barre Liquid G
 | `app/…/navigation/AppNavigation.kt`, `TabNavigation.kt` | Leur `Scaffold` affiche `NavDisplay` dans `ContentUnderBottomBar(padding)` |
 | `app/…/navigation/AppNavigation.kt` (`AppBottomBar`) | Android : capsule flottante (`Surface` en pilule, `surfaceContainer` à 92 %, ombre 3 dp, 64 dp de haut) avec un `ShortNavigationBarItem` Material 3 par onglet (icône, libellé, indicateur `secondaryContainer`), et à droite un bouton rond de recherche (`Surface` sélectionnable, rôle onglet, description « Recherche ») ; l'ensemble forme un `selectableGroup`, comme la `NavigationBar` Material (TalkBack annonce « onglet 2 sur 4 ») |
 | Écrans Accueil, Direct, Bibliothèque, Réglages, Recherche | Listes : `contentPadding = LocalContentPadding.current` ; écrans fixes et états (chargement, erreur, vide) : `padding(…)`. Accueil n'utilise plus `safeContentPadding` |
-| `features/search/…/SearchScreen.kt` | Coquille : `OutlinedTextField(state = rememberTextFieldState())`, une ligne, loupe, « Rechercher une station » ; « Tapez le nom d'une station » au centre. Pas de ViewModel tant qu'il n'y a pas de logique |
+| `features/search/…/SearchScreen.kt` | Coquille : `OutlinedTextField(state = rememberTextFieldState())`, une ligne, loupe, « Rechercher une station » ; « Tapez le nom d'une station » au centre. Pas de ViewModel tant qu'il n'y a pas de logique. Champ déplacé dans la barre du bas en 13f |
 | `features/search/build.gradle.kts` | Dépend de `core/ui` (marge, icône loupe) |
 | `config/detekt/detekt.yml` | `Compose > CompositionLocalAllowlist` : `LocalContentPadding` autorisé (la règle refuse tout nouveau `CompositionLocal` non listé) |
 
@@ -290,3 +290,48 @@ Vérifié : `git grep` ne trouve plus de texte d'interface en dur ; capture Andr
 - Dans un test sans interface, le premier `getString` peut prendre ~5 s : il lit l'environnement système (`UIScreen`), lent à la première demande dans un simulateur sans écran. Sans effet dans l'app.
 - Un ViewModel ne fabrique pas de texte : il expose un état, l'écran choisit le texte. Et le message d'une exception n'est pas un texte d'interface : technique, en anglais, il échappe à `strings.xml` (trouvé à la relecture, `LiveState.Error` a perdu son message).
 - Deux `Res` dans un même fichier (icône de `core/ui`, texte de la feature) : un alias d'import (`Res as SearchRes`) les distingue.
+
+## 13f — Recherche dans la barre du bas
+
+Plan : [docs/plans/2026-12-04-13f-search-bar.md](../plans/2026-12-04-13f-search-bar.md).
+
+### Concept
+
+Sur le modèle de l'app Radio France : appuyer sur Recherche ouvre la page Recherche **et** transforme la barre du bas en « bouton rond de l'onglet précédent + champ de saisie ». Le champ n'appartient donc plus à l'écran mais à la barre, tenue par `app` : l'écran reçoit le texte tapé (`SearchScreen(query)`), comme il reçoit déjà sa marge. Sur iOS, la transformation est un comportement du système ; sur Android, la barre Compose a deux formes.
+Équivalent .NET : un `TextBox` placé dans la fenêtre hôte (le « shell »), dont la page reçoit le texte par liaison de données.
+
+### Ce qu'on a fait
+
+| Fichier | Rôle |
+|---|---|
+| `iosApp/iosApp/AppTabView.swift` | `prominentTabIdentifier` (iOS 27+) : l'onglet Recherche reste un bouton rond détaché. `QuerySearchController` (`UISearchController` + `UISearchResultsUpdating`) posé sur le `navigationItem` de l'écran de l'onglet Recherche : le système réduit la barre et y place le champ ; chaque frappe est recopiée dans `SearchQuery` |
+| `app/src/iosMain/…/SearchQuery.kt` | `class SearchQuery { var text }` (état Compose) : écrit par Swift, lu par l'écran |
+| `app/src/iosMain/…/TabViewController.kt`, `TabLabel.kt` | `TabViewController(tab, searchQuery, onTopBarChange)` ; `searchHint()` : indication du champ natif, lue dans `strings.xml` |
+| `app/…/navigation/AppNavigation.kt` | Android : `AppBottomBar` a deux formes (`AnimatedContent`) : `TabsBar` (capsule et bouton rond de recherche) et `SearchBar` (bouton rond de l'onglet précédent, champ en pilule `TextField(state)`). Marge `ime ∪ navigationBars` : la barre remonte au-dessus du clavier. `previousTab` (`rememberSaveable`) retient d'où l'on vient |
+| `app/…/navigation/AppEntryProvider.kt`, `TabNavigation.kt` | `appEntryProvider(searchQuery: () -> String)` : le texte est lu au moment d'afficher l'écran Recherche |
+| `features/search/…/SearchScreen.kt` | `SearchScreen(query)` sans champ : « Tapez le nom d'une station », ou « Aucun résultat pour « x » » dès qu'un texte est tapé (pas encore de recherche réelle) |
+| `strings.xml` | `search_hint` dans `app` (ex-`hint` de `features/search`) ; `no_result` dans `features/search` |
+
+### Tests ajoutés
+
+| Risque | Test | Où il tourne |
+|---|---|---|
+| Recherche rangée dans la capsule avec les autres onglets (iOS 27) | `testSearchTabIsSetApart` (XCUITest) | simulateur iOS (Xcode, CI) |
+| Champ absent de la barre native, texte tapé perdu entre Swift et Kotlin, retour impossible | `testSearchFieldLivesInTabBar` (XCUITest) : champ dans le cadre de la barre, saisie de « fip », « Aucun résultat pour « fip » », retour par « Accueil » | simulateur iOS (Xcode, CI) |
+| Écran iOS qui ignore le texte du champ natif | `TabNavigationUiTest.searchScreenShowsNativeFieldText` | simulateur iOS (Gradle) |
+| Indication du champ natif introuvable | `TabLabelTest.readsSearchHintFromStrings` | simulateur iOS (Gradle) |
+| Barre Android non transformée, retour vers le mauvais onglet | `AppNavigationUiTest.searchTurnsBarIntoBackButtonAndField` (depuis Bibliothèque) | simulateur iOS (Gradle) |
+| Texte du champ Android non transmis à l'écran | `AppNavigationUiTest.typedTextReachesSearchScreen` | simulateur iOS (Gradle) |
+
+Vus échouer avant le code : « Recherche » chevauchait « Bibliothèque » dans la capsule (écart de −19 points) ; pas de champ dans la barre ; pas de « Aucun résultat ».
+Vérifié à l'écran : Android (Pixel 9 Pro), barre transformée et clavier ouvert ; iOS (iPhone 17, iOS 27.2), bouton « Accueil » et champ dans la barre, sans clavier à l'ouverture.
+
+### À retenir
+
+- iOS 27 : un `UISearchTab` n'est détaché que s'il est « proéminent » (`prominentTabIdentifier`, ou `automaticallyActivatesSearch = true`). Non vérifié sur iOS 26, où il le serait d'office (sources tierces).
+- La barre native ne se transforme que si l'écran de l'onglet Recherche porte un `UISearchController`, et seulement sur un **vrai appui** : sélectionner l'onglet par code (`selectedTab`) laisse le champ en haut. Un essai jetable l'a montré avant toute conception.
+- `automaticallyActivatesSearch` ne décide que du clavier (ouvert d'office ou non), pas de la transformation.
+- `UISearchController.searchResultsUpdater` est une référence faible : le contrôleur est son propre « updater », sinon l'objet serait libéré et plus aucune frappe n'arriverait.
+- XCUITest range le champ natif **à côté** de la barre d'onglets, pas dedans : on le cherche dans l'app et on vérifie son cadre.
+- Sur Android, `WindowInsets.ime.union(WindowInsets.navigationBars)` évite de compter deux fois la barre système quand le clavier est ouvert (`enableEdgeToEdge` est déjà en place).
+- Un test d'interface qui ouvre un onglet a besoin de son ViewModel dans Koin : `NoDefinitionFoundException` sinon (ici `libraryModule` et `FakeFavoriteRepository`).

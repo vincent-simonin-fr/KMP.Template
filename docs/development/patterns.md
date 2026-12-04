@@ -149,6 +149,7 @@ fun SearchContent(
 - Tout composable public qui affiche quelque chose prend `modifier: Modifier = Modifier` (premier paramètre optionnel) et l'applique à son élément racine ; ses lambdas sont au présent (`onClick`, `onThemeSelect`). Vérifié par les règles Compose de Detekt.
 - `core/ui` contient les briques visuelles **sans état métier** (boutons, cartes, thème). Les composants d'écran, qui ont un `UiState` et une `UiAction`, vivent dans la feature qui les utilise.
 - Aucune couleur ni police en dur : un composant lit `MaterialTheme.colorScheme` et `MaterialTheme.typography`. La marque se change à un seul endroit, `Brand.seedColor` dans `core/ui/theme`, et `AppTheme` en dérive toute la palette (voir l'étape 13a).
+- Un élément dessiné par la coquille (`app`) mais utile à un écran — champ de recherche de la barre du bas, marge du contenu — reste tenu par `app`, qui passe sa valeur à l'écran (`SearchScreen(query)`). L'écran ne connaît ni la barre ni la plateforme (voir l'étape 13f).
 - Aucun texte d'interface en dur : chaque module a son `composeResources/values/strings.xml`, lu par `stringResource(Res.string.x)`. Une valeur qui porte un texte hors d'un composable (onglet, mode de thème) garde une `StringResource`, pas une `String`. Le code Swift ne contient aucun texte : il reçoit les libellés de Kotlin (voir l'étape 13e). Restent en dur : messages pour le développeur (exceptions, `assert`) et données d'aperçu.
 - Inspiré de [rick-and-morty-api](https://github.com/MathieuPerroud/rick-and-morty-api) (« screen-orchestrated components »).
 

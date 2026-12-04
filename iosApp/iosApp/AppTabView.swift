@@ -9,7 +9,9 @@ import ComposeApp
 // avant, contour partout et seule la pastille grise marque la sélection). UIKit plutôt que le TabView
 // SwiftUI : SwiftUI n'a pas d'image sélectionnée, et changer l'image à chaque sélection perturbait
 // l'accessibilité du contenu Compose (tests d'interface instables).
-// Recherche : UISearchTab, icône et libellé du système (« Recherche », région de développement fr).
+// Recherche : UISearchTab, icône et libellé du système (« Recherche », région de développement fr). Son écran
+// porte un UISearchController : onglet ouvert, le système réduit la barre au bouton de l'onglet précédent
+// et y place le champ de saisie (doc Apple UISearchTab, UINavigationItem.searchController).
 struct AppTabView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UITabBarController {
         let controller = UITabBarController()
@@ -42,12 +44,16 @@ struct AppTabView: UIViewControllerRepresentable {
     // Kotlin (TopBar) pour l'écran du haut de la pile Compose ; la pile elle-même reste en Kotlin (Navigation 3).
     private func makeContent(_ tab: AppTab) -> UIViewController {
         let navigation = UINavigationController()
-        let root = TabViewControllerKt.TabViewController(tab: tab) { [weak navigation] bar in
+        let query = SearchQuery()
+        let root = TabViewControllerKt.TabViewController(tab: tab, searchQuery: query) { [weak navigation] bar in
             guard let navigation, let root = navigation.viewControllers.first else { return }
             navigation.setNavigationBarHidden(bar == nil, animated: false)
             root.navigationItem.title = bar?.title
             root.navigationItem.leftBarButtonItem = bar?.back.map { button("chevron.backward", $0) }
             root.navigationItem.rightBarButtonItem = bar?.settings.map { button("gearshape", $0) }
+        }
+        if tab == .search {
+            root.navigationItem.searchController = QuerySearchController(query)
         }
         root.navigationItem.largeTitleDisplayMode = .never
         navigation.viewControllers = [root]
@@ -79,5 +85,30 @@ struct AppTabView: UIViewControllerRepresentable {
             assertionFailure("Icône manquante pour l'onglet \(tab)")
             return "ic_home"
         }
+    }
+}
+
+// Champ de recherche natif de l'onglet Recherche : recopie chaque frappe dans SearchQuery (Kotlin), lu par
+// l'écran Compose. Doc Apple UISearchResultsUpdating. Il est son propre « updater » : searchResultsUpdater
+// est une référence faible, un objet à part serait libéré.
+final class QuerySearchController: UISearchController, UISearchResultsUpdating {
+    private let query: SearchQuery
+
+    init(_ query: SearchQuery) {
+        self.query = query
+        super.init(searchResultsController: nil)
+        searchResultsUpdater = self
+        // Les résultats s'affichent dans l'écran Compose lui-même : ne pas l'assombrir pendant la saisie.
+        obscuresBackgroundDuringPresentation = false
+        searchBar.placeholder = TabLabelKt.searchHint()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) non utilisé : contrôleur créé par code")
+    }
+
+    func updateSearchResults(for searchController: UISearchController) {
+        query.text = searchController.searchBar.text ?? ""
     }
 }
