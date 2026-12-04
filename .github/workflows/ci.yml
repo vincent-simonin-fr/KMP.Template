@@ -1,6 +1,6 @@
 # Vérifie chaque PR (dont celles de Renovate) et chaque push sur main :
 # Detekt, tests JVM et APK sur Linux ; tests instrumentés sur émulateur Android (Linux) ;
-# tests sur simulateur iOS et framework iOS sur macOS.
+# tests sur simulateur iOS, framework iOS, app Xcode et ses tests d'interface sur macOS.
 name: CI
 
 on:
@@ -78,9 +78,9 @@ jobs:
           path: '**/build/reports/'
 
   ios:
-    name: iOS (tests simulateur, framework)
+    name: iOS (tests simulateur, framework, app Xcode)
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -97,9 +97,20 @@ jobs:
         run: ./gradlew iosSimulatorArm64Test
       - name: Framework iOS
         run: ./gradlew :app:linkDebugFrameworkIosSimulatorArm64
+      # App Xcode complète (barre d'onglets UIKit) et tests XCUITest (cible iosAppUITests, schéma partagé iosApp),
+      # sur un iPhone de format standard (« iPhone 17 »…) du runner : les noms changent avec les images macOS,
+      # et sur les grands formats la barre d'onglets n'est pas en bas
+      - name: App Xcode et tests d'interface
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,re,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if re.fullmatch(r'iPhone \d+', x['name'])), ''))")
+          : "${UDID:?Aucun simulateur « iPhone <numéro> » sur ce runner}"
+          xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination "id=$UDID" \
+            -resultBundlePath build/ios-ui-tests.xcresult CODE_SIGNING_ALLOWED=NO
       - name: Rapports (en cas d'échec)
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: ios-reports
-          path: '**/build/reports/'
+          path: |
+            **/build/reports/
+            build/ios-ui-tests.xcresult
