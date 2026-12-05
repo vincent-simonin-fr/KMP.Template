@@ -16,11 +16,11 @@ class KoinInitTest {
 
     @Test
     fun initKoinIosResolvesRepositories() {
-        initKoinIos(isDebug = true)
+        initKoinIos(isDebug = true, appVersion = "1.0")
         val koin = KoinPlatform.getKoin()
         assertNotNull(koin.getOrNull<SettingsRepository>())
         assertNotNull(koin.getOrNull<FavoriteRepository>())
-        // Le client HTTP (networkModule(isDebug)) se crée avec la configuration du lancement.
+        // Le client HTTP (networkModule(isDebug, appVersion)) se crée avec la configuration du lancement.
         assertNotNull(koin.getOrNull<HttpClient>())
     }
 }

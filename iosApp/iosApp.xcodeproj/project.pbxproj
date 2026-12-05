@@ -221,7 +221,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Envoie les dSYM à Sentry (piles d'appels iOS lisibles) ; ignoré sans CLI sentry ou sans jeton.\nSENTRY_CLI=$(command -v sentry || echo \"$HOME/.local/bin/sentry\")\nTOKEN=\"${SENTRY_AUTH_TOKEN:-$(sed -n 's/^auth.token=//p' \"$SRCROOT/../sentry.properties\" 2>/dev/null)}\"\nif [ ! -x \"$SENTRY_CLI\" ] || [ -z \"$TOKEN\" ]; then\n  echo \"warning: Sentry : dSYM non envoyés (CLI sentry ou jeton absent)\"\n  exit 0\nfi\nSENTRY_ORG=yuno-it SENTRY_PROJECT=kmp-template SENTRY_AUTH_TOKEN=\"$TOKEN\" \\\n  \"$SENTRY_CLI\" debug-files upload --type dsym \"$DWARF_DSYM_FOLDER_PATH\" \\\n  || echo \"warning: Sentry : échec de l'envoi des dSYM\"\n";
+			shellScript = "# Envoie les dSYM à Sentry (piles d'appels iOS lisibles) ; ignoré sans CLI sentry ou sans jeton.\nSENTRY_CLI=$(command -v sentry || echo \"$HOME/.local/bin/sentry\")\n# Jeton, organisation et projet : variables d'environnement (CI) ou sentry.properties (local, ignoré par Git).\nprop() { sed -n \"s/^$1=//p\" \"$SRCROOT/../sentry.properties\" 2>/dev/null; }\nTOKEN=\"${SENTRY_AUTH_TOKEN:-$(prop auth.token)}\"\nORG=\"${SENTRY_ORG:-$(prop defaults.org)}\"\nPROJECT=\"${SENTRY_PROJECT:-$(prop defaults.project)}\"\nif [ ! -x \"$SENTRY_CLI\" ] || [ -z \"$TOKEN\" ] || [ -z \"$ORG\" ] || [ -z \"$PROJECT\" ]; then\n  echo \"warning: Sentry : dSYM non envoyés (CLI sentry, jeton, organisation ou projet absent)\"\n  exit 0\nfi\nSENTRY_ORG=\"$ORG\" SENTRY_PROJECT=\"$PROJECT\" SENTRY_AUTH_TOKEN=\"$TOKEN\" \\\n  \"$SENTRY_CLI\" debug-files upload --type dsym \"$DWARF_DSYM_FOLDER_PATH\" \\\n  || echo \"warning: Sentry : échec de l'envoi des dSYM\"\n";
 		};
 		FBD4AFADA1C133D78E670B92 /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -346,7 +346,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -439,7 +439,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;

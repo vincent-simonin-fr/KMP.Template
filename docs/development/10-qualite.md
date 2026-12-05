@@ -95,6 +95,21 @@ Décisions : `.editorconfig` pour tous les fichiers ; hook versionné dans `.git
 - Le hook lit les fichiers du disque, pas l'index : il refuse donc un commit dont un fichier Kotlin est indexé en partie (voir « Audit du 4 décembre 2026 »). Un fichier non indexé qui a un écart bloque aussi le commit : refus de trop, jamais d'écart qui passe.
 - Analyse sans résolution de types (tâche `detekt` simple) : les quelques règles qui ont besoin des types ne tournent pas.
 
+## Audit du 5 décembre 2026
+
+Audit de tout le dépôt sous l'exigence « qualité professionnelle, haute évolutivité, haute maintenabilité » ; 20 constats ; les 4 plus graves corrigés, puis 4 améliorations demandées en plus :
+
+| Sujet | Avant | Maintenant | Garde |
+|---|---|---|---|
+| Lecture des réglages | Une `IOException` (disque, droits) remontait jusqu'à l'écran racine : plantage à chaque lancement | `DataStore<AppSettings>.settings` : réglages par défaut sur erreur de lecture (détail : note 08) | `UnreadableSettingsTest` (Android et iOS) |
+| Capsule Android, grande police | « Bibliothèque » poussé hors de la capsule, invisible | Parts égales et libellé coupé quand les libellés ne tiennent pas | `AppNavigationUiTest.lastTabStaysInBarWithLargeFont` (vu échouer avant) |
+| Organisation et projet Sentry | `yuno-it` / `kmp-template` en dur dans Gradle et la phase Xcode : une copie du modèle enverrait dans l'organisation d'origine | `sentry.properties` (`defaults.org`, `defaults.project`) ou `SENTRY_ORG` / `SENTRY_PROJECT` ; liste « Renommer » du README complétée | vérifié : mapping R8 et dSYM envoyés |
+| Minimum iOS | 18.2, alors que la recherche dans la barre d'onglets suppose iOS 26 | 26.0 (détail : `docs/quality.md`) | XCUITest |
+| `User-Agent` | `KMPTemplate/1.0` figé : le serveur ne distingue pas les versions de l'app | `KMPTemplate/<version>` : version lue par chaque lanceur (`versionName`, `CFBundleShortVersionString`), passée par `initKoin(isDebug, appVersion)` jusqu'à `installDefaults(appVersion, logging)` | `UserAgentTest` (vu échouer avant) |
+| Namespace Android des modules | Un module dont le nom contient un tiret (`:features:now-playing`) donnait un namespace invalide | Tiret remplacé par `_` dans `template.kmp.library` | — |
+| Fonction de démo `sayHello` | Seule dans `GreetingUtil.kt` | Intégrée à `Greeting.greet()`, fichier supprimé | — |
+| Tests de navigation | Repère « Clicked 0 times » (compteur de démo, voué à disparaître) dans `AppNavigationUiTest`, `TabNavigationUiTest` et `AppTabUITests` | Repère stable : l'engrenage « Réglages » de la barre d'Accueil ; `testTabKeepsStateAcrossTabs` devient `testLiveTabHasNoTopBar` (la conservation de la pile reste gardée par `testSettingsStacksInHomeTab`) | tests Compose iOS, XCUITest |
+
 ## Audit du 4 décembre 2026
 
 Audit de tout le dépôt (code, build, CI), puis corrections. Ce qui remplace des choix décrits plus haut :

@@ -47,7 +47,7 @@
 | `settings.gradle.kts` | `includeBuild("build-logic")`, accesseurs typés, `include` de `app`, des 8 modules `core` et de `features/home` |
 | `core/*/build.gradle.kts` | Un plugin + les dépendances du graphe ci-dessous ; aucun code pour l'instant |
 | `app/` | `build.gradle.kts` réduit à ce qui lui est propre : framework iOS `ComposeApp`, tests instrumentés, dépendances. Ne garde que `App()` (thème + `HomeScreen`) et `MainViewController` |
-| `features/home/` | `HomeRoute`, écran de démo (`ui/HomeScreen.kt`), `Greeting`, `sayHello`, `Platform` et ses `actual` (`domain/`), ressources Compose, tests |
+| `features/home/` | `HomeRoute`, écran de démo (`ui/HomeScreen.kt`), `Greeting`, `Platform` et ses `actual` (`domain/`), ressources Compose, tests |
 | `iosApp/iosApp.xcodeproj/project.pbxproj`, `ContentView.swift` | Étape de build `:app:embedAndSignAppleFrameworkForXcode`, `import ComposeApp` |
 | `template.kmp.compose.gradle.kts` (suite) | Active `androidResources` pour tous les modules Compose (nécessaire aux ressources Compose) |
 | `gradle/libs.versions.toml` | Ajout des artefacts des plugins Gradle utilisés par `build-logic` |

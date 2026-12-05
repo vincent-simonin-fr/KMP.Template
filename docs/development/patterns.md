@@ -228,14 +228,15 @@ val searchModule = module {
 }
 
 // app/…/di/KoinInit.kt : démarré une fois au lancement par chaque plateforme (étape 13b)
-fun initKoin(isDebug: Boolean, config: KoinAppDeclaration? = null) {
+fun initKoin(isDebug: Boolean, appVersion: String, config: KoinAppDeclaration? = null) {
     startKoin {
         config?.invoke(this)
-        modules(appModules(isDebug)) // un module qui en dépend le reçoit en paramètre : networkModule(isDebug)
+        // un module qui en dépend le reçoit en paramètre : networkModule(isDebug, appVersion)
+        modules(appModules(isDebug, appVersion))
     }
 }
-// Android (Application.onCreate) : initKoin(isDebug) { androidContext(this@App); androidLogger() }
-// iOS (iOSApp.init, Swift)      : KoinInit_iosKt.doInitKoinIos(isDebug: isDebug)
+// Android (Application.onCreate) : initKoin(isDebug, appVersion = info.versionName) { androidContext(this@App) }
+// iOS (iOSApp.init, Swift)      : KoinInit_iosKt.doInitKoinIos(isDebug: isDebug, appVersion: version)
 
 // Dans un écran
 @Composable

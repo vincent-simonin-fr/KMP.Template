@@ -41,7 +41,6 @@ class TabNavigationUiTest {
     fun reportsTopBarOfTopScreen() = runComposeUiTest {
         val bars = mutableListOf<TopBar?>()
         setContent { TabNavigation(AppTab.HOME, onTopBarChange = { bars += it }) }
-        onNodeWithText("Clicked 0 times").assertExists()
         assertNotNull(bars.last()?.settings, "Accueil : engrenage")
 
         runOnUiThread { bars.last()!!.settings!!.onClick() }
@@ -49,7 +48,7 @@ class TabNavigationUiTest {
         assertEquals("Réglages", bars.last()?.title)
 
         runOnUiThread { bars.last()!!.back!!.onClick() }
-        onNodeWithText("Clicked 0 times").assertExists()
+        waitForIdle() // recomposition qui publie la barre d'Accueil
         assertNotNull(bars.last()?.settings, "retour à Accueil : engrenage")
     }
 

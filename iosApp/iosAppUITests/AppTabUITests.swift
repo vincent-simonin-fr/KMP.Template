@@ -50,17 +50,14 @@ final class AppTabUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Aucun résultat pour « fip »"].waitForExistence(timeout: 5))
         app.buttons["Fermer"].tap() // quitte la saisie : la barre réduite revient
         app.tabBars.buttons["Accueil"].tap()
-        XCTAssertTrue(app.buttons["Clicked 0 times"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars.buttons["Réglages"].waitForExistence(timeout: 5))
     }
 
-    func testTabKeepsStateAcrossTabs() {
-        let counter = app.buttons["Clicked 0 times"]
-        XCTAssertTrue(counter.waitForExistence(timeout: 15))
-        counter.tap()
-        app.tabBars.buttons["Directs"].tap()
-        XCTAssertFalse(app.navigationBars.firstMatch.exists) // Direct n'a pas de barre du haut : pas de barre vide
-        app.tabBars.buttons["Accueil"].tap()
-        XCTAssertTrue(app.buttons["Clicked 1 times"].waitForExistence(timeout: 5))
+    func testLiveTabHasNoTopBar() {
+        let live = app.tabBars.buttons["Directs"]
+        XCTAssertTrue(live.waitForExistence(timeout: 15))
+        live.tap()
+        XCTAssertFalse(app.navigationBars.firstMatch.exists) // pas de barre vide
     }
 
     func testSettingsStacksInHomeTab() {
@@ -71,7 +68,6 @@ final class AppTabUITests: XCTestCase {
         app.tabBars.buttons["Accueil"].tap()
         XCTAssertTrue(app.staticTexts["Thème"].waitForExistence(timeout: 5)) // Réglages reste dans la pile Accueil
         app.navigationBars.buttons["Retour"].tap()
-        XCTAssertTrue(app.buttons["Clicked 0 times"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.navigationBars.buttons["Réglages"].waitForExistence(timeout: 5)) // engrenage revenu
     }
 
@@ -80,7 +76,7 @@ final class AppTabUITests: XCTestCase {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
         start.press(forDuration: 0.05, thenDragTo: end)
-        XCTAssertTrue(app.buttons["Clicked 0 times"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars.buttons["Réglages"].waitForExistence(timeout: 5)) // engrenage d'Accueil
     }
 
     // Captures des fiches App Store, lancé seulement par branding/screenshots.sh (STORE_SCREENSHOTS=1, transmis
@@ -123,7 +119,8 @@ final class AppTabUITests: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 15))
         settings.tap()
         XCTAssertTrue(app.staticTexts["Thème"].waitForExistence(timeout: 5))
-        // Accueil a quitté l'écran : sinon les tests de retour passeraient même si le retour ne faisait rien.
-        XCTAssertTrue(app.buttons["Clicked 0 times"].waitForNonExistence(timeout: 5))
+        // Accueil a quitté l'écran (engrenage parti) : sinon les tests de retour passeraient même si le retour
+        // ne faisait rien.
+        XCTAssertTrue(settings.waitForNonExistence(timeout: 5))
     }
 }

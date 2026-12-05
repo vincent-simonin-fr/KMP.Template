@@ -18,7 +18,7 @@ class KMPTemplateApplication : Application() {
             isDebug = isDebug,
             release = "$packageName@${info.versionName}+${PackageInfoCompat.getLongVersionCode(info)}"
         )
-        initKoin(isDebug) {
+        initKoin(isDebug, appVersion = info.versionName.orEmpty()) {
             androidContext(this@KMPTemplateApplication)
             androidLogger()
         }

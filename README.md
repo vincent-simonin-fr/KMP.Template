@@ -34,7 +34,7 @@ Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Nav
 | | Minimum | Cible |
 |---|---|---|
 | Android | API 24 (`minSdk`) | API 37 (`targetSdk`), 37.1 (`compileSdk`, exigé par Compose 1.13) |
-| iOS | 18.2 | — |
+| iOS | 26.0 (la barre d'onglets et la recherche dans la barre en dépendent) | — |
 
 ## Prérequis
 
@@ -128,6 +128,12 @@ Détail et règles de dépendance : [patterns.md](docs/development/patterns.md),
    - les imports `kmptemplate.*.generated.resources` (dérivés de `rootProject.name`)
    - `androidApp/src/main/res/values/strings.xml` : `app_name`
    - `iosApp/Configuration/Config.xcconfig` : `PRODUCT_NAME`, `PRODUCT_BUNDLE_IDENTIFIER`, `TEAM_ID`
+   - `iosApp/iosApp.xcodeproj/project.pbxproj` : `PRODUCT_BUNDLE_IDENTIFIER` de la cible `iosAppUITests` (`….uitests`)
+   - `core/infrastructure/monitoring/build.gradle.kts` : `packageName` de BuildKonfig
+   - `branding/screenshots.sh` : `app_id` ; `fastlane/metadata/*/name.txt` et `title.txt` : nom affiché dans les stores
+   - `core/infrastructure/network/…/NetworkModule.kt` : nom envoyé dans le `User-Agent` (`KMPTemplate/<version>`)
+   - `README.md` : URL du badge de CI
+   - `sentry.properties` (local) : `defaults.org` et `defaults.project` du projet Sentry de la nouvelle app (en CI : `SENTRY_ORG`, `SENTRY_PROJECT`)
 3. Garder le même identifiant sur Android (`applicationId`) et iOS (`PRODUCT_BUNDLE_IDENTIFIER`). Le préfixe `com.example` est refusé par le Play Store : il doit être remplacé avant toute publication.
 4. Recréer les fichiers locaux non versionnés (voir ci-dessous).
 5. Supprimer ou réécrire `docs/` si le parcours pédagogique n'est pas utile au nouveau projet.
@@ -141,7 +147,7 @@ Ces fichiers sont ignorés par Git et doivent être créés sur chaque poste ou 
 |---|---|
 | `local.properties` | Chemin du SDK Android (créé automatiquement par Android Studio) ; DSN Sentry (`sentry.dsn=…`, facultatif : sans lui Sentry est désactivé) |
 | `keystore.properties`, `*.jks` | Signature des builds Android de release (clé dans `~/.android/keystores/`, voir [12 — CI/CD](docs/development/12-ci-cd.md)) |
-| `sentry.properties` | Jeton d'authentification Sentry (`auth.token=…`) : envoi du mapping R8 et des dSYM ; sans lui, rien n'est envoyé |
+| `sentry.properties` | Jeton d'authentification Sentry (`auth.token=…`), organisation (`defaults.org=…`) et projet (`defaults.project=…`) : envoi du mapping R8 et des dSYM ; sans jeton, rien n'est envoyé |
 | `.env` | Variables locales (clés d'API, URL de backend) ; versionner un `.env.example` sans secret |
 | `google-services.json`, `GoogleService-Info.plist` | Configuration Firebase, si utilisé |
 | `*.p8`, `*.p12`, `*.mobileprovision` | Certificats et profils de signature iOS |

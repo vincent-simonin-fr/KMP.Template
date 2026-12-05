@@ -36,14 +36,13 @@ fun signingValue(key: String, env: String): String? =
 val releaseStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_FILE")
 
 // Sentry : envoie le mapping R8 à chaque build release pour relire les piles d'appels.
-// Jeton : sentry.properties (auth.token, local, ignoré par Git) ou SENTRY_AUTH_TOKEN (CI) ;
+// Jeton, organisation et projet : sentry.properties (auth.token, defaults.org, defaults.project ; local,
+// ignoré par Git, doc Sentry « Gradle ») ou SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT (CI) ;
 // sans jeton, le mapping n'est pas envoyé et le build passe.
 val hasSentryToken = rootProject.file("sentry.properties").exists() ||
     providers.environmentVariable("SENTRY_AUTH_TOKEN").isPresent
 
 sentry {
-    org = "yuno-it"
-    projectName = "kmp-template"
     includeProguardMapping = true
     autoUploadProguardMapping = hasSentryToken
     includeSourceContext = false

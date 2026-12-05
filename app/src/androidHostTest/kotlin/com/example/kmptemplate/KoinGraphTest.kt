@@ -16,7 +16,7 @@ class KoinGraphTest {
     @OptIn(KoinExperimentalAPI::class)
     @Test
     fun everyDependencyIsDeclared() {
-        module { includes(appModules(isDebug = false)) }.verify(
+        module { includes(appModules(isDebug = false, appVersion = "1.0")) }.verify(
             extraTypes = listOf(
                 Context::class, // fourni par Koin Android au lancement
                 // verify() lit le constructeur de HttpClient, pas notre lambda : moteur et config sont créés par Ktor.

@@ -15,13 +15,14 @@ import org.koin.dsl.module
 
 // HttpClient unique, partagé par toutes les features. Aucun endpoint métier ici : chaque feature a son API.
 // Logs HTTP seulement en debug : en release, ils exposeraient URL et en-têtes dans la console du téléphone.
-// isDebug : build de debug, fourni au lancement par chaque plateforme (initKoin).
-fun networkModule(isDebug: Boolean) = module {
-    single { HttpClient { installDefaults(logging = isDebug) } }
+// isDebug et appVersion (versionName / CFBundleShortVersionString) : fournis au lancement par chaque
+// plateforme (initKoin).
+fun networkModule(isDebug: Boolean, appVersion: String) = module {
+    single { HttpClient { installDefaults(appVersion, logging = isDebug) } }
 }
 
 // Configuration commune, réutilisée telle quelle par les tests (avec un MockEngine) : on teste la vraie config.
-fun HttpClientConfig<*>.installDefaults(logging: Boolean) {
+fun HttpClientConfig<*>.installDefaults(appVersion: String, logging: Boolean) {
     // Une réponse 4xx / 5xx lève une exception au lieu d'être lue comme des données.
     expectSuccess = true
     install(ContentNegotiation) {
@@ -32,8 +33,9 @@ fun HttpClientConfig<*>.installDefaults(logging: Boolean) {
     install(HttpTimeout) {
         requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS
     }
+    // Version de l'app : le serveur distingue les versions (statistiques, blocage d'une version boguée).
     install(UserAgent) {
-        agent = "KMPTemplate/1.0"
+        agent = "KMPTemplate/$appVersion"
     }
     if (logging) {
         install(Logging) {

@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
@@ -166,9 +167,13 @@ private fun RowScope.TabsBar(currentTab: AppTab, onTabSelect: (AppTab) -> Unit) 
 private fun TabsLayout(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(content, modifier) { measurables, constraints ->
         val natural = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight) }
-        val extra = ((constraints.maxWidth - natural.sum()) / measurables.size).coerceAtLeast(0)
+        // Libellés trop larges (grande police, petit écran) : parts égales, libellés coupés (TabItem).
+        val fits = natural.sum() <= constraints.maxWidth
+        val extra = (constraints.maxWidth - natural.sum()) / measurables.size
         val placeables = measurables.mapIndexed { index, measurable ->
-            measurable.measure(Constraints.fixed(natural[index] + extra, constraints.maxHeight))
+            val width =
+                if (fits) natural[index] + extra else constraints.maxWidth / measurables.size
+            measurable.measure(Constraints.fixed(width, constraints.maxHeight))
         }
         layout(constraints.maxWidth, constraints.maxHeight) {
             var x = 0
@@ -208,6 +213,7 @@ private fun TabItem(tab: AppTab, selected: Boolean, onClick: () -> Unit) {
                 stringResource(tab.label),
                 maxLines = 1,
                 softWrap = false,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.labelSmall
             )
         }

@@ -4,7 +4,10 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.core.okio.OkioStorage
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import okio.FileSystem
+import okio.IOException
 import okio.Path.Companion.toPath
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -30,3 +33,9 @@ internal fun createSettingsDataStore(path: String): DataStore<AppSettings> =
             producePath = { path.toPath() }
         )
     )
+
+// Réglages à lire : une erreur de lecture (disque, droits) donne les réglages par défaut au lieu de faire
+// planter l'app au lancement ; toute autre erreur est un bug et remonte (doc Android DataStore, « Handle
+// exceptions while reading data »). okio.IOException : celle que lève OkioStorage, sur Android comme sur iOS.
+val DataStore<AppSettings>.settings: Flow<AppSettings>
+    get() = data.catch { if (it is IOException) emit(AppSettings()) else throw it }

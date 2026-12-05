@@ -62,12 +62,14 @@ Construire : `./gradlew :androidApp:bundleRelease :androidApp:assembleRelease` �
 | `androidApp/build.gradle.kts` | Plugin `io.sentry.android.gradle` 6.28.0 : envoi du mapping R8 à chaque build release ; installation du SDK et instrumentation désactivées (SDK fourni par le plugin KMP) ; envoi seulement si un jeton existe |
 | `project.pbxproj` | Phase « Upload dSYM to Sentry » (CLI `sentry`, `debug-files upload --type dsym`) ; Debug en « DWARF with dSYM File » |
 
-Décisions : jeton dans `sentry.properties` (local) ou `SENTRY_AUTH_TOKEN` (CI) ; plugin Android pour le mapping seulement, sans code source envoyé ; environnements `debug` / `production` ; dSYM envoyés en Debug et en Release. Sans CLI ou sans jeton, rien n'est envoyé et le build passe (avertissement dans Xcode).
+Décisions : jeton, organisation et projet dans `sentry.properties` (local) ou `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` (CI), jamais écrits dans le code (audit du 5 décembre 2026 : une copie du modèle enverrait sinon dans l'organisation d'origine) ; plugin Android pour le mapping seulement, sans code source envoyé ; environnements `debug` / `production` ; dSYM envoyés en Debug et en Release. Sans CLI, sans jeton, sans organisation ou sans projet, rien n'est envoyé et le build passe (avertissement dans Xcode).
 
 Jeton (une fois) : sur sentry.io, *Settings → Developer Settings → Organization Tokens → Create New Token*, puis `sentry.properties` à la racine :
 
 ```properties
 auth.token=sntrys_…
+defaults.org=yuno-it
+defaults.project=kmp-template
 ```
 
 ### 12d — Logo, icônes et fiches des stores
@@ -142,4 +144,4 @@ Montée liée : Compottie 2.4.0 exige **Compose Multiplatform 1.13.0**, qui exig
 - [x] 12d : logo, icônes Android et iOS, images et textes des fiches, captures (`branding/`, `fastlane/`)
 - [x] 12e : splash animé (Lottie, Compottie) ; vérifié sur émulateur Pixel 9 Pro (raccord sans flash, même taille d'anneau) et simulateur iPhone (anneau sur l'écran de lancement, même couleur, taille et place que l'anneau animé)
 - [ ] Politique de confidentialité (URL) et URL de support, à la création des comptes
-- [ ] Secrets `SENTRY_DSN` et `SENTRY_AUTH_TOKEN` dans GitHub Actions, quand la CI construira des releases
+- [ ] Secrets `SENTRY_DSN` et `SENTRY_AUTH_TOKEN`, variables `SENTRY_ORG` et `SENTRY_PROJECT` dans GitHub Actions, quand la CI construira des releases

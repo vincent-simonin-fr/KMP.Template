@@ -15,8 +15,9 @@ kotlin {
     iosSimulatorArm64()
 
     android {
-        // ":core:model" -> "com.example.kmptemplate.core.model"
-        namespace = "com.example.kmptemplate" + path.replace(':', '.')
+        // ":core:model" -> "com.example.kmptemplate.core.model" ; un tiret est interdit dans un nom de package
+        // Java : ":features:now-playing" -> "com.example.kmptemplate.features.now_playing"
+        namespace = "com.example.kmptemplate" + path.replace(':', '.').replace('-', '_')
         // Forme en bloc : seule à accepter une version mineure (doc « Android Gradle library plugin for KMP »)
         compileSdk {
             version = release(libs.findVersion("android-compileSdk").get().requiredVersion.toInt()) {

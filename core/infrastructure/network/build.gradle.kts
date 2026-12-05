@@ -19,5 +19,8 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
+        commonTest.dependencies {
+            implementation(libs.ktor.client.mock) // faux serveur HTTP
+        }
     }
 }

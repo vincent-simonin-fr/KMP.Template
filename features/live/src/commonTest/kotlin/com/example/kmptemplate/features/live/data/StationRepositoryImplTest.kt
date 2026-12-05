@@ -117,7 +117,7 @@ class StationRepositoryImplTest {
         LiveApi(
             HttpClient(
                 MockEngine { respond(json, status, jsonHeaders) }
-            ) { installDefaults(logging = false) }
+            ) { installDefaults(appVersion = "1.0", logging = false) }
         ),
         dao
     )

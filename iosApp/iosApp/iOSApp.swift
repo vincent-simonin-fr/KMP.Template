@@ -14,7 +14,7 @@ struct iOSApp: App {
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
         let release = "\(Bundle.main.bundleIdentifier ?? "")@\(version)+\(build)"
         MonitoringKt.initializeSentry(isDebug: isDebug, release: release)
-        KoinInit_iosKt.doInitKoinIos(isDebug: isDebug)
+        KoinInit_iosKt.doInitKoinIos(isDebug: isDebug, appVersion: version)
     }
 
     // Splash animé au lancement (un seul par processus : lancement à froid), retiré quand il se termine.

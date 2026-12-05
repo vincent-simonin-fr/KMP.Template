@@ -7,7 +7,7 @@ Ce document recense les versions de système sur lesquelles l'app a été vérif
 | Plateforme | Minimum déclaré | Cible | Où c'est réglé |
 |---|---|---|---|
 | Android | API 24 (`android-minSdk`) | API 37 (`android-targetSdk`, `compileSdk` 37.1) | `gradle/libs.versions.toml` |
-| iOS | 18.2 (`IPHONEOS_DEPLOYMENT_TARGET`) | dernière version d'Xcode (27) | `iosApp/iosApp.xcodeproj` |
+| iOS | 26.0 (`IPHONEOS_DEPLOYMENT_TARGET`) | dernière version d'Xcode (27) | `iosApp/iosApp.xcodeproj` |
 
 ## Versions vérifiées
 
@@ -19,7 +19,11 @@ Ce document recense les versions de système sur lesquelles l'app a été vérif
 | iOS | 27.2 | simulateurs iPhone 17 et iPhone 12 Pro | OK |
 | iOS | 26.5 | simulateur iPhone 12 Pro | défaut connu n° 1 |
 | iOS | 26.5.2 | iPhone 12 Pro réel | défaut connu n° 1 |
-| iOS | 18.x à 26.0 | — | **non vérifié** (minimum déclaré 18.2) |
+| iOS | 26.0 à 26.4 | — | **non vérifié** |
+
+Minimum iOS relevé de 18.2 à 26.0 (audit du 5 décembre 2026) : avant iOS 26, le champ de l'onglet Recherche
+n'entre pas dans la barre d'onglets et resterait caché avec la barre du haut ; la conception (barre Liquid
+Glass, recherche dans la barre) suppose iOS 26.
 
 ## Défauts connus
 
