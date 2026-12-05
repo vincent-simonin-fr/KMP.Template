@@ -1,5 +1,6 @@
 package com.example.kmptemplate
 
+import com.example.kmptemplate.navigation.AppTab
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,8 +40,10 @@ class TabIconsTest {
         Regex("""\s$name="([^"]+)"""").find(text)?.groupValues?.get(1) ?: error("$name absent")
 
     private companion object {
-        val ICONS = listOf("home", "music", "live", "library").flatMap {
-            listOf("ic_$it", "ic_${it}_filled")
+        // Même règle que AppTabView.swift (HOME -> ic_home) ; Recherche a l'icône du système (UISearchTab).
+        val ICONS = (AppTab.entries - AppTab.SEARCH).flatMap {
+            val name = "ic_${it.name.lowercase()}"
+            listOf(name, "${name}_filled")
         }
     }
 }

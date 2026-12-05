@@ -103,6 +103,7 @@ Vérifié sur Android : migration 1 → 2 sur une base existante sans perte ; aj
 - AutoMigration : augmenter `version`, déclarer `AutoMigration(from, to)` ; Room compare les deux JSON de `schemas/`. Sans le JSON de l'ancienne version commité, impossible.
 - Cache (jetable) et données utilisateur (à conserver) dans des tables séparées.
 - Le dossier `schemas/` se commite : il sert à vérifier et générer les migrations quand `version` augmente.
+- Chaque migration est testée par `AppDatabaseMigrationTest` (iOS, `MigrationTestHelper` de `room3-testing`, audit du 5 décembre 2026) : base créée en version 1, migrée jusqu'à la dernière version exportée dans `schemas/`, données gardées. Une nouvelle version sans migration le fait échouer. Sur Android, ce helper demande un appareil (Instrumentation) : le test reste côté iOS.
 
 ## Suivi
 

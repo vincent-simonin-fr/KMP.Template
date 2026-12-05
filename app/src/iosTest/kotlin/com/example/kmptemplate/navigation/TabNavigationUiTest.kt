@@ -27,7 +27,7 @@ class TabNavigationUiTest {
         startKoin {
             modules(
                 homeModule,
-                settingsModule,
+                settingsModule(isDebug = false),
                 module { single<SettingsRepository> { FakeSettingsRepository() } }
             )
         }

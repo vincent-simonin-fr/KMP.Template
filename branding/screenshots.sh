@@ -110,7 +110,7 @@ ios() {
 case "${1:-all}" in
     android) android ;;
     ios) ios ;;
-    all) android && ios ;;
+    all) android; ios ;; # pas de && : à sa gauche, set -e est désactivé et un échec Android passerait
     *) echo "Usage : $0 [android|ios]"; exit 1 ;;
 esac
 echo "Captures enregistrées dans fastlane/."

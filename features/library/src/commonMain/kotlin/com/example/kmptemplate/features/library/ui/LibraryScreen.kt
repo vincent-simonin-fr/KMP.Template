@@ -13,10 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.kmptemplate.core.domain.Station
+import com.example.kmptemplate.core.ui.ErrorWithRetry
 import com.example.kmptemplate.core.ui.LocalContentPadding
 import com.example.kmptemplate.core.ui.StationListItem
 import kmptemplate.features.library.generated.resources.Res
 import kmptemplate.features.library.generated.resources.empty
+import kmptemplate.features.library.generated.resources.load_error
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
@@ -24,12 +26,33 @@ import org.orbitmvi.orbit.compose.collectAsState
 @Composable
 fun LibraryScreen(viewModel: LibraryViewModel = koinViewModel()) {
     val state by viewModel.collectAsState()
-    LibraryContent(state, onRemove = viewModel::remove)
+    LibraryContent(state, onRemove = viewModel::remove, onRetry = viewModel::retry)
 }
 
 @Composable
-fun LibraryContent(state: LibraryState, onRemove: (String) -> Unit, modifier: Modifier = Modifier) {
-    val favorites = state.favorites ?: return // pas encore lu : écran vide quelques millisecondes
+fun LibraryContent(
+    state: LibraryState,
+    onRemove: (String) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    when (state) {
+        // Pas encore lu : écran vide quelques millisecondes.
+        LibraryState.Loading -> Unit
+
+        LibraryState.Error ->
+            ErrorWithRetry(stringResource(Res.string.load_error), onRetry, modifier)
+
+        is LibraryState.Content -> Favorites(state.favorites, onRemove, modifier)
+    }
+}
+
+@Composable
+private fun Favorites(
+    favorites: List<Station>,
+    onRemove: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val padding = LocalContentPadding.current
     if (favorites.isEmpty()) {
         Box(modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
@@ -55,7 +78,10 @@ fun LibraryContent(state: LibraryState, onRemove: (String) -> Unit, modifier: Mo
 @Composable
 private fun LibraryContentPreview() {
     LibraryContent(
-        LibraryState(listOf(Station("1", "France Inter", tags = listOf("news"), logoUrl = null))),
-        onRemove = {}
+        LibraryState.Content(
+            listOf(Station("1", "France Inter", tags = listOf("news"), logoUrl = null))
+        ),
+        onRemove = {},
+        onRetry = {}
     )
 }

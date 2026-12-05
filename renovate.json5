@@ -5,6 +5,9 @@
     ':semanticCommitTypeAll(chore)',
     ':semanticCommitScope(deps)',
     ':enableVulnerabilityAlertsWithLabel(security)',
+    // Actions figées sur un commit (une étiquette comme v6 peut être déplacée vers un autre code) ; Renovate
+    // tient le commit à jour.
+    'helpers:pinGitHubActionDigests',
   ],
   baseBranchPatterns: [
     'main',

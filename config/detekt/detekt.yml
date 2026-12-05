@@ -9,6 +9,13 @@ style:
   MaxLineLength:
     # Doublon de ktlint > MaximumLineLength : une seule règle de longueur, celle de ktlint.
     active: false
+  ForbiddenImport:
+    # Un ViewModel passe par appContainer (core/common), qui pose le filet d'erreurs : jamais orbitContainer seul.
+    active: true
+    forbiddenImports:
+      - value: 'org.orbitmvi.orbit.viewmodel.orbitContainer'
+        reason: 'Utiliser appContainer (core/common) : il pose uncaughtExceptionHandler.'
+    excludes: ['**/core/common/**']
 
 ktlint:
   # Style Kotlin officiel d'Android, proche du formateur d'Android Studio.

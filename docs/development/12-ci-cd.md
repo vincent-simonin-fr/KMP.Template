@@ -17,9 +17,9 @@
 | `.github/workflows/ci.yml` | Déclenché par chaque PR, chaque push sur `main` et à la main (`workflow_dispatch`) ; un nouveau push sur une PR annule la vérification en cours |
 | Job `android` (Ubuntu) | `detekt`, `testAndroidHostTest` (tous les modules, dont `KoinGraphTest`), `:androidApp:assembleDebug`, `:androidApp:assembleRelease` (R8, APK non signé sans secret) |
 | Job `android-device` (Ubuntu, ajouté en 13b) | Émulateur API 35 (`reactivecircus/android-emulator-runner@v2`, étape KVM du README) : `:androidApp:connectedDebugAndroidTest :app:connectedAndroidDeviceTest` (`connectedCheck` ne lance pas les tests appareil d'un module KMP bibliothèque) |
-| Job `ios` (macOS, label `xcode-27`) | `iosSimulatorArm64Test`, `:app:linkDebugFrameworkIosSimulatorArm64` ; depuis 13c, `xcodebuild test` (app Xcode + tests `iosAppUITests`) sur un iPhone de format standard, sans signature, résultats `.xcresult` en artefact en cas d'échec ; cache `~/.konan` (compilateur Kotlin/Native) |
+| Job `ios` (macOS, label `xcode-27`) | `iosSimulatorArm64Test`, `:app:linkDebugFrameworkIosSimulatorArm64`, app Xcode en Release (`xcodebuild build -configuration Release`, simulateur générique, sans signature ; audit du 5 décembre 2026) ; depuis 13c, `xcodebuild test` (app Xcode + tests `iosAppUITests`) sur un iPhone de format standard, sans signature, résultats `.xcresult` en artefact en cas d'échec ; cache `~/.konan` (compilateur Kotlin/Native) |
 | Tous les jobs | JDK Azul 21 (`zulu`, comme le démon Gradle), `gradle/actions/setup-gradle` (cache Gradle, vérification du wrapper) ; rapports de test envoyés en artefact en cas d'échec |
-| `renovate.json5` | Groupe « GitHub Actions » (label `ci`) pour mettre à jour les actions ; AndroidX et AGP cherchés seulement sur le dépôt Maven de Google (moins d'appels à Maven Central, limité) |
+| `renovate.json5` | Groupe « GitHub Actions » (label `ci`) pour mettre à jour les actions, figées sur un commit précis (`helpers:pinGitHubActionDigests`, audit du 5 décembre 2026) ; AndroidX et AGP cherchés seulement sur le dépôt Maven de Google (moins d'appels à Maven Central, limité) |
 
 Décisions : GitHub Actions ; un job Linux et un job macOS ; règle Renovate du dépôt Google.
 
@@ -136,7 +136,7 @@ Montée liée : Compottie 2.4.0 exige **Compose Multiplatform 1.13.0**, qui exig
 - [x] 12b : configuration de la signature Android, R8, AAB + APK
 - [x] Release R8 vérifiée sur l'émulateur (copie signée avec la clé de debug) : Direct, favori, Bibliothèque, thème
 - [x] Clé de release créée, release signée (APK et AAB vérifiés par `apksigner` / `jarsigner`) et lancée sur l'émulateur
-- [ ] Plus tard (comptes requis) : signature iOS, Fastlane, Google Play et TestFlight
+- [ ] Plus tard (comptes requis) : signature iOS (identifiant d'équipe dans `iosApp/Configuration/Local.xcconfig`, ignoré par Git), Fastlane, Google Play et TestFlight
 - [x] 12c : `release` et `environment`, envoi du mapping R8 (Android) et des dSYM (iOS) configurés
 - [x] Jeton Sentry créé ; release Android signée : erreur `KMP-TEMPLATE-5` avec `release` et `environment = production`, pile d'appels lisible malgré R8 (`SettingsViewModel.kt:25`)
 - [x] dSYM iOS envoyés par la phase Xcode (6 fichiers)

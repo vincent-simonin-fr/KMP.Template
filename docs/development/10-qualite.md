@@ -17,7 +17,7 @@
 |---|---|
 | `gradle/libs.versions.toml` | `detekt = "2.0.0-alpha.7"` (plugin `dev.detekt`, `detekt-gradle-plugin`, `detekt-rules-ktlint-wrapper`), `composeRules = "0.6.10"` (`io.nlopez.compose.rules:detekt`) |
 | `build.gradle.kts`, `build-logic/convention/build.gradle.kts` | Plugin déclaré (`apply false`) et visible des conventions (`compileOnly`) |
-| `build-logic/…/template.kmp.library.gradle.kts` | Applique `dev.detekt` à tous les modules ; `source = src` (tous les source sets KMP) ; config `config/detekt/detekt.yml` par-dessus les règles par défaut ; plugins ktlint + Compose |
+| `build-logic/…/template.kmp.library.gradle.kts` | Applique `dev.detekt` à tous les modules (depuis l'audit du 5 décembre 2026 : par le plugin `template.detekt`, appliqué aussi par `androidApp`) ; `source = src` (tous les source sets KMP) ; config `config/detekt/detekt.yml` par-dessus les règles par défaut ; plugins ktlint + Compose |
 | `config/detekt/detekt.yml` | Seulement les écarts aux règles par défaut, chacun avec sa raison (voir ci-dessous) |
 
 Décisions : Detekt 2.0.0-alpha.7 (seule version compatible Kotlin 2.4 / AGP 9 ; la 1.23.8 stable vise Kotlin 2.0) ; ktlint via Detekt ; règles Compose ; configuration dans la convention + un fichier à la racine ; style `android_studio`, lignes de 100 caractères (d'abord 120, ramené à 100 par le développeur) ; tous les écarts corrigés, sans baseline.
@@ -97,7 +97,7 @@ Décisions : `.editorconfig` pour tous les fichiers ; hook versionné dans `.git
 
 ## Audit du 5 décembre 2026
 
-Audit de tout le dépôt sous l'exigence « qualité professionnelle, haute évolutivité, haute maintenabilité » ; 20 constats ; les 4 plus graves corrigés, puis 4 améliorations demandées en plus :
+Audit de tout le dépôt sous l'exigence « qualité professionnelle, haute évolutivité, haute maintenabilité » ; 20 constats ; les 4 plus graves corrigés, puis 4 améliorations demandées en plus, puis les constats 5 à 18 :
 
 | Sujet | Avant | Maintenant | Garde |
 |---|---|---|---|
@@ -108,6 +108,20 @@ Audit de tout le dépôt sous l'exigence « qualité professionnelle, haute évo
 | `User-Agent` | `KMPTemplate/1.0` figé : le serveur ne distingue pas les versions de l'app | `KMPTemplate/<version>` : version lue par chaque lanceur (`versionName`, `CFBundleShortVersionString`), passée par `initKoin(isDebug, appVersion)` jusqu'à `installDefaults(appVersion, logging)` | `UserAgentTest` (vu échouer avant) |
 | Namespace Android des modules | Un module dont le nom contient un tiret (`:features:now-playing`) donnait un namespace invalide | Tiret remplacé par `_` dans `template.kmp.library` | — |
 | Fonction de démo `sayHello` | Seule dans `GreetingUtil.kt` | Intégrée à `Greeting.greet()`, fichier supprimé | — |
+| Migrations Room | Aucun test : une version de schéma sans migration compile et fait planter chaque installation existante | `AppDatabaseMigrationTest` (iOS, `MigrationTestHelper` de `room3-testing`) : crée la v1, migre jusqu'à la dernière version de `schemas/` et garde les données ; dossier passé au simulateur par `SIMCTL_CHILD_ROOM_SCHEMA_DIR` | vu échouer sans l'`AutoMigration` |
+| Bouton « Envoyer une erreur de test » | Visible en release : erreurs envoyées en production | `settingsModule(isDebug)` → `SettingsState.canSendTestError` | compilation, `KoinGraphTest` |
+| Identifiant d'équipe Apple | À saisir dans `Config.xcconfig`, suivi par Git | `Local.xcconfig` ignoré par Git, inclus par `#include? "Local.xcconfig"` | — |
+| Filet d'erreurs des ViewModels | `buildSettings = { exceptionHandler = … }` recopié dans chaque ViewModel | `appContainer(initialState) { … }` (`core/common`) ; `orbitContainer` refusé ailleurs par Detekt (`ForbiddenImport`) | Detekt (vu échouer sur l'ancien code) |
+| Erreurs réseau attendues | Liste de types écrite dans `LiveViewModel`, à recopier | `Throwable.isExpectedNetworkFailure()` (`core/infrastructure/network`) | `NetworkFailureTest` (vraie configuration, `MockEngine`) |
+| Écran empilé sans barre propre | Aucune barre, donc aucun retour visible | `topBarFor` : bouton retour seul dès que la pile a plus d'un écran | `TopBarTest.pushedScreenWithoutOwnBarGetsBack` (vu échouer avant) |
+| Icônes de la barre iOS | Nom écrit dans un `switch` Swift et dans `TabIconsTest` | Déduit du nom de l'onglet (`HOME` → `ic_home`) ; `TabIconsTest` parcourt `AppTab.entries` | `TabIconsTest` |
+| Route sans écran | « Unknown screen » au premier affichage, invisible en CI | `NavConfigTest.everyRouteHasAScreen` construit l'entrée de chaque route | vu échouer en retirant une entrée |
+| Doc de référence | Recette « ajouter un onglet » incomplète, exemples périmés, README dépassé | `patterns.md` (11 étapes de la recette, `factoryOf`, `appContainer`, dépendances réelles), README | — |
+| Detekt | `androidApp` n'était pas analysé | Plugin `template.detekt`, appliqué par `template.kmp.library` et `androidApp` ; 7 écarts corrigés dans `MainActivity.kt` et `KMPTemplateApplication.kt` | Detekt |
+| CI iOS | Jamais construite en Release | Étape « App Xcode en Release » (`xcodebuild build -configuration Release`, simulateur générique, sans signature) | vérifié en local |
+| Actions GitHub | Désignées par une étiquette modifiable (`@v6`) | `helpers:pinGitHubActionDigests` dans `renovate.json5` : Renovate les fige sur un commit | — |
+| `screenshots.sh all` | `android && ios` : un échec Android passait inaperçu (`set -e` désactivé à gauche d'un `&&`) | `android; ios` | `sh -n` |
+| Lecture de la base en erreur | Directs restait sur le chargement, Bibliothèque vide, sans fin | `.catch` → état `Error` (« Réessayer », `ErrorWithRetry` partagé dans `core/ui`) puis erreur relancée vers Sentry ; `retry()` relance l'observation ; `LibraryState` devient une `sealed interface` | `LiveViewModelTest.databaseReadErrorShowsErrorThenRetryReadsAgain`, `LibraryViewModelTest.readErrorShowsErrorThenRetryReadsAgain` |
 | Tests de navigation | Repère « Clicked 0 times » (compteur de démo, voué à disparaître) dans `AppNavigationUiTest`, `TabNavigationUiTest` et `AppTabUITests` | Repère stable : l'engrenage « Réglages » de la barre d'Accueil ; `testTabKeepsStateAcrossTabs` devient `testLiveTabHasNoTopBar` (la conservation de la pile reste gardée par `testSettingsStacksInHomeTab`) | tests Compose iOS, XCUITest |
 
 ## Audit du 4 décembre 2026

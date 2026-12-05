@@ -2,4 +2,8 @@ package com.example.kmptemplate.features.settings.ui
 
 import com.example.kmptemplate.core.domain.ThemeMode
 
-data class SettingsState(val themeMode: ThemeMode = ThemeMode.SYSTEM)
+// canSendTestError : bouton « Envoyer une erreur de test » affiché (build de debug).
+data class SettingsState(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val canSendTestError: Boolean = false
+)

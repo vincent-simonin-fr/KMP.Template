@@ -11,7 +11,9 @@ class SettingsViewModelTest {
 
     @Test
     fun showsStoredTheme() = runTest {
-        SettingsViewModel(FakeSettingsRepository(ThemeMode.DARK)).testWithInternalState(this) {
+        val settings = FakeSettingsRepository(ThemeMode.DARK)
+        val viewModel = SettingsViewModel(settings, canSendTestError = false)
+        viewModel.testWithInternalState(this) {
             runOnCreate()
             expectInternalState(SettingsState(ThemeMode.DARK))
             cancelAndIgnoreRemainingItems()
@@ -21,7 +23,7 @@ class SettingsViewModelTest {
     @Test
     fun selectingAThemeSavesIt() = runTest {
         val settings = FakeSettingsRepository()
-        SettingsViewModel(settings).testWithInternalState(this) {
+        SettingsViewModel(settings, canSendTestError = false).testWithInternalState(this) {
             containerHost.onThemeSelected(ThemeMode.LIGHT).join()
             assertEquals(ThemeMode.LIGHT, settings.current.value)
         }

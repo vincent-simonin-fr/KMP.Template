@@ -16,7 +16,15 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.koin.core)
         }
+        iosTest.dependencies {
+            implementation(libs.androidx.room3.testing) // MigrationTestHelper
+        }
     }
+}
+
+// Dossier des schémas pour AppDatabaseMigrationTest : le simulateur transmet au test les variables SIMCTL_CHILD_*.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    environment("SIMCTL_CHILD_ROOM_SCHEMA_DIR", "$projectDir/schemas")
 }
 
 // Le compilateur Room (KSP) génère le code de la base pour chaque cible.

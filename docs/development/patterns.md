@@ -74,11 +74,10 @@ class SearchViewModel(
 ) : ViewModel(), OrbitContainerHost<SearchState, SearchState, SearchEffect> {
 
     // Orbit 12 : état interne, état exposé (ici identiques), side effect.
-    // exceptionHandler : filet pour les exceptions imprévues ; le lambda final est le démarrage (onCreate).
-    override val container = orbitContainer<SearchState, SearchEffect>(
-        SearchState(),
-        buildSettings = { exceptionHandler = uncaughtExceptionHandler },
-    ) { /* démarrage : collecter un Flow, charger… */ }
+    // appContainer (core/common) : orbitContainer + filet uncaughtExceptionHandler ; le lambda est le démarrage.
+    override val container = appContainer<SearchState, SearchEffect>(SearchState()) {
+        /* démarrage : collecter un Flow, charger… */
+    }
 
     fun onQueryChange(query: String) = intent {
         reduce { state.copy(query = query, isLoading = true) }
@@ -108,7 +107,8 @@ fun SearchScreen(viewModel: SearchViewModel, onOpenStation: (String) -> Unit) {
 **Règles** :
 - **État ou side effect ?** Si l'information doit encore être affichée après une rotation d'écran, elle va dans l'état. Si c'est un événement à ne traiter qu'une fois (navigation, toast), c'est un side effect.
 - `SearchContent` ne reçoit que l'état et des lambdas. On peut donc l'afficher en preview et le tester sans ViewModel.
-- **Erreurs** : les erreurs attendues (réseau, HTTP, JSON) sont attrapées par type dans l'`intent` et deviennent un état d'erreur. Pour un chargement, quelle que soit l'erreur, l'écran affiche son état d'erreur (jamais un chargement sans fin) ; l'erreur attendue s'arrête là, toute autre est relancée (`LiveViewModel.load`). `CancellationException` est toujours relancée en premier. Ce qui est relancé (les bugs) va à `uncaughtExceptionHandler` (`core/common`), branché dans chaque container : affiché dans la console et envoyé à Sentry, sans planter l'app. Un repository signale une erreur de chargement par `IOException`, pas par `error()` : `IllegalStateException` est aussi levée par Room ou le langage, et se confondrait avec un bug.
+- **Container** : toujours `appContainer(initialState) { onCreate }` (`core/common`), qui pose le filet `uncaughtExceptionHandler`. `orbitContainer` direct est refusé par Detekt (`ForbiddenImport`).
+- **Erreurs** : pour un chargement, quelle que soit l'erreur, l'écran affiche son état d'erreur avec « Réessayer » (`ErrorWithRetry`, `core/ui`), jamais un chargement sans fin. Une erreur réseau attendue (`Throwable.isExpectedNetworkFailure()`, `core/infrastructure/network` : réseau absent, HTTP 4xx / 5xx, JSON illisible) s'arrête là ; toute autre est relancée (`LiveViewModel.load`). `CancellationException` est toujours relancée en premier. Une observation de la base (`Flow` Room) a un `.catch` qui passe l'écran en erreur puis relance : la lecture s'arrête, donc « Réessayer » la relance (`LiveViewModel.retry`, `LibraryViewModel.retry`). Ce qui est relancé (les bugs) va à `uncaughtExceptionHandler` : affiché dans la console et envoyé à Sentry, sans planter l'app. Un repository signale une erreur de chargement par `IOException`, pas par `error()` : `IllegalStateException` est aussi levée par Room ou le langage, et se confondrait avec un bug.
 
 ## 3b. Composants d'écran réutilisables
 
@@ -213,7 +213,18 @@ NavDisplay(
 
 **Marges du contenu** (étape 13d) : le `Scaffold` de `app` (`AppNavigation` sur Android, `TabNavigation` sur iOS) calcule la marge, barres comprises. Il applique le haut autour de `NavDisplay` (le contenu s'arrête sous la barre d'état et la barre du haut) et fournit le bas et les côtés aux écrans par `LocalContentPadding` (`core/ui`), le tout par `ContentUnderBottomBar(padding) { modifier -> NavDisplay(…, modifier) }`, écrit une fois pour les deux plateformes. Un écran ne lit pas les insets lui-même : une liste met `LocalContentPadding.current` en `contentPadding` (elle défile sous la barre du bas, la dernière ligne reste visible), un écran fixe en `padding`. Seul `CompositionLocal` autorisé par Detekt (`CompositionLocalAllowlist`).
 
-**Ajouter une feature avec onglet** : module `features/x` (`template.kmp.feature`), `XRoute` + `XScreen`, `include` dans `settings.gradle.kts`, dépendance dans `app`, puis dans `app/navigation` : `subclass(XRoute…)` dans le `SerializersModule`, `entry<XRoute>` dans l'`entryProvider`, et une valeur dans `AppTab`.
+**Ajouter une feature avec onglet** (exemple réel : Musique, `features/music`) :
+1. Module `features/x` (`template.kmp.feature`) : `XRoute`, `XScreen` (et `XViewModel`, `di/XModule` au besoin).
+2. `settings.gradle.kts` : `include(":features:x")` ; `app/build.gradle.kts` : `implementation(projects.features.x)`.
+3. `app/…/navigation/AppNavigation.kt` : `subclass(XRoute::class, XRoute.serializer())` dans `navConfig`.
+4. `app/…/navigation/AppEntryProvider.kt` : `entry<XRoute> { XScreen() }`. Les étapes 3 et 4 sont gardées par `NavConfigTest`.
+5. `app/…/navigation/AppTab.kt` : une valeur `X` (libellé, icône, icône pleine, racine), à sa place dans l'ordre.
+6. `app/…/composeResources/values/strings.xml` : `tab_x`.
+7. `core/ui/…/composeResources/drawable/` : `ic_x.xml` et `ic_x_filled.xml` (Material Symbols Rounded, graisse 300 ; sans version pleine, graisse 600).
+8. `iosApp/iosApp/Assets.xcassets` : `ic_x.imageset` et `ic_x_filled.imageset`, SVG recopiés des XML. Le nom vient de `AppTab` (`X` → `ic_x`, dans `AppTabView.swift`) ; gardé par `TabIconsTest`.
+9. `app/…/di/KoinInit.kt` : le module Koin dans `appModules`, si la feature en a un (gardé par `KoinGraphTest`).
+10. `app/…/navigation/TopBar.kt` : un cas dans `topBarFor` seulement si la racine a une barre du haut. Un écran empilé sans cas reçoit un bouton retour seul.
+11. Tests : `TopBarTest.otherRootsHaveNoBar`, `TabLabelTest` (libellés dans l'ordre), et un XCUITest si la position compte (`testMusicTabIsSecond`).
 
 ## 5. Injection de dépendances (Koin)
 
@@ -223,7 +234,7 @@ NavDisplay(
 ```kotlin
 // features/search/…/di/SearchModule.kt : un module par feature
 val searchModule = module {
-    single<StationRepository> { StationRepositoryImpl(get(), get()) }
+    factoryOf(::StationRepositoryImpl) { bind<StationRepository>() }
     viewModelOf(::SearchViewModel)
 }
 
@@ -289,7 +300,7 @@ core/                     Ce qui est partagé par au moins 2 features
     datastore/            Instance DataStore (préférences)
     repository/           Implémentations des repositories de core/domain
   ui/                     Un seul module : thème, icônes, briques visuelles sans état métier (Atomic Design)
-  common/                 Transverse : uncaughtExceptionHandler (filet des ViewModels)
+  common/                 Transverse : appContainer et uncaughtExceptionHandler (filet des ViewModels)
   testing/                Fakes des interfaces de core/domain
 features/<nom>/           Un module par feature : sa route, et trois packages :
   ui/                     Écrans, ViewModel (Orbit), état, side effects, composants d'écran
@@ -304,10 +315,11 @@ Exemple réel : `features/home` (`HomeRoute`, écran de démonstration `HomeScre
 **Règles de dépendance** :
 - `app` → `features/*`, `core/*`
 - `features/x` → `core/*`. **Jamais** une autre feature : la navigation passe par des callbacks câblés dans `app`.
-- `core/domain` → `common`
-- `core/infrastructure/network` → `common` ; `core/infrastructure/database`, `core/infrastructure/datastore` → `common`, `domain`
-- `core/infrastructure/repository` → `network`, `database`, `datastore`, `domain`, `common`
-- `core/testing` → `domain`, `common`
+- `core/domain`, `core/ui`, `core/infrastructure/network`, `core/infrastructure/monitoring` → aucun autre module
+- `core/common` → `monitoring`
+- `core/infrastructure/database`, `core/infrastructure/datastore` → `common`, `domain`
+- `core/infrastructure/repository` → `database`, `datastore`, `domain`
+- `core/testing` → `domain`
 - `core` ne dépend jamais de `features`.
 
 **Use cases (`features/x/domain`)** : seulement au besoin, quand il y a une vraie règle métier (filtrer, combiner plusieurs sources, valider). Sinon, le ViewModel appelle directement le repository.
@@ -315,7 +327,7 @@ Exemple réel : `features/home` (`HomeRoute`, écran de démonstration `HomeScre
 **Règle de promotion** : ce qui ne sert qu'à une feature reste dans la feature. Dès que deux features en ont besoin, le modèle et l'interface du repository passent dans `core/domain`, et l'implémentation dans `core/infrastructure/repository`.
 
 **Exceptions assumées** :
-- Composant d'UI partagé : `StationListItem` (`core/ui`) reçoit des valeurs simples (nom, tags, logo, `isFavorite`, callback), pas `Station` : `core/ui` ne dépend pas du domaine.
+- Composants d'UI partagés : `ErrorWithRetry` (message déjà traduit, « Réessayer » de `core/ui`) et `StationListItem` (`core/ui`) reçoit des valeurs simples (nom, tags, logo, `isFavorite`, callback), pas `Station` : `core/ui` ne dépend pas du domaine.
 - Exemple de promotion (étape 7b) : `Station` et `FavoriteRepository` sont passés de `features/live` à `core/domain` quand Bibliothèque en a eu besoin ; l'implémentation va dans `core/infrastructure/repository`, enregistrée en `single` dans `repositoryModule`.
 - Room exige que la base connaisse toutes ses entités à la compilation : toutes les entités et tous les DAO vivent dans `core/infrastructure/database`, y compris ceux d'une seule feature. La couche `data` de la feature utilise le DAO.
 - Les couches `ui` / `domain` / `data` d'une feature sont des packages, pas des modules : rien n'empêche techniquement `ui` d'appeler `data`. La règle est tenue par la relecture de code.
@@ -342,7 +354,8 @@ class FakeSettingsRepository(initial: ThemeMode = ThemeMode.SYSTEM) : SettingsRe
 
 @Test
 fun showsStoredTheme() = runTest {
-    SettingsViewModel(FakeSettingsRepository(ThemeMode.DARK)).testWithInternalState(this) {
+    val viewModel = SettingsViewModel(FakeSettingsRepository(ThemeMode.DARK), canSendTestError = false)
+    viewModel.testWithInternalState(this) {
         runOnCreate()                                // lance le lambda onCreate du container
         expectInternalState(SettingsState(ThemeMode.DARK))
         cancelAndIgnoreRemainingItems()              // la collecte du Flow ne s'arrête jamais
@@ -351,9 +364,9 @@ fun showsStoredTheme() = runTest {
 ```
 
 **Règles** :
-- Le démarrage d'un ViewModel Orbit va dans le lambda `onCreate` de `orbitContainer(initialState) { … }`, jamais dans `init { }` : un test peut partir de `initialState` choisi et déclenche le démarrage avec `runOnCreate()`.
+- Le démarrage d'un ViewModel Orbit va dans le lambda `onCreate` de `appContainer(initialState) { … }`, jamais dans `init { }` : un test peut partir de `initialState` choisi et déclenche le démarrage avec `runOnCreate()`.
 - Fakes des interfaces de `core/domain` dans `core/testing` (fourni à toutes les features par `template.kmp.feature`) ; fake d'une interface propre à une feature dans son fichier de test.
-- Repository avec API : `HttpClient(MockEngine { respond(…) }) { installDefaults() }`, la configuration réelle de `core/infrastructure/network`.
+- Repository avec API : `HttpClient(MockEngine { respond(…) }) { installDefaults(appVersion = "1.0", logging = false) }`, la configuration réelle de `core/infrastructure/network`.
 - Graphe Koin : `KoinGraphTest` (`verify()`) dans `app/src/androidHostTest`.
 
 **Outils** : `kotlin.test`, `kotlinx-coroutines-test` (`runTest`), `orbit-test` pour les ViewModels, Turbine pour les `Flow`, `ktor-client-mock`, `koin-test`.

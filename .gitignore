@@ -54,6 +54,7 @@ iosApp/build/
 .env.*
 !.env.example
 sentry.properties
+iosApp/Configuration/Local.xcconfig
 google-services.json
 GoogleService-Info.plist
 *.p8

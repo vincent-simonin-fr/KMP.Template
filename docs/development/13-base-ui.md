@@ -156,6 +156,8 @@ Corrigé après relecture : chaque racine iOS appliquait « Système » à toute
 Voulu : sur iOS, une barre du haut native (bouton Liquid Glass) ; sur Android, la barre Material ; décrite une seule fois. Les écrans ne dessinent plus de barre : `app` décrit celle de chaque écran (`topBarFor`), comme il décide déjà de la navigation. Android la dessine (`AppTopBar`) ; iOS la reçoit (`onTopBarChange`) et la confie à UIKit. La pile reste en Kotlin (Navigation 3) : le `UINavigationController` ne contient qu'un seul contrôleur et sert uniquement à afficher la barre.
 Équivalent .NET : en WPF, une barre de commandes dans la fenêtre principale, liée à la vue courante, plutôt qu'une barre dans chaque vue.
 
+Depuis l'audit du 5 décembre 2026 : un écran empilé que `topBarFor` ne décrit pas reçoit une barre avec le seul bouton retour (sinon aucun retour visible) ; une racine d'onglet sans cas reste sans barre (`TopBarTest.pushedScreenWithoutOwnBarGetsBack`). Les icônes de la barre iOS sont déduites du nom de l'onglet (`HOME` → `ic_home`, plus de `switch` dans `AppTabView.swift`), et `TabIconsTest` vérifie celles de chaque `AppTab`.
+
 Vérifié à l'écran (simulateur iPhone 17, iOS 27.2, clair et sombre) : engrenage Liquid Glass en haut à droite d'Accueil, contenu dessous ; Réglages avec titre centré et bouton retour ; Direct sans barre vide, liste visible. Sur l'émulateur Android (Pixel 9 Pro) : Accueil → engrenage → Réglages → Retour, même rendu qu'avant (barre Material). Non vérifié : le rendu d'iOS 18.2 à 26.0 (barre classique, sans Liquid Glass).
 
 ### Icônes de la barre iOS

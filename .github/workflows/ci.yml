@@ -102,6 +102,13 @@ jobs:
         run: ./gradlew iosSimulatorArm64Test
       - name: Framework iOS
         run: ./gradlew :app:linkDebugFrameworkIosSimulatorArm64
+      # Configuration Release (branche #else d'iOSApp.swift, framework Kotlin optimisé, édition des liens) :
+      # sinon une release cassée n'apparaît qu'à l'archive pour l'App Store. Sans signature ni simulateur précis ;
+      # la phase d'envoi des dSYM à Sentry s'efface sans jeton.
+      - name: App Xcode en Release
+        run: |
+          xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
       # App Xcode complète (barre d'onglets UIKit) et tests XCUITest (cible iosAppUITests, schéma partagé iosApp),
       # sur un iPhone de format standard (« iPhone 17 »…) du runner : les noms changent avec les images macOS,
       # et sur les grands formats la barre d'onglets n'est pas en bas

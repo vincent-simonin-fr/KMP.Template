@@ -63,4 +63,19 @@ class TopBarTest {
             assertNull(barOf(it), "$it")
         }
     }
+
+    // Écran empilé que topBarFor ne décrit pas (futur détail d'une station) : bouton retour par défaut,
+    // sinon il ne resterait que le geste depuis le bord sur iOS, et rien de visible sur Android.
+    @Test
+    fun pushedScreenWithoutOwnBarGetsBack() {
+        navigator.navigate(DetailRoute)
+        val bar = assertNotNull(barOf(DetailRoute))
+        assertNull(bar.title)
+        assertNull(bar.settings)
+
+        bar.back!!.onClick()
+        assertEquals(listOf<NavKey>(HomeRoute), homeStack())
+    }
+
+    private data object DetailRoute : NavKey
 }

@@ -34,7 +34,9 @@ class MainActivity : ComponentActivity() {
         })
         // Android 12+ : sans ce rappel, l'écran système sort en fondu et laisse voir du noir. Le retirer d'un coup
         // passe sans raccord visible au splash animé, dont la première image est identique (doc « SplashScreen »).
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setOnExitAnimationListener { it.remove() }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setOnExitAnimationListener { it.remove() }
+        }
 
         // La racine de setContent empile ses enfants dans l'ordre : le splash est dessiné par-dessus l'app.
         setContent {

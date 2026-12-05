@@ -1,17 +1,16 @@
 package com.example.kmptemplate.features.live.ui
 
 import androidx.lifecycle.ViewModel
-import com.example.kmptemplate.core.common.uncaughtExceptionHandler
+import com.example.kmptemplate.core.common.appContainer
 import com.example.kmptemplate.core.domain.FavoriteRepository
 import com.example.kmptemplate.core.domain.Station
+import com.example.kmptemplate.core.infrastructure.network.isExpectedNetworkFailure
 import com.example.kmptemplate.features.live.domain.StationRepository
-import io.ktor.client.plugins.ResponseException
-import io.ktor.serialization.ContentConvertException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.io.IOException
 import org.orbitmvi.orbit.OrbitContainerHost
-import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class LiveViewModel(
     private val repository: StationRepository,
@@ -19,12 +18,11 @@ class LiveViewModel(
 ) : ViewModel(),
     OrbitContainerHost<LiveState, LiveState, Nothing> {
 
-    // onCreate plutôt que init : lancé au premier accès au container, et seulement à la demande en test (runOnCreate).
-    override val container = orbitContainer<LiveState, Nothing>(
-        LiveState.Loading,
-        buildSettings = { exceptionHandler = uncaughtExceptionHandler }
-    ) {
-        observe()
+    // Lecture de la base en cours : null ou terminée après une erreur, relancée par retry().
+    private var observation: Job? = null
+
+    override val container = appContainer<LiveState, Nothing>(LiveState.Loading) {
+        observation = observe()
         load()
     }
 
@@ -32,6 +30,11 @@ class LiveViewModel(
     private fun observe() = intent {
         combine(repository.observeStations(), favorites.observeFavorites()) { stations, favs ->
             stations to favs.map { it.id }.toSet()
+        }.catch {
+            // Lecture SQLite impossible : la liste ne suivrait plus la base. « Réessayer », et l'erreur part
+            // vers uncaughtExceptionHandler (Sentry) : c'est un défaut, pas un aléa du réseau.
+            reduce { LiveState.Error }
+            throw it
         }.collect { (stations, favoriteIds) ->
             // Base vide au premier lancement : on reste sur Loading en attendant le réseau.
             if (stations.isNotEmpty()) reduce { LiveState.Content(stations, favoriteIds) }
@@ -44,9 +47,16 @@ class LiveViewModel(
         // Pas de reduce : l'écriture dans favorites fait réémettre observe().
     }
 
+    // « Réessayer » : chargement visible, relecture de la base si elle s'est arrêtée sur une erreur, puis réseau.
+    // Loading posé ici, avant les deux : une erreur de l'un ne peut pas être effacée par l'autre.
+    fun retry() = intent {
+        reduce { LiveState.Loading }
+        if (observation?.isActive != true) observation = observe()
+        load()
+    }
+
     // Remplit la base depuis le réseau ; en cas de succès, observe() met l'écran à jour.
     fun load() = intent {
-        if (state is LiveState.Error) reduce { LiveState.Loading } // « Réessayer »
         val failure = try {
             repository.refresh()
             null
@@ -58,11 +68,7 @@ class LiveViewModel(
         // Quelle que soit l'erreur, l'écran propose « Réessayer » plutôt que de rester sur le chargement ;
         // hors ligne avec un cache, on garde la dernière liste.
         if (state !is LiveState.Content) reduce { LiveState.Error }
-        // Attendues : réseau absent, délai dépassé ou réponse vide (IOException), HTTP 4xx / 5xx, JSON illisible.
-        // Toute autre est un défaut à connaître : relancée vers uncaughtExceptionHandler (Sentry).
-        val expected = failure is IOException ||
-            failure is ResponseException ||
-            failure is ContentConvertException
-        if (!expected) throw failure
+        // Erreur imprévue : un défaut à connaître, relancé vers uncaughtExceptionHandler (Sentry).
+        if (!failure.isExpectedNetworkFailure()) throw failure
     }
 }

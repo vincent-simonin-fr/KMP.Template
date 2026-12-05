@@ -74,8 +74,10 @@ fun SettingsContent(
                 }
             }
         }
-        OutlinedButton(onClick = onSendTestError, modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.send_test_error))
+        if (state.canSendTestError) {
+            OutlinedButton(onClick = onSendTestError, modifier = Modifier.padding(16.dp)) {
+                Text(stringResource(Res.string.send_test_error))
+            }
         }
     }
 }
@@ -91,7 +93,7 @@ private val ThemeMode.label: StringResource
 @Composable
 private fun SettingsContentPreview() {
     SettingsContent(
-        SettingsState(ThemeMode.DARK),
+        SettingsState(ThemeMode.DARK, canSendTestError = true),
         onThemeSelect = {},
         onSendTestError = {}
     )

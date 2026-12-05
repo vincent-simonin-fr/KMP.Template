@@ -1,19 +1,19 @@
 package com.example.kmptemplate.features.settings.ui
 
 import androidx.lifecycle.ViewModel
-import com.example.kmptemplate.core.common.uncaughtExceptionHandler
+import com.example.kmptemplate.core.common.appContainer
 import com.example.kmptemplate.core.domain.SettingsRepository
 import com.example.kmptemplate.core.domain.ThemeMode
 import org.orbitmvi.orbit.OrbitContainerHost
-import org.orbitmvi.orbit.viewmodel.orbitContainer
 
-class SettingsViewModel(private val settings: SettingsRepository) :
+// canSendTestError : build de debug seulement (settingsModule(isDebug)). En release, un utilisateur enverrait
+// une erreur dans l'environnement production à chaque appui (quota, alertes).
+class SettingsViewModel(private val settings: SettingsRepository, canSendTestError: Boolean) :
     ViewModel(),
     OrbitContainerHost<SettingsState, SettingsState, Nothing> {
 
-    override val container = orbitContainer<SettingsState, Nothing>(
-        SettingsState(),
-        buildSettings = { exceptionHandler = uncaughtExceptionHandler }
+    override val container = appContainer<SettingsState, Nothing>(
+        SettingsState(canSendTestError = canSendTestError)
     ) {
         settings.themeMode.collect { reduce { state.copy(themeMode = it) } }
     }

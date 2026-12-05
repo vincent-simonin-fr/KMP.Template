@@ -42,5 +42,10 @@ internal fun topBarFor(key: NavKey, navigator: Navigator, back: String, settings
             settings = null
         )
 
-        else -> null
+        // Écran empilé sans barre propre : retour seul, sinon aucun retour visible. Racine d'onglet : pas de barre.
+        else -> if (navigator.state.backStacks.getValue(navigator.state.currentTab).size > 1) {
+            TopBar(title = null, back = BarButton(back, navigator::goBack), settings = null)
+        } else {
+            null
+        }
     }

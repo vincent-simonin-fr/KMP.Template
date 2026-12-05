@@ -21,7 +21,8 @@ class KoinGraphTest {
                 Context::class, // fourni par Koin Android au lancement
                 // verify() lit le constructeur de HttpClient, pas notre lambda : moteur et config sont créés par Ktor.
                 HttpClientEngine::class,
-                HttpClientConfig::class
+                HttpClientConfig::class,
+                Boolean::class // isDebug, passé aux modules en paramètre (SettingsViewModel)
             )
         )
     }

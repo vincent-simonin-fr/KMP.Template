@@ -14,10 +14,8 @@ class KMPTemplateApplication : Application() {
         super.onCreate()
         val info = packageManager.getPackageInfo(packageName, 0)
         val isDebug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        initializeSentry(
-            isDebug = isDebug,
-            release = "$packageName@${info.versionName}+${PackageInfoCompat.getLongVersionCode(info)}"
-        )
+        val build = PackageInfoCompat.getLongVersionCode(info)
+        initializeSentry(isDebug = isDebug, release = "$packageName@${info.versionName}+$build")
         initKoin(isDebug, appVersion = info.versionName.orEmpty()) {
             androidContext(this@KMPTemplateApplication)
             androidLogger()

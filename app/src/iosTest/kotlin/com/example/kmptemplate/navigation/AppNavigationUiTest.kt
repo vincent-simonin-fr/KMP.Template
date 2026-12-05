@@ -44,7 +44,7 @@ class AppNavigationUiTest {
         startKoin {
             modules(
                 homeModule,
-                settingsModule,
+                settingsModule(isDebug = false),
                 libraryModule,
                 module {
                     single<SettingsRepository> { FakeSettingsRepository() }

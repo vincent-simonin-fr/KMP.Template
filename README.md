@@ -6,7 +6,7 @@ Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **C
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
 
 > Le dépôt est construit pas à pas : chaque étape est documentée dans [`docs/`](docs/README.md).
-> Étapes terminées : **0** à **11** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore, tests, qualité, Sentry). Prochaine étape : **12 — publication** ; la CI (début de l'étape 12) est déjà en place.
+> Étapes terminées : **0** à **11** et **13** (environnement, architecture, expect/actual, Compose, UDF + Orbit, Navigation 3, Koin, Ktor, Room, DataStore, tests, qualité, Sentry, base UI). Étape en cours : **12 — publication** : CI, signature Android, Sentry en release, logo, fiches des stores et splash faits ; reste la publication, à la création des comptes Google Play et Apple Developer.
 
 ## Stack
 
@@ -14,7 +14,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 |---|---|
 | Langage / partage | Kotlin 2.4, Kotlin Multiplatform |
 | UI | Compose Multiplatform 1.13, thème Material 3 généré par MaterialKolor, police Plus Jakarta Sans, splash Lottie (Compottie) |
-| Build | Gradle 9.6 (wrapper), Android Gradle Plugin 9.1, version catalog (`gradle/libs.versions.toml`) |
+| Build | Gradle 9.6 (wrapper), Android Gradle Plugin 9.5, version catalog (`gradle/libs.versions.toml`) |
 | Architecture UI | UDF, état d'écran unique, AndroidX ViewModel, Orbit MVI |
 | Navigation | Navigation 3 |
 | Asynchrone | Coroutines, Flow |
@@ -27,7 +27,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Crashs | Sentry |
 | CI/CD | GitHub Actions ou Codemagic, Fastlane |
 
-Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), MaterialKolor (5.0.1), Compottie (2.4.0), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé) , les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test, Compose UI test) et Detekt (2.0.0-alpha.7, avec ktlint et compose-rules 0.6.10) sont installés pour l'instant ; le reste arrive au fil des étapes.
+Versions installées : Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), MaterialKolor (5.0.1), Compottie (2.4.0), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé), Sentry (plugin KMP 0.30.0), les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test, room3-testing, Compose UI test) et Detekt (2.0.0-alpha.7, avec ktlint et compose-rules 0.6.10). Fastlane ne sert pour l'instant qu'aux fiches des stores (`fastlane/metadata`).
 
 ## Plateformes
 
@@ -71,7 +71,7 @@ xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'pl
 
 Le hook `.githooks/pre-commit` refuse un commit si Detekt trouve un écart, ou si un fichier Kotlin n'est indexé qu'en partie (Detekt lit le disque, pas l'index). Il est activé par le premier build Android ; à la main : `git config core.hooksPath .githooks`.
 Pour formater à l'enregistrement dans Android Studio : Settings → Tools → Actions on Save → **Reformat code** et **Optimize imports** (règles lues dans `.editorconfig`).
-Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur émulateur Android (Linux), tests sur simulateur iOS, framework iOS, app Xcode et ses tests d'interface sur macOS.
+Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur émulateur Android (Linux), tests sur simulateur iOS, framework iOS, app Xcode en Release, app Xcode et ses tests d'interface sur macOS. Renovate fige chaque action GitHub sur un commit précis (`helpers:pinGitHubActionDigests`).
 
 ## Structure
 
@@ -127,7 +127,7 @@ Détail et règles de dépendance : [patterns.md](docs/development/patterns.md),
    - les dossiers de package sous `*/src/*/kotlin/` (modules `app`, `core/*`, `features/*`) et `androidApp/src/main/kotlin/`, et les déclarations `package`
    - les imports `kmptemplate.*.generated.resources` (dérivés de `rootProject.name`)
    - `androidApp/src/main/res/values/strings.xml` : `app_name`
-   - `iosApp/Configuration/Config.xcconfig` : `PRODUCT_NAME`, `PRODUCT_BUNDLE_IDENTIFIER`, `TEAM_ID`
+   - `iosApp/Configuration/Config.xcconfig` : `PRODUCT_NAME`, `PRODUCT_BUNDLE_IDENTIFIER` (l'identifiant d'équipe va dans `Local.xcconfig`, voir ci-dessous)
    - `iosApp/iosApp.xcodeproj/project.pbxproj` : `PRODUCT_BUNDLE_IDENTIFIER` de la cible `iosAppUITests` (`….uitests`)
    - `core/infrastructure/monitoring/build.gradle.kts` : `packageName` de BuildKonfig
    - `branding/screenshots.sh` : `app_id` ; `fastlane/metadata/*/name.txt` et `title.txt` : nom affiché dans les stores
@@ -148,6 +148,7 @@ Ces fichiers sont ignorés par Git et doivent être créés sur chaque poste ou 
 | `local.properties` | Chemin du SDK Android (créé automatiquement par Android Studio) ; DSN Sentry (`sentry.dsn=…`, facultatif : sans lui Sentry est désactivé) |
 | `keystore.properties`, `*.jks` | Signature des builds Android de release (clé dans `~/.android/keystores/`, voir [12 — CI/CD](docs/development/12-ci-cd.md)) |
 | `sentry.properties` | Jeton d'authentification Sentry (`auth.token=…`), organisation (`defaults.org=…`) et projet (`defaults.project=…`) : envoi du mapping R8 et des dSYM ; sans jeton, rien n'est envoyé |
+| `iosApp/Configuration/Local.xcconfig` | Identifiant d'équipe Apple (`TEAM_ID=…`), nécessaire pour lancer l'app sur un iPhone ; inclus par `Config.xcconfig`, facultatif sur simulateur |
 | `.env` | Variables locales (clés d'API, URL de backend) ; versionner un `.env.example` sans secret |
 | `google-services.json`, `GoogleService-Info.plist` | Configuration Firebase, si utilisé |
 | `*.p8`, `*.p12`, `*.mobileprovision` | Certificats et profils de signature iOS |

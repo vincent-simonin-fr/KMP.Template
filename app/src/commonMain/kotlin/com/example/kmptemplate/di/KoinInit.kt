@@ -20,7 +20,7 @@ internal fun appModules(isDebug: Boolean, appVersion: String) = listOf(
     homeModule,
     liveModule,
     libraryModule,
-    settingsModule
+    settingsModule(isDebug)
 )
 
 // Modèle Koin KMP (doc « Starting Koin ») : démarré une seule fois au lancement par chaque plateforme,

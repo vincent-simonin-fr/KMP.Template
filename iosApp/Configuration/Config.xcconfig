@@ -1,3 +1,4 @@
+// Identifiant d'équipe Apple : dans Local.xcconfig (ignoré par Git), jamais ici : TEAM_ID=XXXXXXXXXX
 TEAM_ID=
 
 PRODUCT_NAME=KMPTemplate
@@ -5,3 +6,6 @@ PRODUCT_BUNDLE_IDENTIFIER=com.example.kmptemplate
 
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0
+
+// En dernier : ses valeurs remplacent celles du dessus. « ? » : fichier facultatif (CI, nouveau poste).
+#include? "Local.xcconfig"

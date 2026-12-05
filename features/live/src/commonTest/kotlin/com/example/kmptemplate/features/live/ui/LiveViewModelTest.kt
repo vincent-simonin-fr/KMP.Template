@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import org.orbitmvi.orbit.test.testWithInternalState
@@ -57,9 +58,10 @@ class LiveViewModelTest {
     fun retryGoesThroughLoading() = runTest {
         LiveViewModel(FakeStations(failure = offline), FakeFavoriteRepository())
             .testWithInternalState(this, initialState = LiveState.Error) {
-                containerHost.load().join()
+                containerHost.retry()
                 expectInternalState(LiveState.Loading)
                 expectInternalState(LiveState.Error)
+                cancelAndIgnoreRemainingItems() // observe() relancée suit la base sans fin
             }
     }
 
@@ -97,13 +99,32 @@ class LiveViewModelTest {
             }
     }
 
+    // Erreur SQLite : l'observation s'arrête. « Réessayer » doit la relancer, pas seulement le réseau.
+    @Test
+    fun databaseReadErrorShowsErrorThenRetryReadsAgain() = runTest {
+        val stations = FakeStations(cache = listOf(station))
+        stations.readFailure = IllegalStateException("SQLite")
+        LiveViewModel(stations, FakeFavoriteRepository()).testWithInternalState(this) {
+            runOnCreate()
+            expectInternalState(LiveState.Error)
+
+            stations.readFailure = null
+            containerHost.retry()
+            expectInternalState(LiveState.Loading)
+            expectInternalState(LiveState.Content(listOf(station)))
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
     // StationRepository appartient à la feature : son fake reste ici, pas dans core/testing.
     private class FakeStations(
         cache: List<Station> = emptyList(),
         private val failure: Exception? = null
     ) : StationRepository {
         private val stations = MutableStateFlow(cache)
-        override fun observeStations(): Flow<List<Station>> = stations
+        var readFailure: Throwable? = null
+        override fun observeStations(): Flow<List<Station>> =
+            stations.onStart { readFailure?.let { throw it } }
         override suspend fun refresh() {
             failure?.let { throw it }
         }

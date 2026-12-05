@@ -75,17 +75,10 @@ struct AppTabView: UIViewControllerRepresentable {
         return image
     }
 
+    // Icône déduite du nom de l'onglet (HOME -> ic_home) : un nouvel AppTab n'a rien à ajouter ici. Sa présence
+    // dans Assets.xcassets est vérifiée par TabIconsTest pour chaque AppTab.
     private func icon(_ tab: AppTab) -> String {
-        switch tab {
-        case .home: return "ic_home"
-        case .music: return "ic_music"
-        case .live: return "ic_live"
-        case .library: return "ic_library"
-        default:
-            // Nouvel AppTab Kotlin : ajouter son icône ici et dans Assets.xcassets. Arrêt en Debug (tests compris).
-            assertionFailure("Icône manquante pour l'onglet \(tab)")
-            return "ic_home"
-        }
+        "ic_\(tab.name.lowercased())"
     }
 }
 

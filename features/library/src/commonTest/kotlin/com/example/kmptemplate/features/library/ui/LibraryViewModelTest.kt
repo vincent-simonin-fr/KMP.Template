@@ -15,8 +15,25 @@ class LibraryViewModelTest {
     fun showsStoredFavorites() = runTest {
         LibraryViewModel(FakeFavoriteRepository(listOf(station))).testWithInternalState(this) {
             runOnCreate()
-            expectInternalState(LibraryState(favorites = listOf(station)))
+            expectInternalState(LibraryState.Content(listOf(station)))
             cancelAndIgnoreRemainingItems() // la collecte des favoris ne s'arrête jamais
+        }
+    }
+
+    // Erreur SQLite : « Réessayer » plutôt qu'un écran vide sans fin ; l'erreur part aussi vers Sentry.
+    @Test
+    fun readErrorShowsErrorThenRetryReadsAgain() = runTest {
+        val favorites = FakeFavoriteRepository(listOf(station))
+        favorites.readFailure = IllegalStateException("SQLite")
+        LibraryViewModel(favorites).testWithInternalState(this) {
+            runOnCreate()
+            expectInternalState(LibraryState.Error)
+
+            favorites.readFailure = null
+            containerHost.retry()
+            expectInternalState(LibraryState.Loading)
+            expectInternalState(LibraryState.Content(listOf(station)))
+            cancelAndIgnoreRemainingItems()
         }
     }
 
