@@ -70,13 +70,15 @@ kotlin {
     }
 }
 
-// LaunchScreenColorTest et TabIconsTest lisent des fichiers hors du module (projet Xcode, icônes de
-// core/ui) : les déclarer en entrées (doc Gradle « Incremental build », API runtime), sinon le test
-// reste « à jour » quand ils changent.
+// LaunchScreenColorTest, TabIconsTest et StoreAssetsTest lisent des fichiers hors du module (projet
+// Xcode, icônes de core/ui, ressources Android, fiches des stores) : les déclarer en entrées (doc
+// Gradle « Incremental build », API runtime), sinon le test reste « à jour » quand ils changent.
 tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
     inputs.files(
         rootProject.file("iosApp/iosApp/Info.plist"),
         rootProject.file("iosApp/iosApp/Assets.xcassets"),
-        rootProject.file("core/ui/src/commonMain/composeResources/drawable")
+        rootProject.file("core/ui/src/commonMain/composeResources/drawable"),
+        rootProject.file("androidApp/src/main/res"),
+        rootProject.file("fastlane")
     ).withPropertyName("outsideModuleFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }

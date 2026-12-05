@@ -77,6 +77,8 @@ Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/
 
 ```
 androidApp/              Lanceur Android : MainActivity, manifeste, icônes
+branding/                Logo (logo.svg) et scripts qui en tirent les icônes et images des stores, et prennent les captures
+fastlane/                Fiches Google Play et App Store (textes, images, captures) au format Fastlane, sans Fastlane installé
 iosApp/                  Lanceur iOS : projet Xcode (barre d'onglets native UIKit, un écran Compose par onglet) qui embarque le framework Kotlin « ComposeApp » ; tests d'interface dans iosAppUITests/
 app/                     Assemblage (composition root) : App(), navigation (onglets, piles, route → écran), Koin ; exporté vers iOS
 core/                    Ce qui est partagé par au moins 2 features, organisé par couches

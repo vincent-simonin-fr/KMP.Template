@@ -1,0 +1,8 @@
+KMPTemplate rassemble les radios françaises dans une application simple.
+
+• Directs : la liste des stations françaises, avec leur logo et leurs thèmes.
+• Bibliothèque : vos stations favorites, ajoutées d'un geste.
+• Hors ligne : la dernière liste reçue reste consultable sans réseau.
+• Thème clair, sombre ou celui du système.
+
+Les stations proviennent de l'annuaire libre Radio Browser.

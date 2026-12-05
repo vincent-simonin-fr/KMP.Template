@@ -63,7 +63,11 @@ GoogleService-Info.plist
 # --- Fastlane ---
 fastlane/report.xml
 fastlane/Preview.html
-fastlane/screenshots/
+# Captures prises par branding/screenshots.sh : régénérables, seul le dossier est versionné (.gitkeep)
+fastlane/screenshots/fr-FR/*
+!fastlane/screenshots/fr-FR/.gitkeep
+fastlane/metadata/android/fr-FR/images/phoneScreenshots/*
+!fastlane/metadata/android/fr-FR/images/phoneScreenshots/.gitkeep
 fastlane/test_output/
 fastlane/README.md
 

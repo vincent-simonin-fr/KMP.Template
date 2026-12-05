@@ -81,6 +81,40 @@ final class AppTabUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Clicked 0 times"].waitForExistence(timeout: 5))
     }
 
+    // Captures des fiches App Store, lancé seulement par branding/screenshots.sh (STORE_SCREENSHOTS=1, transmis
+    // par xcodebuild via TEST_RUNNER_STORE_SCREENSHOTS) : sauté en CI. Le script extrait les pièces jointes.
+    func testStoreScreenshots() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["STORE_SCREENSHOTS"] == "1", "branding/screenshots.sh")
+        app.tabBars.buttons["Directs"].tap()
+        for _ in 0..<2 { // les deux premières stations : la suivante prend la place de « Ajouter » touchée
+            let add = app.buttons["Ajouter aux favoris"].firstMatch
+            XCTAssertTrue(add.waitForExistence(timeout: 30))
+            add.tap()
+        }
+        snapshot("1_directs")
+        app.tabBars.buttons["Bibliothèque"].tap()
+        XCTAssertTrue(app.buttons["Retirer des favoris"].waitForExistence(timeout: 5))
+        snapshot("2_bibliotheque")
+        app.tabBars.buttons["Accueil"].tap()
+        openSettings()
+        snapshot("4_reglages")
+        app.tabBars.buttons["Recherche"].tap()
+        let field = app.searchFields["Rechercher une station"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("France")
+        XCTAssertTrue(app.staticTexts["Aucun résultat pour « France »"].waitForExistence(timeout: 5))
+        snapshot("3_recherche")
+    }
+
+    private func snapshot(_ name: String) {
+        sleep(1) // fin des animations (sélection d'onglet, cœur)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
     private func openSettings() {
         // Bouton de la barre de navigation native, pas un bouton dessiné par Compose.
         let settings = app.navigationBars.buttons["Réglages"]

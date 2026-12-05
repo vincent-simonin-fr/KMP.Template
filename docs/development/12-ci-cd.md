@@ -70,6 +70,21 @@ Jeton (une fois) : sur sentry.io, *Settings → Developer Settings → Organizat
 auth.token=sntrys_…
 ```
 
+### 12d — Logo, icônes et fiches des stores
+
+Conception : [`docs/specs/2026-12-05-logo-stores-design.md`](../specs/2026-12-05-logo-stores-design.md).
+
+| Fichier | Rôle |
+|---|---|
+| `branding/logo.svg` | Source unique : carré `#0a0a0a`, anneau `#E0218A` (`Brand.seedColor`), calqué sur SAAS.Template. La ligne `id="background"` est le fond, le reste la marque |
+| `branding/generate.sh` | ImageMagick 7 : icône iOS claire (opaque), sombre (transparente) et teintée (niveaux de gris) ; Android adaptative (couleur de fond + premier plan PNG 108 dp, aussi utilisé comme calque monochrome) et classiques 48 dp (API 24-25, carrée et ronde) ; Play : icône 512, bannière 1024 × 500 |
+| `branding/screenshots.sh` | Captures thème clair, barre d'état figée : Android par `adb` (éléments trouvés dans l'arbre d'accessibilité par `uiautomator dump`) sur l'AVD `Pixel_9_Pro` ; iOS par le test `testStoreScreenshots` (sauté sans `STORE_SCREENSHOTS=1`, donc en CI), pièces jointes extraites par `xcresulttool` |
+| `fastlane/metadata/android/fr-FR/` | Fiche Play au format `supply` : `title`, `short_description`, `full_description`, `images/` |
+| `fastlane/metadata/fr-FR/`, `fastlane/screenshots/fr-FR/` | Fiche App Store au format `deliver` : `name`, `subtitle`, `keywords`, `description`, `privacy_url` (vide) ; captures |
+| `StoreAssetsTest` (`app/src/androidHostTest`) | Tailles, absence de transparence, nombre de captures (si présentes) et longueurs des textes exigés par les stores |
+
+Changer de logo : remplacer `logo.svg` (garder la ligne `id="background"`), lancer `branding/generate.sh`, puis `./gradlew :app:testAndroidHostTest`. Changer les écrans : `branding/screenshots.sh [android|ios]`. Les icônes et images produites sont commitées ; les captures ne le sont pas (régénérables, seul leur dossier est gardé par un `.gitkeep`), donc la CI ne vérifie que les icônes. La CI ne régénère rien (il faudrait ImageMagick sur les runners, et son rendu SVG change d'une version à l'autre).
+
 ## À retenir
 
 - Le JDK installé par la CI doit correspondre à `gradle/gradle-daemon-jvm.properties` (fournisseur **et** version), sinon Gradle télécharge un second JDK à chaque exécution.
@@ -82,6 +97,10 @@ auth.token=sntrys_…
 - `release` relie une erreur à une version : Sentry indique dans quelle version elle est apparue, et associe le bon mapping ou les bons dSYM.
 - Le mapping R8 est rattaché au build par un identifiant (`assets/sentry-debug-meta.properties` dans l'APK) ; les dSYM, par l'UUID de chaque binaire (`dwarfdump --uuid`). Un mapping ou un dSYM d'un autre build ne sert à rien.
 - Le code Kotlin d'iOS est lié dans l'app (framework statique) : ses symboles sont dans le dSYM de l'app (`KMPTemplate.debug.dylib` en Debug).
+- Icône adaptative Android : calque de 108 dp dont seuls les 66 dp centraux sont sûrs (le masque du fabricant rogne le reste) ; la marque doit mesurer entre 48 et 66 dp. Le calque `monochrome` (icônes thématiques, Android 13+) n'utilise que la transparence, d'où le premier plan réutilisé.
+- iOS et Google Play arrondissent eux-mêmes les coins : les icônes envoyées sont carrées. L'icône App Store ne doit pas être transparente ; la variante sombre doit l'être (le système pose son fond) et la teintée être en niveaux de gris.
+- App Store Connect n'exige plus qu'un jeu de captures iPhone : « Dynamic Island (medium display) » (iPhone 17, 1206 × 2622) ; les autres tailles en sont déduites. Les deux stores refusent le canal alpha dans les captures.
+- `TEST_RUNNER_<NOM>` dans l'environnement de `xcodebuild` arrive dans le test sous le nom `<NOM>` : c'est ainsi qu'un test se déclenche seulement depuis un script.
 - `permissions: contents: read` : le jeton du workflow ne peut que lire le dépôt (principe du moindre privilège).
 - Renovate fusionne seul (automerge) seulement si les vérifications passent : il faut rendre les deux jobs **obligatoires** dans la protection de `main` (Settings → Branches), et activer **Allow auto-merge** (Settings → General).
 
@@ -98,4 +117,6 @@ auth.token=sntrys_…
 - [x] Jeton Sentry créé ; release Android signée : erreur `KMP-TEMPLATE-5` avec `release` et `environment = production`, pile d'appels lisible malgré R8 (`SettingsViewModel.kt:25`)
 - [x] dSYM iOS envoyés par la phase Xcode (6 fichiers)
 - [x] Erreur iOS lisible (`KMP-TEMPLATE-6` : `SettingsViewModel$sendTestError$1.invoke` au lieu d'adresses `0x…`)
+- [x] 12d : logo, icônes Android et iOS, images et textes des fiches, captures (`branding/`, `fastlane/`)
+- [ ] Politique de confidentialité (URL) et URL de support, à la création des comptes
 - [ ] Secrets `SENTRY_DSN` et `SENTRY_AUTH_TOKEN` dans GitHub Actions, quand la CI construira des releases
