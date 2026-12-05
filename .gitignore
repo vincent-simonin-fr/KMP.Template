@@ -78,3 +78,5 @@ fastlane/README.md
 # Cache de compilation SwiftPM (des milliers de fichiers). Ici et non dans .swiftpm-locks/default/.gitignore :
 # ce fichier-là est réécrit par le plugin Kotlin.
 .swiftpm-locks/default/swiftImport/.build/
+
+.playwright-mcp/

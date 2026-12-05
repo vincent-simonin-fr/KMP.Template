@@ -61,6 +61,7 @@ android() {
     demo notifications -e visible false
 
     a shell am start -W -n "$app_id/.MainActivity" >/dev/null
+    sleep 2 # splash animé (durée fixe 1,2 s) : il bloque les touches tant qu'il est là
     mkdir -p "$out" && rm -f "$out"/*.png # garde .gitkeep
     tap text Directs
     tap content-desc "Ajouter aux favoris"

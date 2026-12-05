@@ -13,7 +13,7 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Domaine | Choix |
 |---|---|
 | Langage / partage | Kotlin 2.4, Kotlin Multiplatform |
-| UI | Compose Multiplatform 1.12, thème Material 3 généré par MaterialKolor, police Plus Jakarta Sans |
+| UI | Compose Multiplatform 1.13, thème Material 3 généré par MaterialKolor, police Plus Jakarta Sans, splash Lottie (Compottie) |
 | Build | Gradle 9.6 (wrapper), Android Gradle Plugin 9.1, version catalog (`gradle/libs.versions.toml`) |
 | Architecture UI | UDF, état d'écran unique, AndroidX ViewModel, Orbit MVI |
 | Navigation | Navigation 3 |
@@ -27,13 +27,13 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 | Crashs | Sentry |
 | CI/CD | GitHub Actions ou Codemagic, Fastlane |
 
-Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), MaterialKolor (5.0.1), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé) , les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test, Compose UI test) et Detekt (2.0.0-alpha.7, avec ktlint et compose-rules 0.6.10) sont installés pour l'instant ; le reste arrive au fil des étapes.
+Seuls Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), MaterialKolor (5.0.1), Compottie (2.4.0), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé) , les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test, Compose UI test) et Detekt (2.0.0-alpha.7, avec ktlint et compose-rules 0.6.10) sont installés pour l'instant ; le reste arrive au fil des étapes.
 
 ## Plateformes
 
 | | Minimum | Cible |
 |---|---|---|
-| Android | API 24 (`minSdk`) | API 37 (`targetSdk`, `compileSdk`) |
+| Android | API 24 (`minSdk`) | API 37 (`targetSdk`), 37.1 (`compileSdk`, exigé par Compose 1.13) |
 | iOS | 18.2 | — |
 
 ## Prérequis

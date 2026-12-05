@@ -77,13 +77,29 @@ Conception : [`docs/specs/2026-12-05-logo-stores-design.md`](../specs/2026-12-05
 | Fichier | Rôle |
 |---|---|
 | `branding/logo.svg` | Source unique : carré `#0a0a0a`, anneau `#E0218A` (`Brand.seedColor`), calqué sur SAAS.Template. La ligne `id="background"` est le fond, le reste la marque |
-| `branding/generate.sh` | ImageMagick 7 : icône iOS claire (opaque), sombre (transparente) et teintée (niveaux de gris) ; Android adaptative (couleur de fond + premier plan PNG 108 dp, aussi utilisé comme calque monochrome) et classiques 48 dp (API 24-25, carrée et ronde) ; Play : icône 512, bannière 1024 × 500 |
+| `branding/generate.sh` | ImageMagick 7 : icône iOS claire (opaque), sombre (transparente) et teintée (niveaux de gris), image de l'écran de lancement ; Android adaptative (couleur de fond + premier plan PNG 108 dp, aussi utilisé comme calque monochrome) et classiques 48 dp (API 24-25, carrée et ronde) ; Play : icône 512, bannière 1024 × 500 |
 | `branding/screenshots.sh` | Captures thème clair, barre d'état figée : Android par `adb` (éléments trouvés dans l'arbre d'accessibilité par `uiautomator dump`) sur l'AVD `Pixel_9_Pro` ; iOS par le test `testStoreScreenshots` (sauté sans `STORE_SCREENSHOTS=1`, donc en CI), pièces jointes extraites par `xcresulttool` |
 | `fastlane/metadata/android/fr-FR/` | Fiche Play au format `supply` : `title`, `short_description`, `full_description`, `images/` |
 | `fastlane/metadata/fr-FR/`, `fastlane/screenshots/fr-FR/` | Fiche App Store au format `deliver` : `name`, `subtitle`, `keywords`, `description`, `privacy_url` (vide) ; captures |
 | `StoreAssetsTest` (`app/src/androidHostTest`) | Tailles, absence de transparence, nombre de captures (si présentes) et longueurs des textes exigés par les stores |
 
 Changer de logo : remplacer `logo.svg` (garder la ligne `id="background"`), lancer `branding/generate.sh`, puis `./gradlew :app:testAndroidHostTest`. Changer les écrans : `branding/screenshots.sh [android|ios]`. Les icônes et images produites sont commitées ; les captures ne le sont pas (régénérables, seul leur dossier est gardé par un `.gitkeep`), donc la CI ne vérifie que les icônes. La CI ne régénère rien (il faudrait ImageMagick sur les runners, et son rendu SVG change d'une version à l'autre).
+
+### 12e — Splash animé (Lottie)
+
+Conception : [`docs/specs/2026-12-05-splash-design.md`](../specs/2026-12-05-splash-design.md). Au lancement à froid, 1,2 s : l'anneau pulse, deux ondes en partent, « KMPTemplate » sort du flou, puis l'anneau grossit et s'efface sur les onglets.
+
+| Fichier | Rôle |
+|---|---|
+| `app/src/commonMain/composeResources/files/splash.json` | Animation Lottie (60 i/s, 72 images, 800 × 800) : calques `anneau`, `onde 1`, `onde 2`, `halo` (dégradé radial) |
+| `splash/SplashOverlay.kt` (`app`, commun) | Joue le JSON avec **Compottie 2.4.0** (`rememberLottieComposition`, `rememberLottiePainter` piloté par un `Animatable`), pose le fond noir et le nom (`app_name`), bloque les touches ; `onReady` à la première image, `onFinish` à la fin ; sauté si les animations sont réduites ; JSON illisible → `captureError` et passage direct à l'app |
+| `MainActivity.kt` | Splash au premier `onCreate` du processus seulement ; garde l'écran système (`OnPreDrawListener`) jusqu'à `onReady` ; Android 12+ : `splashScreen.setOnExitAnimationListener { it.remove() }` pour une sortie sans fondu |
+| `androidApp/…/values/themes.xml` | `Theme.KMPTemplate` : `windowBackground` = noir du logo (fond de l'écran système Android 12+ et de la fenêtre en dessous) |
+| `splash/SplashViewController.kt` (`app`, `iosMain`) + `iOSApp.swift` | Vue Compose transparente (`opaque = false`) posée par SwiftUI au-dessus d'`AppTabView`, retirée à `onFinish` |
+| `LaunchBackground.colorset`, `LaunchLogo.imageset` + `Info.plist` | Écran de lancement iOS : noir du logo (`UIColorName`) et anneau centré sur tout l'écran (`UIImageName`, `UIImageRespectsSafeAreaInsets` = `false`), à la taille et à la place de l'anneau animé ; écrits par `branding/generate.sh` |
+| Tests | `SplashTimelineTest` (commun), `SplashAnimationTest` et `SplashOverlayUiTest` (iOS) ; `LaunchScreenColorTest` compare le fond iOS au fond du logo ; XCUITest et `screenshots.sh` attendent la fin du splash |
+
+Montée liée : Compottie 2.4.0 exige **Compose Multiplatform 1.13.0**, qui exige **compileSdk 37.1** (bloc `compileSdk { version = release(37) { minorApiLevel = 1 } }`, doc du plugin Android KMP). Le JSON a été écrit à la main (script Python jetable, non gardé).
 
 ## À retenir
 
@@ -100,6 +116,12 @@ Changer de logo : remplacer `logo.svg` (garder la ligne `id="background"`), lanc
 - Icône adaptative Android : calque de 108 dp dont seuls les 66 dp centraux sont sûrs (le masque du fabricant rogne le reste) ; la marque doit mesurer entre 48 et 66 dp. Le calque `monochrome` (icônes thématiques, Android 13+) n'utilise que la transparence, d'où le premier plan réutilisé.
 - iOS et Google Play arrondissent eux-mêmes les coins : les icônes envoyées sont carrées. L'icône App Store ne doit pas être transparente ; la variante sombre doit l'être (le système pose son fond) et la teintée être en niveaux de gris.
 - App Store Connect n'exige plus qu'un jeu de captures iPhone : « Dynamic Island (medium display) » (iPhone 17, 1206 × 2622) ; les autres tailles en sont déduites. Les deux stores refusent le canal alpha dans les captures.
+- L'écran de lancement système (Android 12+, iOS) n'est pas désactivable : le splash animé s'enchaîne dessus. Sur Android 12+, une icône adaptative sans fond d'icône y est dessinée sur 288 dp pour son calque de 108 dp (anneau de 50 dp → 133 dp, mesuré sur émulateur) ; l'animation reprend cette taille. Sans `setOnExitAnimationListener`, l'écran système sort en fondu et laisse voir du noir.
+- iOS garde l'écran de lancement en cache (instantané dans `Library/SplashBoard`), même après une désinstallation : pour voir un changement sur le simulateur, désinstaller puis redémarrer le simulateur.
+- Cet instantané lit les valeurs brutes de l'image comme du Display P3, quel que soit son profil (simulateur iOS 27) : un PNG sRGB y sortait plus saturé (243,0,138 au lieu de 224,33,138), et une variante `display-P3` du catalogue n'y change rien (`actool` la recompile en sRGB). `generate.sh` écrit donc les valeurs P3 de la couleur sans profil (raccourci signalé dans le script).
+- `LottieComposition.parse` a besoin du moteur graphique de Compose : le test qui lit la durée du JSON tourne sur iOS dans `runComposeUiTest` (un test JVM sur hôte échoue sur `setAntiAlias not mocked`).
+- `ComposeUIViewController(configure = { opaque = false })` est expérimental en Compose 1.13 (`@OptIn(ExperimentalComposeUiApi::class)`).
+- ImageMagick écrit la date dans chaque PNG : `-define png:exclude-chunks=date,time` (dans `generate.sh`) rend la génération reproductible, sinon chaque exécution modifie tous les fichiers.
 - `TEST_RUNNER_<NOM>` dans l'environnement de `xcodebuild` arrive dans le test sous le nom `<NOM>` : c'est ainsi qu'un test se déclenche seulement depuis un script.
 - `permissions: contents: read` : le jeton du workflow ne peut que lire le dépôt (principe du moindre privilège).
 - Renovate fusionne seul (automerge) seulement si les vérifications passent : il faut rendre les deux jobs **obligatoires** dans la protection de `main` (Settings → Branches), et activer **Allow auto-merge** (Settings → General).
@@ -118,5 +140,6 @@ Changer de logo : remplacer `logo.svg` (garder la ligne `id="background"`), lanc
 - [x] dSYM iOS envoyés par la phase Xcode (6 fichiers)
 - [x] Erreur iOS lisible (`KMP-TEMPLATE-6` : `SettingsViewModel$sendTestError$1.invoke` au lieu d'adresses `0x…`)
 - [x] 12d : logo, icônes Android et iOS, images et textes des fiches, captures (`branding/`, `fastlane/`)
+- [x] 12e : splash animé (Lottie, Compottie) ; vérifié sur émulateur Pixel 9 Pro (raccord sans flash, même taille d'anneau) et simulateur iPhone (anneau sur l'écran de lancement, même couleur, taille et place que l'anneau animé)
 - [ ] Politique de confidentialité (URL) et URL de support, à la création des comptes
 - [ ] Secrets `SENTRY_DSN` et `SENTRY_AUTH_TOKEN` dans GitHub Actions, quand la CI construira des releases

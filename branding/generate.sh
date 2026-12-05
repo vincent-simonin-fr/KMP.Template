@@ -19,6 +19,9 @@ viewbox_width=$(sed -n 's/.*viewBox="[^ ]* [^ ]* \([0-9.]*\) .*/\1/p' "$logo" | 
 mark="$tmp/mark.svg" # le logo sans son fond
 sed '/id="background"/d' "$logo" >"$mark"
 
+# Sans dates dans les PNG : relancer le script sans changer le logo ne modifie aucun fichier.
+magick() { command magick -define png:exclude-chunks=date,time "$@"; }
+
 # render <svg> <px> <sortie> : densité calculée pour que le viewBox fasse au moins px pixels.
 render() {
     magick -background none -density "$((72 * $2 / ${viewbox_width%.*} + 1))" "$1" -resize "$2x$2" "$3"
@@ -43,6 +46,31 @@ printf '<?xml version="1.0" encoding="utf-8"?>\n<!-- Généré par branding/gene
 mkdir -p "$res/drawable-nodpi"
 render "$mark" 320 "$tmp/fg.png" # 80 dp en xxxhdpi (× 4)
 magick "$tmp/fg.png" -gravity center -background none -extent 432x432 "$res/drawable-nodpi/ic_launcher_foreground.png"
+
+# Écran de lancement iOS (Info.plist › UILaunchScreen) : fond du logo (UIColorName), en clair comme en sombre,
+# pour raccorder avec le splash animé.
+hex=${bg#\#}
+printf '{\n  "colors" : [\n    {\n      "color" : {\n        "color-space" : "srgb",\n        "components" : {\n          "alpha" : "1.000",\n          "blue" : "0x%s",\n          "green" : "0x%s",\n          "red" : "0x%s"\n        }\n      },\n      "idiom" : "universal"\n    }\n  ],\n  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n' \
+    "$(echo "$hex" | cut -c5-6 | tr a-f A-F)" "$(echo "$hex" | cut -c3-4 | tr a-f A-F)" "$(echo "$hex" | cut -c1-2 | tr a-f A-F)" \
+    >iosApp/iosApp/Assets.xcassets/LaunchBackground.colorset/Contents.json
+# Image de l'écran de lancement (UIImageName, centrée) : la marque sans fond, à la taille de l'anneau du splash
+# animé (133,25 pt, LottieSize / 4 dans SplashOverlay.kt). Anneau = 20/32 du viewBox : 213,3 pt, soit 640 px en
+# @3x et 426 px en @2x.
+# shortcut: l'instantané de lancement d'iOS lit les valeurs brutes de l'image comme du Display P3, quel que soit
+# son profil (mesuré sur simulateur iOS 27 : un sRGB #E0218A y sortait en (243,0,138), une variante P3 du
+# catalogue n'y change rien). On écrit donc les valeurs P3 de la couleur, sans profil. Si Apple corrige ce
+# comportement, l'anneau de lancement paraîtra un peu terne : revenir à un simple rendu sRGB.
+launch=iosApp/iosApp/Assets.xcassets/LaunchLogo.imageset
+profiles=/System/Library/ColorSync/Profiles
+mkdir -p "$launch"
+for pair in 3:640 2:426; do
+    render "$mark" "${pair#*:}" "$tmp/launch.png"
+    magick "$tmp/launch.png" -profile "$profiles/sRGB Profile.icc" -profile "$profiles/Display P3.icc" \
+        "$tmp/launch-p3.png"
+    magick "$tmp/launch-p3.png" +profile '*' "$launch/launch-logo@${pair%:*}x.png"
+done
+printf '{\n  "images" : [\n    {\n      "filename" : "launch-logo@2x.png",\n      "idiom" : "universal",\n      "scale" : "2x"\n    },\n    {\n      "filename" : "launch-logo@3x.png",\n      "idiom" : "universal",\n      "scale" : "3x"\n    }\n  ],\n  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n' \
+    >"$launch/Contents.json"
 
 # Android 7 (API 24-25, sans icône adaptative) : 48 dp par densité, carrée arrondie et ronde.
 for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do

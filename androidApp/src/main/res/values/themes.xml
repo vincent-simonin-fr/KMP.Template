@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fond de fenêtre = fond du logo (@color/ic_launcher_background, généré depuis branding/logo.svg) :
+         Android 12+ le reprend pour son écran système de lancement (avec l'anneau), Android 7-11 l'affiche au
+         démarrage. Même noir que le premier écran du splash animé : pas de flash au raccord. -->
+    <style name="Theme.KMPTemplate" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+    </style>
+</resources>

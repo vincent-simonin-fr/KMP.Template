@@ -13,7 +13,7 @@ import org.koin.compose.koinInject
 // apparence de la plateforme et AppTheme. Koin est déjà démarré par la plateforme (initKoin).
 @Composable
 fun AppRoot(content: @Composable () -> Unit) {
-    // shortcut: contenu au thème du téléphone le temps de lire le fichier (quelques ms), d'où un éventuel flash clair -> sombre ; à revoir avec un splash screen.
+    // shortcut: contenu au thème du téléphone le temps de lire le fichier (quelques ms), d'où un éventuel flash clair -> sombre ; caché au lancement à froid par le splash animé, à revoir s'il se voit ailleurs.
     val themeMode by koinInject<SettingsRepository>().themeMode.collectAsState(initial = null)
     val dark = when (themeMode) {
         null, ThemeMode.SYSTEM -> isSystemInDarkTheme()

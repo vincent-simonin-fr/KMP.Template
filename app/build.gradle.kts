@@ -46,6 +46,7 @@ kotlin {
             implementation(libs.kotlinx.serialization.core)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
+            implementation(libs.compottie) // splash Lottie
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose) // LocalActivity (PlatformAppearance)
@@ -79,6 +80,7 @@ tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEa
         rootProject.file("iosApp/iosApp/Assets.xcassets"),
         rootProject.file("core/ui/src/commonMain/composeResources/drawable"),
         rootProject.file("androidApp/src/main/res"),
-        rootProject.file("fastlane")
+        rootProject.file("fastlane"),
+        rootProject.file("branding/logo.svg")
     ).withPropertyName("outsideModuleFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }

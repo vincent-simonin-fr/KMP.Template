@@ -1,16 +1,14 @@
 package com.example.kmptemplate
 
-import androidx.compose.ui.graphics.Color
-import com.example.kmptemplate.core.ui.theme.appColorScheme
 import java.io.File
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// L'écran de lancement iOS (Info.plist UILaunchScreen › UIColorName) s'affiche avant tout code :
-// sa couleur est recopiée dans le catalogue Xcode. Ce test la garde alignée sur le fond de la
-// palette si Brand.seedColor change.
+// L'écran de lancement iOS (Info.plist UILaunchScreen › UIColorName) s'affiche avant tout code, puis
+// le splash animé prend le relais sur le fond du logo : branding/generate.sh recopie ce fond dans le
+// catalogue Xcode, ce test vérifie qu'ils restent égaux.
 class LaunchScreenColorTest {
     private val iosApp = File("../iosApp/iosApp")
 
@@ -26,23 +24,20 @@ class LaunchScreenColorTest {
     }
 
     @Test
-    fun launchBackgroundMatchesPaletteInLightAndDark() {
-        val json = File(iosApp, COLORSET).readText()
+    fun launchBackgroundIsLogoBackgroundInLightAndDark() {
+        val logo = File("../branding/logo.svg").readText()
+        val logoBackground = Regex("""id="background"[^>]*fill="#([0-9a-fA-F]{6})"""")
+            .find(logo)!!
+            .groupValues[1]
+            .uppercase()
         val components = Regex(""""components"\s*:\s*\{([^}]*)\}""")
-            .findAll(json)
-            .map { it.groupValues[1] }
+            .findAll(File(iosApp, COLORSET).readText())
+            .map { it.groupValues[1].toHex() }
             .toList()
-        val darkMarker = json.indexOf(""""value" : "dark"""")
-        val firstComponents = json.indexOf(""""components"""")
-        val secondComponents = json.indexOf(""""components"""", firstComponents + 1)
 
-        assertEquals(2, components.size, "Variantes attendues : claire puis sombre")
-        assertTrue(darkMarker in 0 until secondComponents, "La seconde doit être la sombre")
-        assertEquals(appColorScheme(isDark = false).background.toHex(), components[0].toHex())
-        assertEquals(appColorScheme(isDark = true).background.toHex(), components[1].toHex())
+        // Une seule couleur (pas de variante sombre) : le splash animé part du même noir dans les deux thèmes.
+        assertEquals(listOf(logoBackground), components)
     }
-
-    private fun Color.toHex() = listOf(red, green, blue).joinToString("") { it.toByteHex() }
 
     // Xcode écrit les composantes en hexadécimal ("0xF8") ou en décimal ("0.973") selon la saisie.
     private fun String.toHex() = listOf("red", "green", "blue").joinToString("") { name ->

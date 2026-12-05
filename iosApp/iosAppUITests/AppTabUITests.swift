@@ -9,6 +9,8 @@ final class AppTabUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launch()
+        // Splash animé (1,2 s) posé sur la barre : il bloque les touches tant qu'il est là.
+        XCTAssertTrue(app.staticTexts["KMPTemplate"].waitForNonExistence(timeout: 10))
     }
 
     func testSearchTabUsesFrenchSystemLabel() {

@@ -17,10 +17,29 @@ struct iOSApp: App {
         KoinInit_iosKt.doInitKoinIos(isDebug: isDebug)
     }
 
+    // Splash animé au lancement (un seul par processus : lancement à froid), retiré quand il se termine.
+    @State private var splash = true
+
     var body: some Scene {
         WindowGroup {
-            // Plein écran : la barre et les racines Compose gèrent elles-mêmes les zones sûres.
-            AppTabView().ignoresSafeArea()
+            ZStack {
+                // Plein écran : la barre et les racines Compose gèrent elles-mêmes les zones sûres.
+                AppTabView().ignoresSafeArea()
+                if splash {
+                    SplashView { splash = false }.ignoresSafeArea()
+                }
+            }
         }
     }
+}
+
+// Vue Compose du splash (SplashOverlay, code partagé), posée par-dessus la barre d'onglets.
+struct SplashView: UIViewControllerRepresentable {
+    let onFinish: () -> Void
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        SplashViewControllerKt.SplashViewController(onFinish: onFinish)
+    }
+
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
 }

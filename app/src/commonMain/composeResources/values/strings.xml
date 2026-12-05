@@ -7,4 +7,5 @@
     <string name="back">Retour</string>
     <string name="settings">Réglages</string>
     <string name="search_hint">Rechercher une station</string>
+    <string name="app_name">KMPTemplate</string>
 </resources>
