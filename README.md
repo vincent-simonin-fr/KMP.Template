@@ -119,25 +119,7 @@ Détail et règles de dépendance : [patterns.md](docs/development/patterns.md),
 
 ## Utiliser ce dépôt comme template
 
-1. Créer le nouveau dépôt avec **Use this template** sur GitHub (ou copier le dossier sans `.git`). C'est une copie unique : le nouveau projet ne récupère pas les évolutions ultérieures du template.
-2. Renommer l'application (identifiant actuel : `com.example.kmptemplate`, nom : `KMPTemplate`) :
-   - `settings.gradle.kts` : `rootProject.name`
-   - `androidApp/build.gradle.kts` : `namespace` et `applicationId`
-   - `build-logic/convention/src/main/kotlin/template.kmp.library.gradle.kts` : préfixe des `namespace` des modules (calculé à partir du chemin du module)
-   - les dossiers de package sous `*/src/*/kotlin/` (modules `app`, `core/*`, `features/*`) et `androidApp/src/main/kotlin/`, et les déclarations `package`
-   - les imports `kmptemplate.*.generated.resources` (dérivés de `rootProject.name`)
-   - `androidApp/src/main/res/values/strings.xml` : `app_name`
-   - `iosApp/Configuration/Config.xcconfig` : `PRODUCT_NAME`, `PRODUCT_BUNDLE_IDENTIFIER` (l'identifiant d'équipe va dans `Local.xcconfig`, voir ci-dessous)
-   - `iosApp/iosApp.xcodeproj/project.pbxproj` : `PRODUCT_BUNDLE_IDENTIFIER` de la cible `iosAppUITests` (`….uitests`)
-   - `core/infrastructure/monitoring/build.gradle.kts` : `packageName` de BuildKonfig
-   - `branding/screenshots.sh` : `app_id` ; `fastlane/metadata/*/name.txt` et `title.txt` : nom affiché dans les stores
-   - `core/infrastructure/network/…/NetworkModule.kt` : nom envoyé dans le `User-Agent` (`KMPTemplate/<version>`)
-   - `README.md` : URL du badge de CI
-   - `sentry.properties` (local) : `defaults.org` et `defaults.project` du projet Sentry de la nouvelle app (en CI : `SENTRY_ORG`, `SENTRY_PROJECT`)
-3. Garder le même identifiant sur Android (`applicationId`) et iOS (`PRODUCT_BUNDLE_IDENTIFIER`). Le préfixe `com.example` est refusé par le Play Store : il doit être remplacé avant toute publication.
-4. Recréer les fichiers locaux non versionnés (voir ci-dessous).
-5. Supprimer ou réécrire `docs/` si le parcours pédagogique n'est pas utile au nouveau projet.
-6. Lancer un build Android et iOS pour valider.
+Procédure complète, avec Android Studio : [Créer une app à partir du template](docs/nouvelle-app.md). En bref : **Use this template** sur GitHub, clone dans Android Studio, remplacement de l'identifiant et du nom (avec les dossiers de package et le dossier des schémas Room), fichiers locaux, puis `./gradlew detekt allTests`.
 
 ## Fichiers locaux non versionnés
 

@@ -1,5 +1,6 @@
 # Documentation
 
+- [Créer une app à partir du template](nouvelle-app.md) — copie du dépôt, ouverture dans Android Studio, renommage, fichiers locaux, validation.
 - [Qualité : versions et défauts connus](quality.md) — versions vérifiées par plateforme, défauts connus gardés et leur décision.
 
 ## Développement
