@@ -22,8 +22,9 @@ fun initializeSentry(isDebug: Boolean, release: String) {
 }
 
 // Envoie à Sentry une erreur attrapée par l'app.
+// Garde isEnabled : sur iOS, captureException construit l'événement (pile symbolisée, ~1 s) même Sentry éteint.
 fun captureError(error: Throwable) {
-    Sentry.captureException(error)
+    if (Sentry.isEnabled()) Sentry.captureException(error)
 }
 
 private const val DEBUG_TRACES_SAMPLE_RATE = 1.0

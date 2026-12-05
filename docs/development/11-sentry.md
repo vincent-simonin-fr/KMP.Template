@@ -17,7 +17,7 @@
 |---|---|
 | `gradle/libs.versions.toml`, `build.gradle.kts` | Plugins `io.sentry.kotlin.multiplatform.gradle` 0.30.0 et BuildKonfig 0.24.1 (`apply false` à la racine) |
 | `core/infrastructure/monitoring/build.gradle.kts` | Le plugin Sentry ajoute le SDK au code commun et Sentry Cocoa 9.35.0 par SwiftPM ; BuildKonfig génère la constante `SENTRY_DSN` |
-| `…/monitoring/Monitoring.kt` | `initializeSentry(isDebug)` : rien si le DSN est vide ; `sendDefaultPii = false` ; tracing à 100 % en debug, 10 % en release ; logs activés. `captureError(error)` |
+| `…/monitoring/Monitoring.kt` | `initializeSentry(isDebug)` : rien si le DSN est vide ; `sendDefaultPii = false` ; tracing à 100 % en debug, 10 % en release ; logs activés. `captureError(error)`, seulement si Sentry est démarré (`Sentry.isEnabled()`) |
 | `core/common/…/UncaughtExceptionHandler.kt` | Le filet des ViewModels Orbit envoie l'exception à Sentry (`captureError`) ; depuis l'audit du 4 décembre 2026, il l'affiche aussi dans la console (sans DSN, Sentry est éteint) |
 | `androidApp/…/KMPTemplateApplication.kt` + `AndroidManifest.xml` (`android:name`) | Android : `initializeSentry(isDebug)` dans `Application.onCreate`, avant toute Activity ; `isDebug` = application débogable (`FLAG_DEBUGGABLE`) |
 | `app/build.gradle.kts` | `api(projects.core.infrastructure.monitoring)` (visible depuis `androidApp`) et `export(…)` dans le framework `ComposeApp` (visible depuis Swift) |
@@ -55,6 +55,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :app:integrateLinkagePac
 - Sentry Cocoa signale seul les « App Hang » (fil principal bloqué plus de 2 s) : deux au lancement de l'app sur le simulateur, à analyser une fois les dSYM envoyés.
 - `.swiftpm-locks/default/swiftPMCheckout/` (clone de sentry-cocoa et xcframeworks, 3,5 Go) est à la racine du dépôt : sans exclusion, Android Studio l'indexe sans fin. Git l'ignore, mais l'indexation ne lit pas `.gitignore` : `idea { module { excludeDirs } }` dans le `build.gradle.kts` racine, pris en compte à la synchro Gradle.
 - Les lignes `[MT] IDERunDestination…` de `dumpXcodebuildArgs…` sont des journaux d'`xcodebuild`, pas des erreurs.
+- Sur iOS, `Sentry.captureException` construit l'événement complet (pile symbolisée) avant de voir que le SDK est éteint : ~1 s au premier appel, plus de 3 s sur la CI, ce qui faisait échouer `LibraryViewModelTest` (délai de Turbine). `captureError` teste donc `Sentry.isEnabled()` d'abord ; gardé par `CaptureErrorTest` (iOS, moins de 100 ms).
 - Le plugin Sentry n'ajoute pas Sentry Cocoa si on l'a déjà mis dans Xcode à la main : un seul des deux, sinon doublon.
 - Sentry Cocoa lie PhotosUI (sélecteur de capture d'écran du formulaire User Feedback) : sur le simulateur, ~1,55 s de chargement avant `main`. Mesure et décision : [13 — Base UI](13-base-ui.md#écran-blanc-au-démarrage).
 
