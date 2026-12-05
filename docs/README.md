@@ -1,5 +1,7 @@
 # Documentation
 
+- [Qualité : versions et défauts connus](quality.md) — versions vérifiées par plateforme, défauts connus gardés et leur décision.
+
 ## Développement
 
 - [Patterns](development/patterns.md) — les patterns d'architecture du projet, avec leur équivalent .NET.
@@ -24,6 +26,7 @@
 - [Base UI](specs/2026-12-03-base-ui-design.md) — thème centralisé (couleur de départ, Plus Jakarta Sans), barre d'onglets native iOS et capsule Android.
 - [Logo et stores](specs/2026-12-05-logo-stores-design.md) — logo unique, icônes Android et iOS, images et textes des fiches générés par script.
 - [Splash animé](specs/2026-12-05-splash-design.md) — animation Lottie de 1,2 s au lancement à froid, enchaînée sur l'écran système.
+- [Écrans iOS natifs ou Compose](specs/2026-12-05-ios-native-ui-study.md) — étude après le bug de la barre d'onglets sous iOS 26 : options, coût de la double maintenance ; décision : garder Compose.
 - [Plan 13a — Thème](plans/2026-12-03-13a-theme.md) — tâches de réalisation du thème centralisé.
 - [Plan 13b — Koin, navigation, barre d'état](plans/2026-12-03-13b-koin-navigation.md) — Koin au lancement, table route → écran par pile, barre d'état Android.
 - [Plan 13c — Barre d'onglets native iOS](plans/2026-12-03-13c-ios-tab-bar.md) — barre native, pont Kotlin (thème), tests XCUITest et CI Xcode.

@@ -328,7 +328,7 @@ Vérifié à l'écran : Android (Pixel 9 Pro), barre transformée et clavier ouv
 
 ### À retenir
 
-- iOS 27 : un `UISearchTab` n'est détaché que s'il est « proéminent » (`prominentTabIdentifier`, ou `automaticallyActivatesSearch = true`). Non vérifié sur iOS 26, où il le serait d'office (sources tierces).
+- iOS 27 : un `UISearchTab` n'est détaché que s'il est « proéminent » (`prominentTabIdentifier`, ou `automaticallyActivatesSearch = true`). Sur iOS 26 il l'est d'office (vérifié sur iPhone 12 Pro, iOS 26.5.2). Défaut d'iOS 26 au retour de Recherche : voir [quality.md](../quality.md).
 - La barre native ne se transforme que si l'écran de l'onglet Recherche porte un `UISearchController`, et seulement sur un **vrai appui** : sélectionner l'onglet par code (`selectedTab`) laisse le champ en haut. Un essai jetable l'a montré avant toute conception.
 - `automaticallyActivatesSearch` ne décide que du clavier (ouvert d'office ou non), pas de la transformation.
 - `UISearchController.searchResultsUpdater` est une référence faible : le contrôleur est son propre « updater », sinon l'objet serait libéré et plus aucune frappe n'arriverait.
