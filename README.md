@@ -1,6 +1,8 @@
 # KMP.Template — modèle d'application mobile Kotlin Multiplatform
 
-[![CI](https://github.com/vincent-simonin-fr/KMP.Template/actions/workflows/ci.yml/badge.svg)](https://github.com/vincent-simonin-fr/KMP.Template/actions/workflows/ci.yml)
+[![CI](https://github.com/vincent-simonin-fr/KMP.Template/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/vincent-simonin-fr/KMP.Template/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/vincent-simonin-fr/KMP.Template/actions/workflows/codeql.yml/badge.svg?branch=main&event=push)](https://github.com/vincent-simonin-fr/KMP.Template/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/vincent-simonin-fr/KMP.Template/badge)](https://scorecard.dev/viewer/?uri=github.com/vincent-simonin-fr/KMP.Template)
 
 Template d'application mobile Android + iOS en **Kotlin Multiplatform** avec **Compose Multiplatform** pour l'UI.
 Le code métier et l'interface sont partagés ; seules les parties propres à chaque plateforme passent par `expect` / `actual`.
@@ -10,31 +12,31 @@ Le code métier et l'interface sont partagés ; seules les parties propres à ch
 
 ## Stack
 
-| Domaine | Choix |
-|---|---|
-| Langage / partage | Kotlin 2.4, Kotlin Multiplatform |
-| UI | Compose Multiplatform 1.13, thème Material 3 généré par MaterialKolor, police Plus Jakarta Sans, splash Lottie (Compottie) |
-| Build | Gradle 9.6 (wrapper), Android Gradle Plugin 9.5, version catalog (`gradle/libs.versions.toml`) |
-| Architecture UI | UDF, état d'écran unique, AndroidX ViewModel, Orbit MVI |
-| Navigation | Navigation 3 |
-| Asynchrone | Coroutines, Flow |
-| Réseau | Ktor Client, kotlinx.serialization |
-| Stockage | Room KMP, DataStore |
-| Injection de dépendances | Koin |
-| Images | Coil 3 |
-| Tests | kotlin.test, fakes, orbit-test, Turbine, Ktor MockEngine, koin-test, Compose UI test (simulateur iOS et émulateur Android) |
-| Qualité | Detekt 2 (avec ktlint et les règles Compose) |
-| Crashs | Sentry |
-| CI/CD | GitHub Actions ou Codemagic, Fastlane |
+| Domaine                  | Choix                                                                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Langage / partage        | Kotlin 2.4, Kotlin Multiplatform                                                                                           |
+| UI                       | Compose Multiplatform 1.13, thème Material 3 généré par MaterialKolor, police Plus Jakarta Sans, splash Lottie (Compottie) |
+| Build                    | Gradle 9.6 (wrapper), Android Gradle Plugin 9.5, version catalog (`gradle/libs.versions.toml`)                             |
+| Architecture UI          | UDF, état d'écran unique, AndroidX ViewModel, Orbit MVI                                                                    |
+| Navigation               | Navigation 3                                                                                                               |
+| Asynchrone               | Coroutines, Flow                                                                                                           |
+| Réseau                   | Ktor Client, kotlinx.serialization                                                                                         |
+| Stockage                 | Room KMP, DataStore                                                                                                        |
+| Injection de dépendances | Koin                                                                                                                       |
+| Images                   | Coil 3                                                                                                                     |
+| Tests                    | kotlin.test, fakes, orbit-test, Turbine, Ktor MockEngine, koin-test, Compose UI test (simulateur iOS et émulateur Android) |
+| Qualité                  | Detekt 2 (avec ktlint et les règles Compose)                                                                               |
+| Crashs                   | Sentry                                                                                                                     |
+| CI/CD                    | GitHub Actions ou Codemagic, Fastlane                                                                                      |
 
 Versions installées : Kotlin, Compose Multiplatform, AndroidX Lifecycle, Orbit MVI (12.0.1), Navigation 3 (1.2.0), kotlinx.serialization, Koin (4.2.2), Ktor (3.6.2), Coil (3.6.3), MaterialKolor (5.0.1), Compottie (2.4.0), Room (3.0.3, SQLite embarqué), DataStore (1.3.0, typé), Sentry (plugin KMP 0.30.0), les outils de test (orbit-test, Turbine 1.2.1, ktor-client-mock, koin-test, room3-testing, Compose UI test) et Detekt (2.0.0-alpha.7, avec ktlint et compose-rules 0.6.10). Fastlane ne sert pour l'instant qu'aux fiches des stores (`fastlane/metadata`).
 
 ## Plateformes
 
-| | Minimum | Cible |
-|---|---|---|
-| Android | API 24 (`minSdk`) | API 37 (`targetSdk`), 37.1 (`compileSdk`, exigé par Compose 1.13) |
-| iOS | 26.0 (la barre d'onglets et la recherche dans la barre en dépendent) | — |
+|         | Minimum                                                              | Cible                                                             |
+| ------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Android | API 24 (`minSdk`)                                                    | API 37 (`targetSdk`), 37.1 (`compileSdk`, exigé par Compose 1.13) |
+| iOS     | 26.0 (la barre d'onglets et la recherche dans la barre en dépendent) | —                                                                 |
 
 ## Prérequis
 
@@ -71,7 +73,7 @@ xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'pl
 
 Le hook `.githooks/pre-commit` refuse un commit si Detekt trouve un écart, ou si un fichier Kotlin n'est indexé qu'en partie (Detekt lit le disque, pas l'index). Il est activé par le premier build Android ; à la main : `git config core.hooksPath .githooks`.
 Pour formater à l'enregistrement dans Android Studio : Settings → Tools → Actions on Save → **Reformat code** et **Optimize imports** (règles lues dans `.editorconfig`).
-Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur émulateur Android (Linux), tests sur simulateur iOS, framework iOS, app Xcode en Release, app Xcode et ses tests d'interface sur macOS. Renovate fige chaque action GitHub sur un commit précis (`helpers:pinGitHubActionDigests`).
+Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur émulateur Android (Linux), tests sur simulateur iOS, framework iOS, app Xcode en Release, app Xcode et ses tests d'interface sur macOS. Renovate fige chaque action GitHub sur un commit précis (`helpers:pinGitHubActionDigests`). CodeQL (`.github/workflows/codeql.yml`) analyse la sécurité du code Kotlin compilé pour Android et des workflows, à chaque PR, push sur `main` et chaque lundi ; Swift (Xcode 27 = Swift 6.4, CodeQL s'arrête à 6.3) et `iosMain` (Kotlin/Native) ne sont pas analysés. OpenSSF Scorecard (`.github/workflows/scorecard.yml`, repris de l'exemple officiel) note les pratiques de sécurité du dépôt à chaque push sur `main` et chaque dimanche ; détail sur [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/vincent-simonin-fr/KMP.Template).
 
 ## Structure
 
@@ -94,6 +96,7 @@ config/detekt/           Règles Detekt (écarts aux règles par défaut)
 .githooks/               Hooks git versionnés (pre-commit : Detekt)
 .editorconfig            Style commun à tous les éditeurs
 renovate.json5           Mises à jour automatiques des dépendances (Renovate)
+SECURITY.md              Politique de sécurité : signalement privé des failles par GitHub (en anglais)
 .github/workflows/       CI GitHub Actions
 docs/                    Une note par étape et les patterns du projet
 ```
@@ -125,15 +128,15 @@ Procédure complète, avec Android Studio : [Créer une app à partir du templat
 
 Ces fichiers sont ignorés par Git et doivent être créés sur chaque poste ou injectés par la CI :
 
-| Fichier | Rôle |
-|---|---|
-| `local.properties` | Chemin du SDK Android (créé automatiquement par Android Studio) ; DSN Sentry (`sentry.dsn=…`, facultatif : sans lui Sentry est désactivé) |
-| `keystore.properties`, `*.jks` | Signature des builds Android de release (clé dans `~/.android/keystores/`, voir [12 — CI/CD](docs/development/12-ci-cd.md)) |
-| `sentry.properties` | Jeton d'authentification Sentry (`auth.token=…`), organisation (`defaults.org=…`) et projet (`defaults.project=…`) : envoi du mapping R8 et des dSYM ; sans jeton, rien n'est envoyé |
-| `iosApp/Configuration/Local.xcconfig` | Identifiant d'équipe Apple (`TEAM_ID=…`), nécessaire pour lancer l'app sur un iPhone ; inclus par `Config.xcconfig`, facultatif sur simulateur |
-| `.env` | Variables locales (clés d'API, URL de backend) ; versionner un `.env.example` sans secret |
-| `google-services.json`, `GoogleService-Info.plist` | Configuration Firebase, si utilisé |
-| `*.p8`, `*.p12`, `*.mobileprovision` | Certificats et profils de signature iOS |
+| Fichier                                            | Rôle                                                                                                                                                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `local.properties`                                 | Chemin du SDK Android (créé automatiquement par Android Studio) ; DSN Sentry (`sentry.dsn=…`, facultatif : sans lui Sentry est désactivé)                                            |
+| `keystore.properties`, `*.jks`                     | Signature des builds Android de release (clé dans `~/.android/keystores/`, voir [12 — CI/CD](docs/development/12-ci-cd.md))                                                          |
+| `sentry.properties`                                | Jeton d'authentification Sentry (`auth.token=…`), organisation (`defaults.org=…`) et projet (`defaults.project=…`) : envoi du mapping R8 et des dSYM ; sans jeton, rien n'est envoyé |
+| `iosApp/Configuration/Local.xcconfig`              | Identifiant d'équipe Apple (`TEAM_ID=…`), nécessaire pour lancer l'app sur un iPhone ; inclus par `Config.xcconfig`, facultatif sur simulateur                                       |
+| `.env`                                             | Variables locales (clés d'API, URL de backend) ; versionner un `.env.example` sans secret                                                                                            |
+| `google-services.json`, `GoogleService-Info.plist` | Configuration Firebase, si utilisé                                                                                                                                                   |
+| `*.p8`, `*.p12`, `*.mobileprovision`               | Certificats et profils de signature iOS                                                                                                                                              |
 
 En CI, ces valeurs passent par les secrets du pipeline, jamais par le dépôt.
 

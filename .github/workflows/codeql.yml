@@ -1,0 +1,64 @@
+# Analyse de sécurité CodeQL (badge du README) : code Kotlin compilé pour Android (commonMain + androidMain)
+# et workflows GitHub Actions. Non analysés : Swift (Xcode 27 compile en Swift 6.4, CodeQL s'arrête à 6.3)
+# et iosMain (Kotlin/Native, que CodeQL ne prend pas en charge). Résultats : onglet Security → Code scanning.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Chaque lundi : les nouvelles règles CodeQL s'appliquent même sans commit.
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+# Un nouveau push sur la même PR annule l'analyse en cours.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # envoi des résultats à GitHub
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          # Kotlin : CodeQL n'analyse que ce que le compilateur compile pendant le job (pas de mode sans build).
+          - language: java-kotlin
+            build-mode: manual
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.build-mode == 'manual'
+        uses: actions/setup-java@v6
+        with:
+          # Même JDK que le démon Gradle (gradle/gradle-daemon-jvm.properties), comme ci.yml
+          distribution: zulu
+          java-version: 21
+      - if: matrix.build-mode == 'manual'
+        uses: gradle/actions/setup-gradle@v6
+      # Suite de requêtes par défaut (pas de « queries ») : celle qui alimente le badge.
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      # Sans cache de build (les classes seraient restaurées au lieu d'être compilées, donc invisibles pour CodeQL),
+      # sans démon et compilateur Kotlin dans le processus Gradle : chaque compilation se fait sous l'œil de CodeQL.
+      - if: matrix.build-mode == 'manual'
+        name: Build Kotlin (Android variant of all modules)
+        run: |
+          ./gradlew --no-daemon --no-build-cache -Pkotlin.compiler.execution.strategy=in-process \
+            :androidApp:assembleDebug
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}

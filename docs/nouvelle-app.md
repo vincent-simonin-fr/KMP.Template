@@ -73,7 +73,8 @@ Puis **File → Sync Project with Gradle Files**, et remettre les imports dans l
 
 ### 3c. À reprendre à la main
 
-- `README.md` : URL du badge de CI (dépôt GitHub du template).
+- `README.md` : URL des badges CI, CodeQL et OpenSSF Scorecard (dépôt GitHub du template).
+- `SECURITY.md` : liens de signalement privé (dépôt GitHub du template) ; sur le nouveau dépôt, activer **Private vulnerability reporting**, **Dependabot alerts** et **Automatic dependency submission** (Settings → Advanced Security).
 - `fastlane/metadata/*` : textes des fiches (ils décrivent l'app de démonstration).
 - `branding/logo.svg` puis `branding/generate.sh` : logo et icônes de la nouvelle app.
 - Projet Sentry de la nouvelle app : voir l'étape 4.
