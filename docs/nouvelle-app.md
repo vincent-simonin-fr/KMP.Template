@@ -73,7 +73,8 @@ Puis **File → Sync Project with Gradle Files**, et remettre les imports dans l
 
 ### 3c. À reprendre à la main
 
-- `README.md` : URL des badges CI, CodeQL et OpenSSF Scorecard (dépôt GitHub du template).
+- `README.md` : URL du dépôt GitHub du template (badges CI, CodeQL et OpenSSF Scorecard, lien des issues) ; section « Contributions » à réécrire selon la nouvelle app.
+- `LICENSE` : MIT au nom de l'auteur du template. Une app tirée du template peut être propriétaire, mais doit garder cette mention pour le code repris ; décider de la licence de la nouvelle app.
 - `SECURITY.md` : liens de signalement privé (dépôt GitHub du template) ; sur le nouveau dépôt, activer **Private vulnerability reporting**, **Dependabot alerts** et **Automatic dependency submission** (Settings → Advanced Security).
 - `fastlane/metadata/*` : textes des fiches (ils décrivent l'app de démonstration).
 - `branding/logo.svg` puis `branding/generate.sh` : logo et icônes de la nouvelle app.

@@ -1,0 +1,24 @@
+# Vérifie que gradle/wrapper/gradle-wrapper.jar est un wrapper officiel (somme de contrôle publiée par Gradle).
+# setup-gradle le fait déjà dans ci.yml, mais Scorecard (Binary-Artifacts) n'accepte le .jar que si l'action
+# gradle/actions/wrapper-validation a réussi sur le dernier commit : workflow à part, rapide (~15 s),
+# indépendant des tests de ci.yml. Sans filtre de chemins : il doit tourner sur chaque commit de main.
+name: Gradle wrapper validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    name: Validate Gradle wrapper
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1

@@ -73,7 +73,7 @@ xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'pl
 
 Le hook `.githooks/pre-commit` refuse un commit si Detekt trouve un écart, ou si un fichier Kotlin n'est indexé qu'en partie (Detekt lit le disque, pas l'index). Il est activé par le premier build Android ; à la main : `git config core.hooksPath .githooks`.
 Pour formater à l'enregistrement dans Android Studio : Settings → Tools → Actions on Save → **Reformat code** et **Optimize imports** (règles lues dans `.editorconfig`).
-Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur émulateur Android (Linux), tests sur simulateur iOS, framework iOS, app Xcode en Release, app Xcode et ses tests d'interface sur macOS. Renovate fige chaque action GitHub sur un commit précis (`helpers:pinGitHubActionDigests`). CodeQL (`.github/workflows/codeql.yml`) analyse la sécurité du code Kotlin compilé pour Android et des workflows, à chaque PR, push sur `main` et chaque lundi ; Swift (Xcode 27 = Swift 6.4, CodeQL s'arrête à 6.3) et `iosMain` (Kotlin/Native) ne sont pas analysés. OpenSSF Scorecard (`.github/workflows/scorecard.yml`, repris de l'exemple officiel) note les pratiques de sécurité du dépôt à chaque push sur `main` et chaque dimanche ; détail sur [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/vincent-simonin-fr/KMP.Template).
+Les dépendances sont mises à jour par [Renovate](https://docs.renovatebot.com/) (`renovate.json5`). La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie chaque PR et chaque push sur `main` : Detekt, tests JVM et APK sur Linux, tests sur émulateur Android (Linux), tests sur simulateur iOS, framework iOS, app Xcode en Release, app Xcode et ses tests d'interface sur macOS. Renovate fige chaque action GitHub sur un commit précis (`helpers:pinGitHubActionDigests`). CodeQL (`.github/workflows/codeql.yml`) analyse la sécurité du code Kotlin compilé pour Android et des workflows, à chaque PR, push sur `main` et chaque lundi ; Swift (Xcode 27 = Swift 6.4, CodeQL s'arrête à 6.3) et `iosMain` (Kotlin/Native) ne sont pas analysés. OpenSSF Scorecard (`.github/workflows/scorecard.yml`, repris de l'exemple officiel) note les pratiques de sécurité du dépôt à chaque push sur `main` et chaque dimanche ; détail sur [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/vincent-simonin-fr/KMP.Template). `gradle-wrapper-validation.yml` vérifie à chaque commit que `gradle-wrapper.jar` est le wrapper officiel de Gradle.
 
 ## Structure
 
@@ -97,6 +97,7 @@ config/detekt/           Règles Detekt (écarts aux règles par défaut)
 .editorconfig            Style commun à tous les éditeurs
 renovate.json5           Mises à jour automatiques des dépendances (Renovate)
 SECURITY.md              Politique de sécurité : signalement privé des failles par GitHub (en anglais)
+LICENSE                  Licence MIT du code du template
 .github/workflows/       CI GitHub Actions
 docs/                    Une note par étape et les patterns du projet
 ```
@@ -143,3 +144,16 @@ En CI, ces valeurs passent par les secrets du pipeline, jamais par le dépôt.
 ## Documentation
 
 Sommaire des étapes : [`docs/README.md`](docs/README.md).
+
+## Contributions
+
+Ce dépôt n'accepte pas de pull requests : pour l'utiliser, créez votre propre dépôt avec **Use this template** (voir [Créer une app à partir du template](docs/nouvelle-app.md)). Les bugs et les questions passent par les [issues](https://github.com/vincent-simonin-fr/KMP.Template/issues), les failles de sécurité par la procédure de [SECURITY.md](SECURITY.md).
+
+Règle sur les tests : toute nouvelle fonctionnalité arrive avec ses tests (ViewModel, repository, navigation… ; recettes dans [patterns.md](docs/development/patterns.md)), et passe Detekt (hook pre-commit) puis la CI.
+
+## Licence
+
+Le code du template est sous licence [MIT](LICENSE). Deux ressources embarquées gardent leur propre licence :
+
+- police Plus Jakarta Sans : SIL Open Font License 1.1 (texte dans `core/ui/…/composeResources/files/licenses/`) ;
+- icônes Material Symbols (`core/ui/…/drawable/`, copiées en SVG dans `iosApp/…/Assets.xcassets`) : Apache 2.0, Google.
