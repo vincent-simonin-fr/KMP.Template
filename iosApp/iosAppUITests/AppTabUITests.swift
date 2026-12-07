@@ -111,10 +111,12 @@ final class AppTabUITests: XCTestCase {
         add(shot)
     }
 
-    // Sur la CI, le focus clavier arrive parfois après le tap : typeText échouait (« no keyboard focus »).
+    // Sur la CI, le focus arrive parfois plusieurs secondes après le tap, et le clavier du simulateur peut ne jamais
+    // s'afficher : typeText n'exige que le focus. « Fermer » n'apparaît qu'une fois la recherche active (champ en saisie).
     private func type(_ text: String, into field: XCUIElement) {
+        XCTAssertFalse(app.buttons["Fermer"].exists, "recherche déjà active avant le tap")
         field.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "clavier absent après le tap")
+        XCTAssertTrue(app.buttons["Fermer"].waitForExistence(timeout: 30), "champ de recherche jamais activé")
         field.typeText(text)
     }
 
