@@ -45,8 +45,7 @@ final class AppTabUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertTrue(app.tabBars.firstMatch.frame.contains(field.frame), "champ hors de la barre du bas : \(field.frame)")
         XCTAssertTrue(app.staticTexts["Tapez le nom d'une station"].exists)
-        field.tap()
-        field.typeText("fip")
+        type("fip", into: field)
         XCTAssertTrue(app.staticTexts["Aucun résultat pour « fip »"].waitForExistence(timeout: 5))
         app.buttons["Fermer"].tap() // quitte la saisie : la barre réduite revient
         app.tabBars.buttons["Accueil"].tap()
@@ -99,8 +98,7 @@ final class AppTabUITests: XCTestCase {
         app.tabBars.buttons["Recherche"].tap()
         let field = app.searchFields["Rechercher une station"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap()
-        field.typeText("France")
+        type("France", into: field)
         XCTAssertTrue(app.staticTexts["Aucun résultat pour « France »"].waitForExistence(timeout: 5))
         snapshot("3_recherche")
     }
@@ -111,6 +109,13 @@ final class AppTabUITests: XCTestCase {
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
+    }
+
+    // Sur la CI, le focus clavier arrive parfois après le tap : typeText échouait (« no keyboard focus »).
+    private func type(_ text: String, into field: XCUIElement) {
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "clavier absent après le tap")
+        field.typeText(text)
     }
 
     private func openSettings() {

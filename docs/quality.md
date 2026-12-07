@@ -48,3 +48,7 @@ Avant l'API 29, `enableEdgeToEdge` peint la barre de navigation (3 boutons) une 
 ### 4. iOS : écran de lancement long sur le simulateur
 
 Environ 1,55 s avant `main` sur le simulateur, dû au chargement de PhotosUI, lié par Sentry Cocoa (User Feedback). Sentry est gardé complet. **Non mesuré sur un vrai iPhone.**
+
+### 5. Alertes Dependabot sur les outils de build
+
+Alertes ouvertes (décembre 2026) sur des bibliothèques du classpath Gradle, rien dans l'APK ni dans le framework iOS : Bouncy Castle, Guava, jose4j, jdom2 et commons-lang3 tirés par AGP 9.5.3 (dernière version stable) ; Kotlin Gradle plugin 2.3.21 tiré par `kotlin-dsl` de Gradle 9.6 (compile `build-logic`) ; OpenTelemetry tiré par le plugin Kotlin 2.4.21 (`swift-export-embeddable`). Risque faible : il faudrait une entrée piégée fournie au build (certificat, XML, cache partagé). Gardées ouvertes, sans forcer de versions : elles se fermeront avec les montées d'AGP, de Kotlin et de Gradle proposées par Renovate. L'alerte httpclient 4.5.6 a été fermée comme fausse (4.5.14 résolu).
