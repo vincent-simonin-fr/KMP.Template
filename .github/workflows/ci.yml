@@ -30,7 +30,7 @@ jobs:
           distribution: zulu
           java-version: 21
       # Cache Gradle et vérification du wrapper (gradle-wrapper.jar)
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
       - name: Detekt
         run: ./gradlew detekt
       - name: Tests JVM (dont le graphe Koin)
@@ -57,7 +57,7 @@ jobs:
         with:
           distribution: zulu
           java-version: 21
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
       # Accélération matérielle de l'émulateur (README d'android-emulator-runner)
       - name: Enable KVM
         run: |
@@ -92,7 +92,7 @@ jobs:
         with:
           distribution: zulu
           java-version: 21
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
       # Compilateur et bibliothèques Kotlin/Native (~/.konan), retéléchargés sinon à chaque exécution
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
