@@ -31,7 +31,7 @@ turbine = "1.2.1"
 detekt = "2.0.0-alpha.7"
 composeRules = "0.6.10"
 sentry = "0.30.0"
-sentryAndroidGradle = "6.28.0"
+sentryAndroidGradle = "6.29.0"
 buildkonfig = "0.24.1"
 # Lottie pour Compose Multiplatform (splash) ; 2.4.0 demande Compose 1.13.0
 compottie = "2.4.0"
